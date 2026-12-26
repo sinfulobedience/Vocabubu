@@ -1,0 +1,4736 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <title>Lexicon — Unit 3 • Словарь и контекст</title>
+
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --bg-card: rgba(255, 255, 255, 0.94);
+      --bg-subtle: #f1f5f9;
+      --bg-pill: #e2e8f0;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.28);
+      --border-strong: rgba(148, 163, 184, 0.48);
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: rgba(79, 70, 229, 0.1);
+      --accent-text: #4338ca;
+      --success: #059669;
+      --success-soft: rgba(16, 185, 129, 0.12);
+      --danger: #e11d48;
+      --danger-soft: rgba(244, 63, 94, 0.12);
+      --warn: #d97706;
+      --warn-soft: rgba(245, 158, 11, 0.14);
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.08);
+      --shadow-float: 0 12px 30px rgba(15, 23, 42, 0.18);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    html.dark {
+      --bg: #09090b;
+      --bg-card: rgba(24, 24, 27, 0.92);
+      --bg-subtle: #18181b;
+      --bg-pill: #27272a;
+      --text: #f4f4f5;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --border: rgba(63, 63, 70, 0.65);
+      --border-strong: rgba(82, 82, 91, 0.9);
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --accent-soft: rgba(99, 102, 241, 0.16);
+      --accent-text: #a5b4fc;
+      --success: #34d399;
+      --success-soft: rgba(52, 211, 153, 0.14);
+      --danger: #fb7185;
+      --danger-soft: rgba(251, 113, 133, 0.14);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.16);
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.45);
+      --shadow-float: 0 14px 34px rgba(0, 0, 0, 0.6);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
+    }
+
+    /* Ambient background glow */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .ambient-orb-1 {
+      position: absolute;
+      top: -120px;
+      left: -100px;
+      width: 380px;
+      height: 380px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.14), transparent 70%);
+    }
+    .ambient-orb-2 {
+      position: absolute;
+      bottom: -140px;
+      right: -100px;
+      width: 420px;
+      height: 420px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.1), transparent 70%);
+    }
+
+    /* =====================================================================
+       MAIN LAYOUT & HEADER
+       ===================================================================== */
+    .container {
+      max-width: 940px;
+      margin: 0 auto;
+
+      padding: 24px 18px calc(96px + env(safe-area-inset-bottom));
+    }
+
+    header.app-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 20px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .brand-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-title {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .badge-unit {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .badge-count {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+
+    .brand-subtitle {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.18s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+      color: #ffffff;
+    }
+
+    .btn-icon {
+      padding: 9px 11px;
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 6px;
+      border-radius: 16px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .nav-tab {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 16px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nav-tab.active {
+      background: var(--bg-card);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tab-pill {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    /* =====================================================================
+       DICTIONARY SECTION CONTROLS & CARDS
+       ===================================================================== */
+    .toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .search-box {
+      position: relative;
+      width: 100%;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+      font-size: 15px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 12px 40px 12px 40px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: var(--bg-pill);
+      color: var(--text-secondary);
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      font-size: 13px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .search-clear.visible {
+      display: flex;
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-pill {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .filter-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .word-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .word-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-md);
+    }
+
+    .word-card.needs-review {
+      border-left: 3px solid var(--warn);
+    }
+
+    /* 3-Column Row: Left Word | Center Transcription | Right Translation + Peek Btn + Example Btn */
+    .word-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.85fr) minmax(0, 1.45fr);
+      align-items: center;
+      gap: 14px;
+      padding: 15px 18px;
+    }
+
+    @media (max-width: 760px) {
+      .word-row {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        padding: 14px 16px;
+      }
+    }
+
+    .col-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .word-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      padding-top: 4px;
+      flex-shrink: 0;
+    }
+
+    .word-title-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .word-text {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .pos-tag {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 1px 7px;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .flag-btn {
+      background: none;
+      border: none;
+      font-size: 15px;
+      cursor: pointer;
+      color: var(--text-muted);
+      padding: 2px 4px;
+      border-radius: 6px;
+      transition: transform 0.15s ease, color 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .flag-btn:hover {
+      transform: scale(1.15);
+      color: var(--warn);
+    }
+
+    .flag-btn.flagged {
+      color: var(--warn);
+    }
+
+    .col-center {
+      display: flex;
+      justify-content: center;
+    }
+
+    @media (max-width: 760px) {
+      .col-center {
+        justify-content: flex-start;
+        padding-left: 28px;
+      }
+    }
+
+    .ipa-badge {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      max-width: 100%;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .col-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    @media (max-width: 760px) {
+      .col-right {
+        justify-content: space-between;
+        padding-left: 28px;
+        flex-wrap: wrap;
+      }
+    }
+
+    .right-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .translation-text {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+      text-align: right;
+      transition: filter 0.25s ease, opacity 0.25s ease;
+    }
+
+    @media (max-width: 760px) {
+      .translation-text {
+        text-align: left;
+      }
+    }
+
+    .translation-text.blurred {
+      filter: blur(6.5px);
+      opacity: 0.42;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .translation-text.peeked-active {
+      cursor: pointer;
+    }
+
+    /* Single-word one-time peek button */
+    .peek-once-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 6px 9px;
+      border-radius: 9px;
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.18s ease;
+    }
+
+    .peek-once-btn:hover:not(:disabled) {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .peek-once-btn:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .peek-once-btn:disabled,
+    .peek-once-btn.used {
+      border-color: var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      opacity: 0.62;
+      cursor: not-allowed;
+    }
+
+    .example-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.18s ease;
+    }
+
+    .example-btn:hover,
+    .example-btn.open {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .example-drawer {
+      display: none;
+      padding: 13px 18px 15px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-subtle);
+    }
+
+    .example-drawer.open {
+      display: block;
+    }
+
+    .example-en {
+      font-size: 14px;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .example-highlight {
+      font-weight: 700;
+      color: var(--accent-text);
+      text-decoration: underline;
+      text-decoration-color: rgba(99, 102, 241, 0.45);
+      text-underline-offset: 3px;
+    }
+
+    .example-ru {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      transition: filter 0.25s ease, opacity 0.25s ease;
+    }
+
+    .example-ru.blurred {
+      filter: blur(5.5px);
+      opacity: 0.42;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    /* =====================================================================
+       CONTEXT PRACTICE SECTION
+       ===================================================================== */
+    .practice-setup-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+    }
+
+    .setup-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 680px) {
+      .setup-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .setup-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .option-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .choice-chip {
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .choice-chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .quiz-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .quiz-top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .quiz-counter {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .quiz-stats-inline {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .stat-ok { color: var(--success); }
+    .stat-err { color: var(--danger); }
+
+    .quiz-progress-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+
+    .quiz-progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .context-ru-box {
+      padding: 12px 15px;
+      border-radius: 12px;
+      background: var(--bg-subtle);
+      border-left: 3px solid var(--accent);
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+    }
+
+    .context-sentence {
+      font-size: 19px;
+      font-weight: 600;
+      line-height: 1.6;
+      color: var(--text);
+      margin-bottom: 22px;
+    }
+
+    .blank-slot {
+      display: inline-block;
+      min-width: 130px;
+      padding: 1px 10px;
+      margin: 0 3px;
+      border-bottom: 2.5px dashed var(--accent);
+      color: var(--accent-text);
+      font-weight: 700;
+      text-align: center;
+      background: var(--accent-soft);
+      border-radius: 6px 6px 0 0;
+    }
+
+    .blank-slot.solved-ok {
+      border-bottom: 2.5px solid var(--success);
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .blank-slot.solved-err {
+      border-bottom: 2.5px solid var(--danger);
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .mc-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 620px) {
+      .mc-options {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .mc-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 13px 15px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .mc-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .mc-btn:disabled {
+      cursor: default;
+    }
+
+    .mc-btn.correct {
+      border-color: var(--success);
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .mc-btn.wrong {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .mc-key {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .type-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .type-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .type-input {
+      flex: 1;
+      min-width: 220px;
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .type-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .hint-banner {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--accent-text);
+      background: var(--accent-soft);
+      padding: 8px 12px;
+      border-radius: 9px;
+      display: none;
+    }
+
+    .hint-banner.visible {
+      display: block;
+    }
+
+    .feedback-panel {
+      margin-top: 20px;
+      padding: 16px 18px;
+      border-radius: 14px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .feedback-panel.visible {
+      display: flex;
+    }
+
+    .feedback-panel.ok {
+      background: var(--success-soft);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .feedback-panel.err {
+      background: var(--danger-soft);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+    }
+
+    .feedback-header {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .feedback-panel.ok .feedback-header { color: var(--success); }
+    .feedback-panel.err .feedback-header { color: var(--danger); }
+
+    .feedback-detail {
+      font-size: 13.5px;
+      color: var(--text);
+    }
+
+    /* Summary / Words to Review */
+    .summary-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .summary-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 18px 0 24px;
+    }
+
+    @media (max-width: 540px) {
+      .summary-stats {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stat-box {
+      padding: 16px;
+      border-radius: 14px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 26px;
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+
+    .stat-lbl {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .review-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 14px 0 22px;
+    }
+
+    .review-item {
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-left: 3.5px solid var(--danger);
+    }
+
+    .review-item-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .review-word {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .review-trans {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--accent-text);
+    }
+
+    .review-context {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    /* =====================================================================
+       ALWAYS-VISIBLE FLOATING TRANSLATION TOGGLE & SCROLL-TO-TOP
+       ===================================================================== */
+    #floating-blur-btn {
+      position: fixed;
+      left: 20px;
+
+      bottom: calc(22px + env(safe-area-inset-bottom));
+      z-index: 60;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 16px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      box-shadow: var(--shadow-float);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    #floating-blur-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent-text);
+      transform: translateY(-2px);
+    }
+
+    #floating-blur-btn.active-hidden {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    #floating-blur-btn:active {
+      transform: scale(0.96);
+    }
+
+    #scroll-top-btn {
+      position: fixed;
+      right: 20px;
+
+      bottom: calc(22px + env(safe-area-inset-bottom));
+      z-index: 60;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 700;
+      box-shadow: var(--shadow-float);
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    #scroll-top-btn.visible {
+      display: flex;
+    }
+
+    #scroll-top-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+  </style>
+</head>
+<body>
+
+
+  <div id="main-app-screen">
+    <div class="ambient-bg">
+      <div class="ambient-orb-1"></div>
+      <div class="ambient-orb-2"></div>
+    </div>
+
+    <div class="container">
+      <!-- HEADER -->
+      <header class="app-header">
+        <div class="brand">
+          <div class="brand-top">
+            <h1 class="brand-title">Lexicon</h1>
+            <span class="badge-unit">Unit 3</span>
+
+            <span class="badge-count" id="header-total-badge">272 слова</span>
+          </div>
+          <div class="brand-subtitle">Полный словарь Unit 3 с примерами и тренировкой в контексте</div>
+        </div>
+
+        <div class="header-actions">
+
+
+
+          <a href="index.html#units" class="btn" title="Вернуться к выбору юнитов">
+            <span>← Units</span>
+          </a>
+          <button type="button" class="btn" id="quiz-blur-btn" onclick="toggleBlurMode()">
+            <span id="blur-icon">👁️</span>
+            <span id="blur-label">Скрыть перевод</span>
+          </button>
+          <button type="button" class="btn btn-icon" onclick="toggleTheme()" title="Сменить тему" aria-label="Сменить тему">
+            <span id="theme-icon">🌙</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- NAVIGATION TABS -->
+      <nav class="nav-tabs" role="tablist">
+        <button type="button" class="nav-tab active" id="tab-dict" onclick="switchTab('dict')">
+          <span>📖 Словарь</span>
+        </button>
+        <button type="button" class="nav-tab" id="tab-practice" onclick="switchTab('practice')">
+          <span>🎯 Тренировка в контексте</span>
+          <span class="tab-pill" id="review-tab-badge" style="display:none;">0</span>
+        </button>
+      </nav>
+
+      <!-- ===================================================================
+           SECTION 1: DICTIONARY LIST
+           =================================================================== -->
+      <section id="section-dict" class="view-section active">
+        <div class="toolbar">
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input
+              type="text"
+              id="search-input"
+              class="search-input"
+              placeholder="Поиск по слову, транскрипции, переводу или примеру..."
+              oninput="onSearchInput(this.value)"
+            />
+            <button type="button" id="search-clear" class="search-clear" onclick="clearSearch()">×</button>
+          </div>
+
+          <div class="filter-row">
+            <div class="filter-pills">
+              <button type="button" class="filter-pill active" id="filter-all" onclick="setDictFilter('all')">
+
+                Все слова (<span id="count-all">272</span>)
+              </button>
+              <button type="button" class="filter-pill" id="filter-review" onclick="setDictFilter('review')">
+                🔁 На повторение (<span id="count-review">0</span>)
+              </button>
+            </div>
+
+            <span style="font-size:12px; color:var(--text-muted);" id="showing-label">Показано: 272</span>
+          </div>
+        </div>
+
+        <div id="cards-list" class="cards-list"></div>
+      </section>
+
+      <!-- ===================================================================
+           SECTION 2: CONTEXT PRACTICE
+           =================================================================== -->
+      <section id="section-practice" class="view-section">
+        <!-- Setup bar -->
+        <div class="practice-setup-card" id="practice-setup">
+          <div class="setup-grid">
+            <div>
+              <span class="setup-label">Какие слова тренировать</span>
+              <div class="option-group">
+
+                <button type="button" class="choice-chip active" data-scope="all" onclick="selectScope('all')">Все слова (272)</button>
+                <button type="button" class="choice-chip" data-scope="20" onclick="selectScope('20')">20 случайных</button>
+                <button type="button" class="choice-chip" data-scope="50" onclick="selectScope('50')">50 случайных</button>
+                <button type="button" class="choice-chip" data-scope="review" onclick="selectScope('review')" id="scope-review-btn">
+                  На повторение (<span id="setup-review-count">0</span>)
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <span class="setup-label">Формат ответа в контексте</span>
+              <div class="option-group">
+                <button type="button" class="choice-chip active" data-mode="choice" onclick="selectAnswerMode('choice')">
+                  Выбрать вариант
+                </button>
+                <button type="button" class="choice-chip" data-mode="type" onclick="selectAnswerMode('type')">
+                  Вписать слово
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+            <label style="display:inline-flex; align-items:center; gap:8px; font-size:13px; color:var(--text-secondary); cursor:pointer;">
+              <input type="checkbox" id="shuffle-checkbox" checked style="accent-color:var(--accent); width:16px; height:16px;" />
+              <span>Перемешать порядок карточек</span>
+            </label>
+
+            <button type="button" class="btn btn-primary" onclick="startPracticeSession()">
+              🚀 Начать тренировку
+            </button>
+          </div>
+        </div>
+
+        <!-- Active Quiz Card -->
+        <div id="quiz-active-area" style="display:none;">
+          <div class="quiz-card">
+            <div class="quiz-top-bar">
+
+              <span class="quiz-counter" id="quiz-progress-text">Карточка 1 из 272</span>
+              <div class="quiz-stats-inline">
+                <span class="stat-ok">✓ <span id="live-correct">0</span></span>
+                <span class="stat-err">✕ <span id="live-wrong">0</span></span>
+                <button type="button" class="btn" style="padding:5px 10px; font-size:12px;" onclick="finishPracticeEarly()">
+                  Завершить и итоги
+                </button>
+              </div>
+            </div>
+
+            <div class="quiz-progress-track">
+              <div class="quiz-progress-fill" id="quiz-progress-fill" style="width:0%;"></div>
+            </div>
+
+            <div class="context-ru-box" id="quiz-ru-hint"></div>
+            <div class="context-sentence" id="quiz-en-sentence"></div>
+
+            <!-- Multiple Choice Area -->
+            <div id="quiz-mc-container" class="mc-options"></div>
+
+            <!-- Type-in Area -->
+            <div id="quiz-type-container" class="type-form" style="display:none;">
+              <div class="type-row">
+                <input
+                  type="text"
+                  id="quiz-type-input"
+                  class="type-input"
+                  placeholder="Впишите английское слово или фразу..."
+                  autocomplete="off"
+                  autocorrect="off"
+                  autocapitalize="off"
+                  spellcheck="false"
+                  onkeydown="handleTypeKeydown(event)"
+                />
+                <button type="button" class="btn btn-primary" id="quiz-check-btn" onclick="checkTypedAnswer()">
+                  Проверить
+                </button>
+                <button type="button" class="btn" id="quiz-hint-btn" onclick="showTypeHint()">
+                  💡 Подсказка
+                </button>
+              </div>
+              <div id="quiz-hint-banner" class="hint-banner"></div>
+            </div>
+
+            <!-- Feedback Panel -->
+            <div id="quiz-feedback" class="feedback-panel">
+              <div class="feedback-header" id="feedback-title"></div>
+              <div class="feedback-detail" id="feedback-body"></div>
+              <div style="margin-top:6px;">
+                <button type="button" class="btn btn-primary" id="quiz-next-btn" onclick="nextQuestion()">
+                  Следующее слово →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- End of Session Summary -->
+        <div id="quiz-summary-area" style="display:none;"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ALWAYS-VISIBLE FLOATING SHOW/HIDE TRANSLATION BUTTON -->
+  <button type="button" id="floating-blur-btn" onclick="toggleBlurMode()">
+    <span id="float-blur-icon">👁️</span>
+    <span id="float-blur-label">Скрыть перевод</span>
+  </button>
+
+  <button type="button" id="scroll-top-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Наверх">↑</button>
+
+  <script>
+    const VOCABULARY = [
+  {
+    "id": 1,
+    "word": "take leisurely strolls",
+    "pos": "phrase",
+    "ipa": "/teɪk ˈleʒ.ə.li strəʊlz/",
+    "translation": "неспешно прогуливаться, совершать неторопливые прогулки",
+    "exampleEn": "On Sunday mornings, locals love to {take leisurely strolls} along the river.",
+    "exampleRu": "По воскресным утрам местные жители любят неспешно прогуливаться вдоль реки.",
+    "contextTarget": "take leisurely strolls"
+  },
+  {
+    "id": 2,
+    "word": "the finer things in life",
+    "pos": "idiom",
+    "ipa": "/ðə ˈfaɪ.nər θɪŋz ɪn laɪf/",
+    "translation": "изысканные удовольствия, радости жизни (хорошая еда, искусство, комфорт)",
+    "exampleEn": "He has always appreciated {the finer things in life}, from vintage wine to classical opera.",
+    "exampleRu": "Он всегда ценил изысканные удовольствия жизни — от выдержанного вина до классической оперы.",
+    "contextTarget": "the finer things in life"
+  },
+  {
+    "id": 3,
+    "word": "a stone’s throw",
+    "pos": "idiom",
+    "ipa": "/ə stəʊnz θrəʊ/",
+    "translation": "рукой подать, в двух шагах",
+    "exampleEn": "Our cosy little hotel is just {a stone’s throw} from the main square.",
+    "exampleRu": "Наш уютный маленький отель находится буквально в двух шагах от главной площади.",
+    "contextTarget": "a stone’s throw"
+  },
+  {
+    "id": 4,
+    "word": "trendiest",
+    "pos": "adj.",
+    "ipa": "/ˈtren.di.ɪst/",
+    "translation": "самый модный, ультрасовременный",
+    "exampleEn": "This district is packed with the {trendiest} rooftop bars and art galleries in town.",
+    "exampleRu": "Этот район полон самых модных баров на крышах и художественных галерей в городе.",
+    "contextTarget": "trendiest"
+  },
+  {
+    "id": 5,
+    "word": "extensive",
+    "pos": "adj.",
+    "ipa": "/ɪkˈsten.sɪv/",
+    "translation": "обширный, богатый, широкий (например, выбор или территория)",
+    "exampleEn": "The resort boasts {extensive} grounds with botanical gardens and three swimming pools.",
+    "exampleRu": "Курорт может похвастаться обширной территорией с ботаническими садами и тремя бассейнами.",
+    "contextTarget": "extensive"
+  },
+  {
+    "id": 6,
+    "word": "fully equipped",
+    "pos": "adj.",
+    "ipa": "/ˈfʊl.i ɪˈkwɪpt/",
+    "translation": "полностью оборудованный, оснащённый всем необходимым",
+    "exampleEn": "Every apartment comes with a {fully equipped} kitchen, including a dishwasher and espresso machine.",
+    "exampleRu": "В каждых апартаментах есть полностью оборудованная кухня, включая посудомоечную машину и кофеварку.",
+    "contextTarget": "fully equipped"
+  },
+  {
+    "id": 7,
+    "word": "sample",
+    "pos": "verb",
+    "ipa": "/ˈsɑːm.pəl/",
+    "translation": "пробовать, дегустировать",
+    "exampleEn": "Visitors can {sample} locally produced cheeses and organic honey at the Saturday market.",
+    "exampleRu": "Посетители могут продегустировать местные сыры и натуральный мёд на субботнем рынке.",
+    "contextTarget": "sample"
+  },
+  {
+    "id": 8,
+    "word": "woodland",
+    "pos": "noun",
+    "ipa": "/ˈwʊd.lənd/",
+    "translation": "лесистая местность, лес",
+    "exampleEn": "The hiking trail winds through ancient {woodland} carpeted with bluebells.",
+    "exampleRu": "Пешеходная тропа вьётся через древний лес, усыпанный колокольчиками.",
+    "contextTarget": "woodland"
+  },
+  {
+    "id": 9,
+    "word": "dates back to",
+    "pos": "verb phrase",
+    "ipa": "/deɪts bæk tuː/",
+    "translation": "восходит к (определённой эпохе/году), датируется",
+    "exampleEn": "The stone bridge in the centre of the village {dates back to} the seventeenth century.",
+    "exampleRu": "Каменный мост в центре деревни восходит к семнадцатому веку.",
+    "contextTarget": "dates back to"
+  },
+  {
+    "id": 10,
+    "word": "stained glass",
+    "pos": "noun",
+    "ipa": "/ˌsteɪnd ˈɡlɑːs/",
+    "translation": "витраж, витражное стекло",
+    "exampleEn": "Sunlight streamed through the colourful {stained glass} windows of the old cathedral.",
+    "exampleRu": "Солнечный свет струился сквозь цветные витражные окна старого собора.",
+    "contextTarget": "stained glass"
+  },
+  {
+    "id": 11,
+    "word": "roaring",
+    "pos": "adj.",
+    "ipa": "/ˈrɔː.rɪŋ/",
+    "translation": "пылающий (обычно об огне в камине: roaring fire), ревущий",
+    "exampleEn": "After skiing all afternoon, we warmed up beside a {roaring} log fire.",
+    "exampleRu": "Прокатавшись на лыжах весь день, мы согрелись у пылающего камина.",
+    "contextTarget": "roaring"
+  },
+  {
+    "id": 12,
+    "word": "award-winning",
+    "pos": "adj.",
+    "ipa": "/əˈwɔːdˌwɪn.ɪŋ/",
+    "translation": "удостоенный наград, отмеченный премиями",
+    "exampleEn": "She is an {award-winning} architect known for her sustainable eco-lodges.",
+    "exampleRu": "Она удостоенный наград архитектор, известная своими экологичными отелями.",
+    "contextTarget": "award-winning"
+  },
+  {
+    "id": 13,
+    "word": "archery",
+    "pos": "noun",
+    "ipa": "/ˈɑː.tʃər.i/",
+    "translation": "стрельба из лука",
+    "exampleEn": "During our stay at the country estate, we tried horse riding and {archery}.",
+    "exampleRu": "Во время пребывания в загородном поместье мы попробовали верховую езду и стрельбу из лука.",
+    "contextTarget": "archery"
+  },
+  {
+    "id": 14,
+    "word": "dine",
+    "pos": "verb",
+    "ipa": "/daɪn/",
+    "translation": "ужинать, обедать (часто в торжественной или ресторанной обстановке)",
+    "exampleEn": "Guests can {dine} on the terrace overlooking the harbour at sunset.",
+    "exampleRu": "Гости могут поужинать на террасе с видом на гавань на закате.",
+    "contextTarget": "dine"
+  },
+  {
+    "id": 15,
+    "word": "situated in",
+    "pos": "adj. phrase",
+    "ipa": "/ˈsɪtʃ.u.eɪ.tɪd ɪn/",
+    "translation": "расположенный в, находящийся в",
+    "exampleEn": "The boutique guesthouse is {situated in} a quiet valley surrounded by vineyards.",
+    "exampleRu": "Бутик-отель расположен в тихой долине, окружённой виноградниками.",
+    "contextTarget": "situated in"
+  },
+  {
+    "id": 16,
+    "word": "wander",
+    "pos": "verb",
+    "ipa": "/ˈwɒn.dər/",
+    "translation": "бродить, гулять без определённой цели",
+    "exampleEn": "We spent the afternoon {wandering} through the narrow alleys of the old quarter.",
+    "exampleRu": "Мы провели день, бродя по узким улочкам старого квартала.",
+    "contextTarget": "wandering"
+  },
+  {
+    "id": 17,
+    "word": "appeal to",
+    "pos": "verb phrase",
+    "ipa": "/əˈpiːl tuː/",
+    "translation": "привлекать, нравиться, вызывать интерес у (кого-либо)",
+    "exampleEn": "The island's rugged coastline will particularly {appeal to} photographers and nature lovers.",
+    "exampleRu": "Суровое побережье острова особенно понравится фотографам и любителям природы.",
+    "contextTarget": "appeal to"
+  },
+  {
+    "id": 18,
+    "word": "alike",
+    "pos": "adv.",
+    "ipa": "/əˈlaɪk/",
+    "translation": "в равной степени, одинаково (например: locals and tourists alike — как местные жители, так и туристы)",
+    "exampleEn": "The lively street festival is loved by locals and tourists {alike}.",
+    "exampleRu": "Яркий уличный фестиваль в равной степени любят и местные жители, и туристы.",
+    "contextTarget": "alike"
+  },
+  {
+    "id": 19,
+    "word": "deluxe four star hotel",
+    "pos": "noun phrase",
+    "ipa": "/dɪˈlʌks fɔː stɑː həʊˈtel/",
+    "translation": "четырёхзвёздочный отель класса люкс (повышенной комфортности)",
+    "exampleEn": "They booked a weekend spa break at a {deluxe four star hotel} near the coast.",
+    "exampleRu": "Они забронировали спа-уикенд в четырёхзвёздочном отеле класса люкс недалеко от побережья.",
+    "contextTarget": "deluxe four star hotel"
+  },
+  {
+    "id": 20,
+    "word": "gourmet cuisine",
+    "pos": "noun phrase",
+    "ipa": "/ˈɡʊə.meɪ kwɪˈziːn/",
+    "translation": "изысканная кухня, высокая кухня",
+    "exampleEn": "The restaurant is celebrated across the region for its inventive {gourmet cuisine}.",
+    "exampleRu": "Этот ресторан славится на весь регион своей изобретательной изысканной кухней.",
+    "contextTarget": "gourmet cuisine"
+  },
+  {
+    "id": 21,
+    "word": "ten-acre",
+    "pos": "adj.",
+    "ipa": "/ˌtenˈeɪ.kər/",
+    "translation": "площадью в десять акров (около 4 гектаров)",
+    "exampleEn": "The manor house stands in the middle of a private {ten-acre} park.",
+    "exampleRu": "Усадьба стоит посреди частного парка площадью в десять акров.",
+    "contextTarget": "ten-acre"
+  },
+  {
+    "id": 22,
+    "word": "scenic",
+    "pos": "adj.",
+    "ipa": "/ˈsiː.nɪk/",
+    "translation": "живописный",
+    "exampleEn": "We took the {scenic} coastal route instead of the faster motorway.",
+    "exampleRu": "Мы поехали по живописной прибрежной дороге вместо более быстрой автострады.",
+    "contextTarget": "scenic"
+  },
+  {
+    "id": 23,
+    "word": "hilltop",
+    "pos": "noun / adj.",
+    "ipa": "/ˈhɪl.tɒp/",
+    "translation": "вершина холма (как прилагательное — расположенный на вершине холма)",
+    "exampleEn": "From the {hilltop} fortress, you can see three neighbouring villages.",
+    "exampleRu": "Из крепости на вершине холма видны три соседние деревни.",
+    "contextTarget": "hilltop"
+  },
+  {
+    "id": 24,
+    "word": "unspoiled",
+    "pos": "adj.",
+    "ipa": "/ʌnˈspɔɪld/",
+    "translation": "нетронутый, первозданный (о природе)",
+    "exampleEn": "Tourists flock to the region for its {unspoiled} forests and crystal-clear lakes.",
+    "exampleRu": "Туристы стекаются в этот регион ради его нетронутых лесов и кристально чистых озёр.",
+    "contextTarget": "unspoiled"
+  },
+  {
+    "id": 25,
+    "word": "handmade",
+    "pos": "adj.",
+    "ipa": "/ˌhændˈmeɪd/",
+    "translation": "ручной работы, сделанный вручную",
+    "exampleEn": "Every room is decorated with {handmade} pottery and woven woollen rugs.",
+    "exampleRu": "Каждый номер украшен керамикой ручной работы и ткаными шерстяными коврами.",
+    "contextTarget": "handmade"
+  },
+  {
+    "id": 26,
+    "word": "waterfront",
+    "pos": "noun / adj.",
+    "ipa": "/ˈwɔː.tə.frʌnt/",
+    "translation": "набережная, береговая линия (как прилагательное — расположенный у воды)",
+    "exampleEn": "We booked a table at a lively {waterfront} café to watch the yachts sail in.",
+    "exampleRu": "Мы забронировали столик в оживлённом кафе на набережной, чтобы смотреть, как заходят яхты.",
+    "contextTarget": "waterfront"
+  },
+  {
+    "id": 27,
+    "word": "open to public",
+    "pos": "phrase",
+    "ipa": "/ˈəʊ.pən tuː ˈpʌb.lɪk/",
+    "translation": "открытый для публики / для свободного посещения",
+    "exampleEn": "Although the palace is still a private residence, its gardens are {open to public} every summer.",
+    "exampleRu": "Хотя дворец всё ещё является частной резиденцией, его сады открыты для публики каждое лето.",
+    "contextTarget": "open to public"
+  },
+  {
+    "id": 28,
+    "word": "moors",
+    "pos": "noun",
+    "ipa": "/mʊəz/",
+
+    "translation": "швартовать",
+    "exampleEn": "Thick mist often rolls across the windswept {moors} in autumn.",
+    "exampleRu": "Осенью густой туман часто стелется по продуваемым ветрами вересковым пустошам.",
+    "contextTarget": "moors"
+  },
+  {
+    "id": 29,
+    "word": "self-contained",
+    "pos": "adj.",
+    "ipa": "/ˌself.kənˈteɪnd/",
+    "translation": "автономный, со всеми удобствами (о жилье с собственной кухней и ванной)",
+    "exampleEn": "Families often prefer renting a {self-contained} cottage so they can cook their own meals.",
+    "exampleRu": "Семьи часто предпочитают снимать автономный коттедж, чтобы готовить еду самостоятельно.",
+    "contextTarget": "self-contained"
+  },
+  {
+    "id": 30,
+    "word": "restored",
+    "pos": "adj.",
+    "ipa": "/rɪˈstɔːd/",
+    "translation": "отреставрированный, восстановленный",
+    "exampleEn": "They stayed in a beautifully {restored} nineteenth-century farmhouse.",
+    "exampleRu": "Они остановились в прекрасно отреставрированном фермерском доме девятнадцатого века.",
+    "contextTarget": "restored"
+  },
+  {
+    "id": 31,
+    "word": "modern conveniences",
+    "pos": "noun phrase",
+    "ipa": "/ˈmɒd.ən kənˈviː.ni.ən.sɪz/",
+    "translation": "современные удобства",
+    "exampleEn": "Despite its historic exterior, the inn offers all {modern conveniences}, including fast Wi-Fi.",
+    "exampleRu": "Несмотря на исторический фасад, гостиница предлагает все современные удобства, включая быстрый Wi-Fi.",
+    "contextTarget": "modern conveniences"
+  },
+  {
+    "id": 32,
+    "word": "aspiring",
+    "pos": "adj.",
+    "ipa": "/əˈspaɪə.rɪŋ/",
+    "translation": "начинающий, подающий надежды, стремящийся к успеху (например, aspiring chef — начинающий шеф-повар)",
+    "exampleEn": "The summer culinary school attracts {aspiring} chefs from all over Europe.",
+    "exampleRu": "Летняя кулинарная школа привлекает начинающих шеф-поваров со всей Европы.",
+    "contextTarget": "aspiring"
+  },
+  {
+    "id": 33,
+    "word": "minute’s walk away",
+    "pos": "phrase",
+    "ipa": "/ˈmɪn.ɪts wɔːk əˈweɪ/",
+    "translation": "в минуте ходьбы",
+    "exampleEn": "You don't need a car here—the sandy beach is literally a {minute’s walk away}.",
+    "exampleRu": "Здесь вам не понадобится машина — песчаный пляж буквально в минуте ходьбы.",
+    "contextTarget": "minute’s walk away"
+  },
+  {
+    "id": 34,
+    "word": "leisure activities",
+    "pos": "noun phrase",
+    "ipa": "/ˈleʒ.ər ækˈtɪv.ə.tiz/",
+    "translation": "объекты для досуга",
+    "exampleEn": "The holiday complex offers plenty of {leisure activities}, from tennis courts to kayaking.",
+    "exampleRu": "Курортный комплекс предлагает множество видов досуга — от теннисных кортов до каякинга.",
+    "contextTarget": "leisure activities"
+  },
+  {
+    "id": 35,
+    "word": "eager for",
+    "pos": "adj. phrase",
+    "ipa": "/ˈiː.ɡər fɔːr/",
+    "translation": "страстно желающий чего-либо / жаждущий чего-либо",
+    "exampleEn": "After months of lockdown, everyone was {eager for} a change of scenery.",
+    "exampleRu": "После месяцев изоляции все страстно желали смены обстановки.",
+    "contextTarget": "eager for"
+  },
+  {
+    "id": 36,
+    "word": "put effort into",
+    "pos": "verb phrase",
+    "ipa": "/pʊt ˈef.ət ˈɪn.tuː/",
+    "translation": "прилагать усилия к чему-либо / вкладывать силы во что-либо (put a lot of effort into planning)",
+    "exampleEn": "The hosts clearly {put effort into} making every guest feel at home.",
+    "exampleRu": "Хозяева явно вложили немало усилий в то, чтобы каждый гость чувствовал себя как дома.",
+    "contextTarget": "put effort into"
+  },
+  {
+    "id": 37,
+    "word": "put emphasis on",
+    "pos": "verb phrase",
+    "ipa": "/pʊt ˈem.fə.sɪs ɒn/",
+    "translation": "делать особый упор на чём-либо / придавать особое значение чему-либо (puts special emphasis on)",
+    "exampleEn": "This eco-resort {puts emphasis on} zero-waste living and locally sourced food.",
+    "exampleRu": "Этот эко-курорт делает особый упор на безотходный образ жизни и местные продукты.",
+    "contextTarget": "puts emphasis on"
+  },
+  {
+    "id": 38,
+    "word": "enthusiastic about",
+    "pos": "adj. phrase",
+    "ipa": "/ɪnˌθjuː.ziˈæs.tɪk əˈbaʊt/",
+    "translation": "полный энтузиазма по поводу чего-либо / увлечённый чем-либо (enthusiastic about)",
+    "exampleEn": "Our tour guide was genuinely {enthusiastic about} local folklore and history.",
+    "exampleRu": "Наш гид был искренне увлечён местным фольклором и историей.",
+    "contextTarget": "enthusiastic about"
+  },
+  {
+    "id": 39,
+    "word": "familiar with",
+    "pos": "adj. phrase",
+    "ipa": "/fəˈmɪl.i.ər wɪð/",
+    "translation": "знакомый с чем-либо / разбирающийся в чём-либо (familiar with)",
+    "exampleEn": "Are you {familiar with} the customs regulations when travelling outside the EU?",
+    "exampleRu": "Вы знакомы с таможенными правилами при поездках за пределы ЕС?",
+    "contextTarget": "familiar with"
+  },
+  {
+    "id": 40,
+    "word": "famous for",
+    "pos": "adj. phrase",
+    "ipa": "/ˈfeɪ.məs fɔːr/",
+    "translation": "известный чем-либо / славящийся чем-либо (famous for)",
+    "exampleEn": "The coastal town is {famous for} its annual jazz festival and fresh oysters.",
+    "exampleRu": "Этот прибрежный городок славится своим ежегодным джазовым фестивалем и свежими устрицами.",
+    "contextTarget": "famous for"
+  },
+  {
+    "id": 41,
+    "word": "experienced in",
+    "pos": "adj. phrase",
+    "ipa": "/ɪkˈspɪə.ri.ənst ɪn/",
+    "translation": "опытный в чём-либо / имеющий опыт в чём-либо (experienced in)",
+    "exampleEn": "We hired a mountain guide who is {experienced in} leading winter expeditions.",
+    "exampleRu": "Мы наняли горного гида, опытного в проведении зимних экспедиций.",
+    "contextTarget": "experienced in"
+  },
+  {
+    "id": 42,
+    "word": "expert at",
+    "pos": "adj. phrase",
+    "ipa": "/ˈek.spɜːt æt/",
+    "translation": "эксперт в чём-либо / специалист по чему-либо (expert at travel)",
+    "exampleEn": "She is an {expert at} finding last-minute flight deals and hidden boutique hotels.",
+    "exampleRu": "Она настоящий эксперт по поиску горящих авиабилетов и скрытых от глаз бутик-отелей.",
+    "contextTarget": "expert at"
+  },
+  {
+    "id": 43,
+    "word": "to date back to 1350",
+    "pos": "phrase",
+    "ipa": "/tuː deɪt bæk tuː ˌθɜːˈtiːn ˈfɪf.ti/",
+    "translation": "восходить к 1350 году",
+    "exampleEn": "The old stone watchtower is believed {to date back to 1350}.",
+    "exampleRu": "Считается, что старая каменная сторожевая башня восходит к 1350 году.",
+    "contextTarget": "to date back to 1350"
+  },
+  {
+    "id": 44,
+    "word": "to dine in style",
+    "pos": "phrase",
+    "ipa": "/tuː daɪn ɪn staɪl/",
+    "translation": "ужинать с шиком / изысканно",
+    "exampleEn": "On the final evening of the cruise, passengers get {to dine in style} in the grand ballroom.",
+    "exampleRu": "В заключительный вечер круиза пассажиры могут поужинать с шиком в большом бальном зале.",
+    "contextTarget": "to dine in style"
+  },
+  {
+    "id": 45,
+    "word": "to stand on a hilltop",
+    "pos": "phrase",
+    "ipa": "/tuː stænd ɒn ə ˈhɪl.tɒp/",
+    "translation": "стоять на вершине холма",
+    "exampleEn": "It is breathtaking {to stand on a hilltop} at dawn and watch the valley wake up.",
+    "exampleRu": "Захватывает дух стоять на вершине холма на рассвете и наблюдать, как просыпается долина.",
+    "contextTarget": "to stand on a hilltop"
+  },
+  {
+    "id": 46,
+    "word": "trip to a place",
+    "pos": "phrase",
+    "ipa": "/trɪp tuː ə pleɪs/",
+    "translation": "поездка в какое-либо место",
+    "exampleEn": "Sometimes a spontaneous weekend {trip to a place} you have never visited is the best therapy.",
+    "exampleRu": "Иногда спонтанная поездка на выходные в место, где вы никогда не были, — лучшая терапия.",
+    "contextTarget": "trip to a place"
+  },
+  {
+    "id": 47,
+    "word": "ideal for sb",
+    "pos": "phrase",
+    "ipa": "/aɪˈdɪəl fɔːr ˈsʌm.bə.di/",
+    "translation": "идеальный для кого-либо",
+    "exampleEn": "With its shallow turquoise waters, this sheltered bay is {ideal for} families with young children.",
+    "exampleRu": "Благодаря мелководью с бирюзовой водой эта закрытая бухта идеальна для семей с маленькими детьми.",
+    "contextTarget": "ideal for"
+  },
+  {
+    "id": 48,
+    "word": "open to the public",
+    "pos": "phrase",
+    "ipa": "/ˈəʊ.pən tuː ðə ˈpʌb.lɪk/",
+    "translation": "открытый для публики",
+    "exampleEn": "After five years of restoration, the historic library is finally {open to the public}.",
+    "exampleRu": "После пяти лет реставрации историческая библиотека наконец-то открыта для публики.",
+    "contextTarget": "open to the public"
+  },
+  {
+    "id": 49,
+    "word": "to be furnished with",
+    "pos": "phrase",
+    "ipa": "/tuː biː ˈfɜː.nɪʃt wɪð/",
+    "translation": "быть обставленным / оборудованным чем-либо",
+    "exampleEn": "All guest rooms are designed {to be furnished with} authentic antique oak pieces.",
+    "exampleRu": "Все гостевые номера оформлены так, чтобы быть обставленными подлинной антикварной дубовой мебелью.",
+    "contextTarget": "to be furnished with"
+  },
+  {
+    "id": 50,
+    "word": "to appeal to sb",
+    "pos": "phrase",
+    "ipa": "/tuː əˈpiːl tuː ˈsʌm.bə.di/",
+    "translation": "привлекать кого-либо / нравиться кому-либо",
+    "exampleEn": "Backpacking across remote mountains is unlikely {to appeal to} people who prefer luxury resorts.",
+    "exampleRu": "Пеший туризм по отдалённым горам вряд ли понравится людям, предпочитающим роскошные курорты.",
+    "contextTarget": "to appeal to"
+  },
+  {
+    "id": 51,
+    "word": "cuts across",
+    "pos": "phrasal verb",
+    "ipa": "/kʌts əˈkrɒs/",
+    "translation": "срезать путь через (парк) (take a shorter route)",
+    "exampleEn": "If you take the footpath that {cuts across} the park, you will reach the station in five minutes.",
+    "exampleRu": "Если пойти по тропинке, которая срезает путь через парк, вы дойдёте до станции за пять минут.",
+    "contextTarget": "cuts across"
+  },
+  {
+    "id": 52,
+    "word": "cut down on",
+    "pos": "phrasal verb",
+    "ipa": "/kʌt daʊn ɒn/",
+    "translation": "сократить потребление / уменьшить количество (reduce)",
+    "exampleEn": "The hotel decided to {cut down on} single-use plastics by installing refillable soap dispensers.",
+    "exampleRu": "Отель решил сократить использование одноразового пластика, установив многоразовые дозаторы для мыла.",
+    "contextTarget": "cut down on"
+  },
+  {
+    "id": 53,
+    "word": "cut off",
+    "pos": "phrasal verb",
+    "ipa": "/kʌt ɒf/",
+    "translation": "отключить (связь, электричество и т. п.) (disconnect)",
+    "exampleEn": "Heavy snowfall {cut off} the mountain village from the rest of the region for three days.",
+    "exampleRu": "Сильный снегопад отрезал горную деревню от остальной части региона на три дня.",
+    "contextTarget": "cut off"
+  },
+  {
+    "id": 54,
+    "word": "cut out",
+    "pos": "phrasal verb",
+    "ipa": "/kʌt aʊt/",
+    "translation": "вырезать / удалить (фрагмент текста) (remove / omit)",
+    "exampleEn": "The editor had to {cut out} two paragraphs from the travel article to fit the page limit.",
+    "exampleRu": "Редактору пришлось вырезать два абзаца из статьи о путешествиях, чтобы уложиться в объём страницы.",
+    "contextTarget": "cut out"
+  },
+  {
+    "id": 55,
+    "word": "do up",
+    "pos": "phrasal verb",
+    "ipa": "/duː ʌp/",
+    "translation": "застегнуть (пальто) (fasten / button up)",
+    "exampleEn": "It is freezing outside, so make sure you {do up} your coat before leaving the lobby.",
+    "exampleRu": "На улице мороз, поэтому обязательно застегните пальто перед выходом из вестибюля.",
+    "contextTarget": "do up"
+  },
+  {
+    "id": 56,
+    "word": "do with",
+    "pos": "phrasal verb",
+    "ipa": "/duː wɪð/",
+    "translation": "хотеть / нуждаться в (чашке кофе) (want / need)",
+    "exampleEn": "After a six-hour flight, I could really {do with} a hot shower and a strong cup of coffee.",
+    "exampleRu": "После шестичасового перелёта мне бы очень не помешал горячий душ и чашка крепкого кофе.",
+    "contextTarget": "do with"
+  },
+  {
+    "id": 57,
+    "word": "do away with",
+    "pos": "phrasal verb",
+    "ipa": "/duː əˈweɪ wɪð/",
+    "translation": "избавиться от / упразднить (обычные ключи от номеров) (get rid of / abolish)",
+    "exampleEn": "Many modern hotels have decided to {do away with} plastic key cards in favour of smartphone apps.",
+    "exampleRu": "Многие современные отели решили упразднить пластиковые ключ-карты в пользу приложений для смартфонов.",
+    "contextTarget": "do away with"
+  },
+  {
+    "id": 58,
+    "word": "live out of a suitcase",
+    "pos": "idiom",
+    "ipa": "/lɪv aʊt ɒv ə ˈsuːt.keɪs/",
+    "translation": "жить на чемоданах",
+    "exampleEn": "As an international travel journalist, she has had to {live out of a suitcase} for the past two years.",
+    "exampleRu": "Будучи международным тревел-журналистом, последние два года ей приходилось жить на чемоданах.",
+    "contextTarget": "live out of a suitcase"
+  },
+  {
+    "id": 59,
+    "word": "drop sb a line",
+    "pos": "idiom",
+    "ipa": "/drɒp ˈsʌm.bə.di ə laɪn/",
+    "translation": "черкнуть пару строк / написать короткое письмо или сообщение",
+    "exampleEn": "Once you arrive at the resort, please {drop me a line} so I know you landed safely.",
+    "exampleRu": "Как только доберёшься до курорта, пожалуйста, черкни мне пару строк, чтобы я знал, что ты благополучно приземлился.",
+    "contextTarget": "drop me a line"
+  },
+  {
+    "id": 60,
+    "word": "put one's feet up",
+    "pos": "idiom",
+    "ipa": "/pʊt wʌnz fiːt ʌp/",
+    "translation": "отдохнуть, расслабиться",
+    "exampleEn": "After unpacking all our bags, we were finally able to {put our feet up} on the balcony.",
+    "exampleRu": "Разобрав все чемоданы, мы наконец-то смогли расслабиться и отдохнуть на балконе.",
+    "contextTarget": "put our feet up"
+  },
+  {
+    "id": 61,
+    "word": "get a move on",
+    "pos": "idiom",
+    "ipa": "/ɡet ə muːv ɒn/",
+    "translation": "поторопиться, пошевеливаться",
+    "exampleEn": "If we don't {get a move on}, we are going to miss the last ferry back to the mainland.",
+    "exampleRu": "Если мы не поторопимся, мы опоздаем на последний паром обратно на материк.",
+    "contextTarget": "get a move on"
+  },
+  {
+    "id": 62,
+    "word": "feel under the weather",
+    "pos": "idiom",
+    "ipa": "/fiːl ˈʌn.dər ðə ˈweð.ər/",
+    "translation": "чувствовать недомогание / приболеть",
+    "exampleEn": "I started to {feel under the weather} after getting caught in a cold rainstorm yesterday.",
+    "exampleRu": "Я почувствовал недомогание после того, как вчера попал под холодный ливень.",
+    "contextTarget": "feel under the weather"
+  },
+  {
+    "id": 63,
+    "word": "in the nick of time",
+    "pos": "idiom",
+    "ipa": "/ɪn ðə nɪk ɒv taɪm/",
+    "translation": "в самый последний момент / как раз вовремя",
+    "exampleEn": "The train doors were already closing, but we jumped aboard {in the nick of time}.",
+    "exampleRu": "Двери поезда уже закрывались, но мы запрыгнули в вагон в самый последний момент.",
+    "contextTarget": "in the nick of time"
+  },
+  {
+    "id": 64,
+    "word": "lend an ear",
+    "pos": "idiom",
+    "ipa": "/lend ən ɪər/",
+    "translation": "выслушать / уделить внимание (listen carefully and sympathetically)",
+    "exampleEn": "The receptionist was kind enough to {lend an ear} and help us rearrange our missed connections.",
+    "exampleRu": "Администратор любезно выслушал нас и помог перебронировать пропущенные стыковочные рейсы.",
+    "contextTarget": "lend an ear"
+  },
+  {
+    "id": 65,
+    "word": "early days",
+    "pos": "idiom",
+    "ipa": "/ˈɜː.li deɪz/",
+    "translation": "ещё рано говорить / всё только начинается (it is too soon to be sure or judge)",
+    "exampleEn": "The new eco-tourism project just launched last week, so it is still {early days} to judge its success.",
+    "exampleRu": "Новый проект экотуризма запустили только на прошлой неделе, так что ещё рано судить о его успехе.",
+    "contextTarget": "early days"
+  },
+  {
+    "id": 66,
+    "word": "cost the earth",
+    "pos": "idiom",
+    "ipa": "/kɒst ði ɜːθ/",
+    "translation": "стоить целое состояние / баснословно дорого (be very expensive)",
+    "exampleEn": "Staying in an overwater bungalow in the Maldives can {cost the earth} during peak season.",
+    "exampleRu": "Проживание в бунгало на воде на Мальдивах в разгар сезона может стоить целое состояние.",
+    "contextTarget": "cost the earth"
+  },
+  {
+    "id": 67,
+    "word": "on the edge of one's seat",
+    "pos": "idiom",
+    "ipa": "/ɒn ði edʒ ɒv wʌnz siːt/",
+    "translation": "в сильном напряжении / затаив дыхание (excited and waiting to see what will happen)",
+    "exampleEn": "The acrobatic performance at the evening show kept the entire audience {on the edge of their seats}.",
+    "exampleRu": "Акробатическое выступление на вечернем шоу держало всю публику в сильном напряжении.",
+    "contextTarget": "on the edge of their seats"
+  },
+  {
+    "id": 68,
+    "word": "make ends meet",
+    "pos": "idiom",
+    "ipa": "/meɪk endz miːt/",
+    "translation": "сводить концы с концами (earn just enough money to pay for basic living costs)",
+    "exampleEn": "During the off-season, small coastal cafés often struggle to {make ends meet}.",
+    "exampleRu": "В несезон маленьким прибрежным кафе часто приходится с трудом сводить концы с концами.",
+    "contextTarget": "make ends meet"
+  },
+  {
+    "id": 69,
+    "word": "campsite",
+    "pos": "noun",
+    "ipa": "/ˈkæmp.saɪt/",
+    "translation": "кемпинг, палаточный лагерь",
+    "exampleEn": "We found a peaceful {campsite} tucked right beside a clear mountain stream.",
+    "exampleRu": "Мы нашли тихий кемпинг, приютившийся прямо у прозрачного горного ручья.",
+    "contextTarget": "campsite"
+  },
+  {
+    "id": 70,
+    "word": "pitch a tent",
+    "pos": "phrase",
+    "ipa": "/pɪtʃ ə tent/",
+    "translation": "ставить палатку, разбивать лагерь",
+    "exampleEn": "It took us less than ten minutes to {pitch a tent} before the sun went down.",
+    "exampleRu": "Нам понадобилось меньше десяти минут, чтобы поставить палатку до захода солнца.",
+    "contextTarget": "pitch a tent"
+  },
+  {
+    "id": 71,
+    "word": "caravan",
+    "pos": "noun",
+    "ipa": "/ˈkær.ə.væn/",
+    "translation": "жилой прицеп, автодом (в британском английском; в американском чаще travel trailer или RV)",
+    "exampleEn": "Every August, they hitch their {caravan} to the car and tour the Scottish Highlands.",
+    "exampleRu": "Каждый август они прицепляют свой автодом к машине и путешествуют по Шотландскому нагорью.",
+    "contextTarget": "caravan"
+  },
+  {
+    "id": 72,
+    "word": "self-catering flat",
+    "pos": "noun phrase",
+    "ipa": "/ˌselfˈkeɪ.tər.ɪŋ flæt/",
+    "translation": "апартаменты с кухней (где готовишь сам)",
+    "exampleEn": "Renting a {self-catering flat} saved us a fortune on restaurant meals during our two-week trip.",
+    "exampleRu": "Аренда апартаментов с собственной кухней сэкономила нам кучу денег на ресторанах за время двухнедельной поездки.",
+    "contextTarget": "self-catering flat"
+  },
+  {
+    "id": 73,
+    "word": "guesthouse",
+    "pos": "noun",
+    "ipa": "/ˈɡest.haʊs/",
+    "translation": "гостевой дом",
+    "exampleEn": "We stayed at a family-run {guesthouse} where homemade scones were served every morning.",
+    "exampleRu": "Мы остановились в семейном гостевом доме, где каждое утро подавали домашние сконы.",
+    "contextTarget": "guesthouse"
+  },
+  {
+    "id": 74,
+    "word": "youth hostel",
+    "pos": "noun",
+    "ipa": "/ˈjuːθ ˌhɒs.təl/",
+    "translation": "молодёжный хостел",
+    "exampleEn": "Backpacking students usually stay at a {youth hostel} to save money and meet fellow travellers.",
+    "exampleRu": "Студенты-бэкпекеры обычно останавливаются в молодёжном хостеле, чтобы сэкономить деньги и познакомиться с другими путешественниками.",
+    "contextTarget": "youth hostel"
+  },
+  {
+    "id": 75,
+    "word": "bunk beds",
+    "pos": "noun",
+    "ipa": "/ˈbʌŋk ˌbedz/",
+    "translation": "двухъярусные кровати",
+    "exampleEn": "The shared dormitory room was fitted with four wooden {bunk beds} and personal lockers.",
+    "exampleRu": "Общая комната в хостеле была оборудована четырьмя деревянными двухъярусными кроватями и личными шкафчиками.",
+    "contextTarget": "bunk beds"
+  },
+  {
+    "id": 76,
+    "word": "package holiday",
+    "pos": "noun",
+    "ipa": "/ˈpæk.ɪdʒ ˌhɒl.ə.deɪ/",
+    "translation": "пакетный тур (всё включено: перелёт, трансфер, проживание)",
+    "exampleEn": "If you don't want the stress of planning transfers and hotels, booking a {package holiday} is ideal.",
+    "exampleRu": "Если вы не хотите тратить нервы на планирование трансферов и отелей, бронирование пакетного тура — идеальный вариант.",
+    "contextTarget": "package holiday"
+  },
+  {
+    "id": 77,
+    "word": "get away",
+    "pos": "phrasal verb",
+    "ipa": "/ɡet əˈweɪ/",
+    "translation": "уехать отдохнуть, сбежать от рутины / дел",
+    "exampleEn": "Work has been so hectic lately that we really need to {get away} for a long weekend.",
+    "exampleRu": "В последнее время на работе было так напряжённо, что нам очень нужно уехать отдохнуть на длинные выходные.",
+    "contextTarget": "get away"
+  },
+  {
+    "id": 78,
+    "word": "worthwhile",
+    "pos": "adj.",
+    "ipa": "/ˌwɜːθˈwaɪl/",
+    "translation": "стоящий, того стоящий (оправдывающий затраты или усилия)",
+    "exampleEn": "Climbing the 400 steep steps to the bell tower was exhausting, but the panoramic view made it {worthwhile}.",
+    "exampleRu": "Подъём по 400 крутым ступеням на колокольню был изнурительным, но панорамный вид того стоил.",
+    "contextTarget": "worthwhile"
+  },
+  {
+    "id": 79,
+    "word": "breathtaking",
+    "pos": "adj.",
+    "ipa": "/ˈbreθˌteɪ.kɪŋ/",
+    "translation": "захватывающий дух",
+    "exampleEn": "The {breathtaking} scenery of the Norwegian fjords left everyone on deck speechless.",
+    "exampleRu": "Захватывающие дух пейзажи норвежских фьордов оставили всех на палубе без слов.",
+    "contextTarget": "breathtaking"
+  },
+  {
+    "id": 80,
+    "word": "stunning",
+    "pos": "adj.",
+    "ipa": "/ˈstʌn.ɪŋ/",
+    "translation": "потрясающий, ошеломляющий",
+    "exampleEn": "Our balcony offered a {stunning} view of the sunset over the Mediterranean Sea.",
+    "exampleRu": "С нашего балкона открывался потрясающий вид на закат над Средиземным морем.",
+    "contextTarget": "stunning"
+  },
+  {
+    "id": 81,
+    "word": "delightful",
+    "pos": "adj.",
+    "ipa": "/dɪˈlaɪt.fəl/",
+    "translation": "восхитительный, прелестный, очаровательный",
+    "exampleEn": "We stumbled upon a {delightful} little bookshop hidden down a cobblestone lane.",
+    "exampleRu": "Мы случайно набрели на очаровательный маленький книжный магазинчик, спрятанный в мощёном переулке.",
+    "contextTarget": "delightful"
+  },
+  {
+    "id": 82,
+    "word": "winding road",
+    "pos": "noun phrase",
+    "ipa": "/ˈwaɪn.dɪŋ rəʊd/",
+    "translation": "извилистая дорога",
+    "exampleEn": "Driving up the {winding road} to the mountain pass required full concentration.",
+    "exampleRu": "Поездка вверх по извилистой дороге к горному перевалу требовала полной концентрации.",
+    "contextTarget": "winding road"
+  },
+  {
+    "id": 83,
+    "word": "exhilarating",
+    "pos": "adj.",
+    "ipa": "/ɪɡˈzɪl.ə.reɪ.tɪŋ/",
+    "translation": "бодрый",
+    "exampleEn": "White-water rafting down the river was the most {exhilarating} experience of our trip.",
+    "exampleRu": "Сплав по бурной реке стал самым захватывающим впечатлением нашей поездки.",
+    "contextTarget": "exhilarating"
+  },
+  {
+    "id": 84,
+    "word": "secluded beach",
+    "pos": "noun phrase",
+    "ipa": "/sɪˈkluː.dɪd biːtʃ/",
+    "translation": "уединенный/изолированный пляж",
+    "exampleEn": "Accessible only by boat, the {secluded beach} had no crowds and crystal-clear water.",
+    "exampleRu": "На уединённом пляже, куда можно добраться только на лодке, не было толп и была кристально чистая вода.",
+    "contextTarget": "secluded beach"
+  },
+  {
+    "id": 85,
+    "word": "cobbled street",
+    "pos": "noun phrase",
+    "ipa": "/ˈkɒb.əld striːt/",
+    "translation": "мощеная улица",
+    "exampleEn": "The rhythmic sound of footsteps echoed along the narrow {cobbled street} at night.",
+    "exampleRu": "Ритмичный звук шагов эхом разносился по узкой мощёной улице ночью.",
+    "contextTarget": "cobbled street"
+  },
+  {
+    "id": 86,
+    "word": "snow-capped mountain",
+    "pos": "noun phrase",
+    "ipa": "/ˈsnəʊ.kæpt ˈmaʊn.tɪn/",
+    "translation": "покрытый снегом гора",
+    "exampleEn": "Every morning we woke up to the sight of a majestic {snow-capped mountain} outside our window.",
+    "exampleRu": "Каждое утро мы просыпались с видом на величественную покрытую снегом гору за окном.",
+    "contextTarget": "snow-capped mountain"
+  },
+  {
+    "id": 87,
+    "word": "desert island",
+    "pos": "noun phrase",
+    "ipa": "/ˌdez.ət ˈaɪ.lənd/",
+    "translation": "заброшенный остров",
+    "exampleEn": "Spending a day picnicking on a tiny {desert island} felt like living out a childhood adventure.",
+    "exampleRu": "Пикник на крошечном необитаемом острове ощущался как воплощение детского приключения.",
+    "contextTarget": "desert island"
+  },
+  {
+    "id": 88,
+    "word": "Revellers flit",
+    "pos": "phrase",
+    "ipa": "/ˈrev.əl.əz flɪt/",
+    "translation": "гуляки порхают / снуют",
+    "exampleEn": "During the Venice Carnival, masked {revellers flit} from one grand piazza to another.",
+    "exampleRu": "Во время Венецианского карнавала гуляки в масках снуют с одной большой площади на другую.",
+    "contextTarget": "revellers flit"
+  },
+  {
+    "id": 89,
+    "word": "flocked to",
+    "pos": "verb phrase",
+    "ipa": "/flɒkt tuː/",
+    "translation": "сбежались / стеклись толпами",
+    "exampleEn": "Thousands of music fans {flocked to} the seaside town for the open-air concert.",
+    "exampleRu": "Тысячи меломанов стеклись толпами в приморский городок на концерт под открытым небом.",
+    "contextTarget": "flocked to"
+  },
+  {
+    "id": 90,
+    "word": "munch on",
+    "pos": "phrasal verb",
+    "ipa": "/mʌntʃ ɒn/",
+    "translation": "уплетать, с аппетитом жевать",
+    "exampleEn": "Visitors strolled along the pier, pausing to {munch on} freshly baked pretzels and roasted chestnuts.",
+    "exampleRu": "Посетители прогуливались по пирсу, останавливаясь, чтобы с аппетитом похрустеть свежеиспечёнными кренделями и жареными каштанами.",
+    "contextTarget": "munch on"
+  },
+  {
+    "id": 91,
+    "word": "theme park",
+    "pos": "noun",
+    "ipa": "/ˈθiːm pɑːk/",
+    "translation": "парк развлечений, тематический парк",
+    "exampleEn": "The children spent the entire day riding roller coasters at the new {theme park}.",
+    "exampleRu": "Дети провели весь день, катаясь на американских горках в новом парке развлечений.",
+    "contextTarget": "theme park"
+  },
+  {
+    "id": 92,
+    "word": "Rubbish collectors",
+    "pos": "noun phrase",
+    "ipa": "/ˈrʌb.ɪʃ kəˌlek.təz/",
+    "translation": "мусорщики",
+    "exampleEn": "In Venice, {rubbish collectors} use specially designed barges instead of trucks to clear waste from the canals.",
+    "exampleRu": "В Венеции мусорщики используют специальные баржи вместо грузовиков, чтобы вывозить отходы из каналов.",
+    "contextTarget": "rubbish collectors"
+  },
+  {
+    "id": 93,
+    "word": "moor",
+    "pos": "verb",
+    "ipa": "/mʊər/",
+    "translation": "швартовать (судно, лодку)",
+    "exampleEn": "Sailors can {moor} their boats safely along the sheltered harbour wall overnight.",
+    "exampleRu": "Моряки могут безопасно пришвартовать свои лодки вдоль защищённой стены гавани на ночь.",
+    "contextTarget": "moor"
+  },
+  {
+    "id": 94,
+    "word": "dust carts",
+    "pos": "noun phrase",
+    "ipa": "/ˈdʌst kɑːts/",
+    "translation": "мусоровозы, тележки для мусора",
+    "exampleEn": "At dawn, small electric {dust carts} quietly empty the bins before the tourists wake up.",
+    "exampleRu": "На рассвете небольшие электрические мусоровозы тихо очищают урны до того, как проснутся туристы.",
+    "contextTarget": "dust carts"
+  },
+  {
+    "id": 95,
+    "word": "jetties",
+    "pos": "noun",
+    "ipa": "/ˈdʒet.iz/",
+    "translation": "причалы, пирсы",
+    "exampleEn": "Wooden {jetties} stretch out into the calm lake, where local fishermen tie their skiffs.",
+    "exampleRu": "Деревянные пирсы уходят в спокойное озеро, где местные рыбаки привязывают свои лодки.",
+    "contextTarget": "jetties"
+  },
+  {
+    "id": 96,
+    "word": "emerge",
+    "pos": "verb",
+    "ipa": "/ɪˈmɜːdʒ/",
+    "translation": "появляться, выходить",
+    "exampleEn": "As the morning fog lifted, the silhouettes of ancient spires began to {emerge}.",
+    "exampleRu": "Когда утренний туман рассеялся, начали проступать силуэты древних шпилей.",
+    "contextTarget": "emerge"
+  },
+  {
+    "id": 97,
+    "word": "drained",
+    "pos": "adj.",
+    "ipa": "/dreɪnd/",
+    "translation": "осушённый, спущенный (о канале/воде)",
+    "exampleEn": "Every few decades, the historic canal is {drained} so engineers can repair the stonework.",
+    "exampleRu": "Каждые несколько десятилетий исторический канал осушают, чтобы инженеры могли отремонтировать каменную кладку.",
+    "contextTarget": "drained"
+  },
+  {
+    "id": 98,
+    "word": "uncovered",
+    "pos": "adj. / verb",
+    "ipa": "/ʌnˈkʌv.əd/",
+    "translation": "обнаруженные, раскопанные, раскрытые",
+    "exampleEn": "Archaeologists {uncovered} Roman mosaics and centuries-old coins beneath the town square.",
+    "exampleRu": "Археологи обнаружили римские мозаики и многовековые монеты под городской площадью.",
+    "contextTarget": "uncovered"
+  },
+  {
+    "id": 99,
+    "word": "Regrettably",
+    "pos": "adv.",
+    "ipa": "/rɪˈɡret.ə.bli/",
+    "translation": "к сожалению, прискорбно",
+    "exampleEn": "{Regrettably}, the historic theatre was closed for renovation during our visit to the city.",
+    "exampleRu": "К сожалению, исторический театр был закрыт на реставрацию во время нашего визита в город.",
+    "contextTarget": "Regrettably"
+  },
+  {
+    "id": 100,
+    "word": "blaze",
+    "pos": "noun",
+    "ipa": "/bleɪz/",
+    "translation": "сильный пожар, пламя",
+    "exampleEn": "Firefighters worked through the night to prevent the {blaze} from spreading to neighbouring buildings.",
+    "exampleRu": "Пожарные работали всю ночь, чтобы не дать сильному пожару перекинуться на соседние здания.",
+    "contextTarget": "blaze"
+  },
+  {
+    "id": 101,
+    "word": "humdrum",
+    "pos": "adj.",
+    "ipa": "/ˈhʌm.drʌm/",
+    "translation": "однообразный, монотонный, скучный",
+    "exampleEn": "Travelling gives people a welcome escape from their {humdrum} daily routine.",
+    "exampleRu": "Путешествия дарят людям желанный побег от их однообразной повседневной рутины.",
+    "contextTarget": "humdrum"
+  },
+  {
+    "id": 102,
+    "word": "remnants",
+    "pos": "noun",
+    "ipa": "/ˈrem.nənts/",
+    "translation": "остатки, пережитки",
+    "exampleEn": "You can still see the {remnants} of the medieval city wall near the northern gate.",
+    "exampleRu": "Возле северных ворот всё ещё можно увидеть остатки средневековой городской стены.",
+    "contextTarget": "remnants"
+  },
+  {
+    "id": 103,
+    "word": "tucked away",
+    "pos": "adj. phrase",
+    "ipa": "/ˌtʌkt əˈweɪ/",
+    "translation": "спрятанные, укромные, запрятанные",
+    "exampleEn": "The family trattoria is {tucked away} in a quiet courtyard far from the tourist crowds.",
+    "exampleRu": "Семейная траттория спрятана в тихом дворике вдали от толп туристов.",
+    "contextTarget": "tucked away"
+  },
+  {
+    "id": 104,
+    "word": "curiosity shop",
+    "pos": "noun phrase",
+    "ipa": "/ˌkjʊə.riˈɒs.ə.ti ʃɒp/",
+    "translation": "лавка диковинок / антикварная лавка",
+    "exampleEn": "She bought an antique brass compass in a dusty {curiosity shop} near the port.",
+    "exampleRu": "Она купила старинный латунный компас в пыльной лавке диковинок недалеко от порта.",
+    "contextTarget": "curiosity shop"
+  },
+  {
+    "id": 105,
+    "word": "passers-by",
+    "pos": "noun",
+    "ipa": "/ˌpɑː.səzˈbaɪ/",
+    "translation": "прохожие",
+    "exampleEn": "Street musicians entertained {passers-by} with lively accordion melodies on the bridge.",
+    "exampleRu": "Уличные музыканты развлекали прохожих весёлыми мелодиями аккордеона на мосту.",
+    "contextTarget": "passers-by"
+  },
+  {
+    "id": 106,
+    "word": "peer",
+    "pos": "verb",
+    "ipa": "/pɪər/",
+    "translation": "всматриваться, пристально смотреть",
+    "exampleEn": "Curious tourists stopped to {peer} through the iron gates into the palace courtyard.",
+    "exampleRu": "Любопытные туристы останавливались, чтобы всмотреться сквозь железные ворота во двор дворца.",
+    "contextTarget": "peer"
+  },
+  {
+    "id": 107,
+    "word": "outlying islands",
+    "pos": "noun phrase",
+    "ipa": "/ˈaʊtˌlaɪ.ɪŋ ˈaɪ.ləndz/",
+    "translation": "отдалённые острова, острова на окраине",
+    "exampleEn": "Small ferries connect the main port with several peaceful {outlying islands}.",
+    "exampleRu": "Небольшие паромы соединяют главный порт с несколькими тихими отдалёнными островами.",
+    "contextTarget": "outlying islands"
+  },
+  {
+    "id": 108,
+    "word": "lagoon",
+    "pos": "noun",
+    "ipa": "/ləˈɡuːn/",
+    "translation": "лагуна",
+    "exampleEn": "The calm waters of the shallow {lagoon} shimmered in shades of emerald and turquoise.",
+    "exampleRu": "Спокойные воды мелководной лагуны переливались оттенками изумруда и бирюзы.",
+    "contextTarget": "lagoon"
+  },
+  {
+    "id": 109,
+    "word": "chilly",
+    "pos": "adj.",
+    "ipa": "/ˈtʃɪl.i/",
+    "translation": "прохладный, зябкий",
+    "exampleEn": "Even in July, the evening breeze off the ocean can feel quite {chilly}.",
+    "exampleRu": "Даже в июле вечерний бриз с океана может показаться довольно прохладным.",
+    "contextTarget": "chilly"
+  },
+  {
+    "id": 110,
+    "word": "arsenic",
+    "pos": "noun",
+    "ipa": "/ˈɑː.sən.ɪk/",
+    "translation": "мышьяк",
+    "exampleEn": "Old industrial canals sometimes contained traces of toxic metals such as {arsenic}.",
+    "exampleRu": "Старые промышленные каналы иногда содержали следы токсичных металлов, таких как мышьяк.",
+    "contextTarget": "arsenic"
+  },
+  {
+    "id": 111,
+    "word": "dip",
+    "pos": "noun",
+    "ipa": "/dɪp/",
+    "translation": "купание, окунание",
+    "exampleEn": "We went for a refreshing morning {dip} in the sea before breakfast.",
+    "exampleRu": "Перед завтраком мы отправились на освежающее утреннее купание в море.",
+    "contextTarget": "dip"
+  },
+  {
+    "id": 112,
+    "word": "hapless",
+    "pos": "adj.",
+    "ipa": "/ˈhæp.ləs/",
+    "translation": "несчастный, незадачливый, невезучий",
+    "exampleEn": "The {hapless} tourist dropped his map straight into the canal just as a gust of wind blew.",
+    "exampleRu": "Незадачливый турист уронил карту прямо в канал как раз в тот момент, когда подул порыв ветра.",
+    "contextTarget": "hapless"
+  },
+  {
+    "id": 113,
+    "word": "slimy",
+    "pos": "adj.",
+    "ipa": "/ˈslaɪ.mi/",
+    "translation": "склизкий, скользкий",
+    "exampleEn": "Be careful walking down the harbour steps at low tide—the wet stones are covered in {slimy} seaweed.",
+    "exampleRu": "Осторожно спускайтесь по ступеням гавани во время отлива — мокрые камни покрыты склизкими водорослями.",
+    "contextTarget": "slimy"
+  },
+  {
+    "id": 114,
+    "word": "tolling",
+    "pos": "noun / adj.",
+    "ipa": "/ˈtəʊ.lɪŋ/",
+    "translation": "звон, перезвон (колокола)",
+    "exampleEn": "The deep {tolling} of the cathedral bells echoed across the foggy square at midnight.",
+    "exampleRu": "Глубокий перезвон соборных колоколов эхом разносился по туманной площади в полночь.",
+    "contextTarget": "tolling"
+  },
+  {
+    "id": 115,
+    "word": "tranquility",
+    "pos": "noun",
+    "ipa": "/træŋˈkwɪl.ə.ti/",
+    "translation": "спокойствие, тишина, безмятежность",
+    "exampleEn": "Visitors come to the monastery gardens seeking peace and {tranquility} away from city noise.",
+    "exampleRu": "Посетители приходят в монастырские сады в поисках покоя и безмятежности вдали от городского шума.",
+    "contextTarget": "tranquility"
+  },
+  {
+    "id": 116,
+    "word": "stark contrast",
+    "pos": "noun phrase",
+    "ipa": "/stɑːk ˈkɒn.trɑːst/",
+    "translation": "резкий контраст",
+    "exampleEn": "The quiet, mist-covered islands stand in {stark contrast} to the bustling, crowded city centre.",
+    "exampleRu": "Тихие, окутанные туманом острова резко контрастируют с шумным, переполненным центром города.",
+    "contextTarget": "stark contrast"
+  },
+  {
+    "id": 117,
+    "word": "reputed to be",
+    "pos": "phrase",
+    "ipa": "/rɪˈpjuː.tɪd tuː biː/",
+    "translation": "по слухам / как считается / пользующийся репутацией",
+    "exampleEn": "This fifteenth-century inn is {reputed to be} one of the most haunted buildings in England.",
+    "exampleRu": "Эта гостиница пятнадцатого века считается одним из самых населённых призраками зданий в Англии.",
+    "contextTarget": "reputed to be"
+  },
+  {
+    "id": 118,
+    "word": "roll in",
+    "pos": "phrasal verb",
+    "ipa": "/rəʊl ɪn/",
+    "translation": "наплывать, опускаться (о тумане)",
+    "exampleEn": "Within minutes, dense sea fog began to {roll in}, hiding the cliffs from view.",
+    "exampleRu": "За считанные минуты начал наплывать густой морской туман, скрывая скалы из виду.",
+    "contextTarget": "roll in"
+  },
+  {
+    "id": 119,
+    "word": "snatches of conversations",
+    "pos": "noun phrase",
+    "ipa": "/ˈsnætʃ.ɪz ɒv ˌkɒn.vəˈseɪ.ʃənz/",
+    "translation": "обрывки разговоров",
+    "exampleEn": "Sitting at the pavement café, you could hear {snatches of conversations} in a dozen different languages.",
+    "exampleRu": "Сидя в уличном кафе, можно было услышать обрывки разговоров на дюжине разных языков.",
+    "contextTarget": "snatches of conversations"
+  },
+  {
+    "id": 120,
+    "word": "multi-faceted",
+    "pos": "adj.",
+    "ipa": "/ˌmʌl.tiˈfæs.ɪ.tɪd/",
+    "translation": "многогранный",
+    "exampleEn": "Istanbul is a {multi-faceted} metropolis where ancient traditions blend seamlessly with modern life.",
+    "exampleRu": "Стамбул — многогранный мегаполис, где древние традиции органично переплетаются с современной жизнью.",
+    "contextTarget": "multi-faceted"
+  },
+  {
+    "id": 121,
+    "word": "Nestling",
+    "pos": "verb / adj.",
+    "ipa": "/ˈnes.lɪŋ/",
+    "translation": "приютившийся, уютно расположившийся",
+    "exampleEn": "{Nestling} at the foot of snow-covered peaks, the alpine village looks like a postcard.",
+    "exampleRu": "Уютно расположившаяся у подножия заснеженных вершин, альпийская деревня выглядит как открытка.",
+    "contextTarget": "Nestling"
+  },
+  {
+    "id": 122,
+    "word": "caters for both",
+    "pos": "verb phrase",
+    "ipa": "/ˈkeɪ.təz fɔːr bəʊθ/",
+    "translation": "обслуживает и тех и других / подходит для обоих вариантов",
+    "exampleEn": "The holiday park {caters for both} tent campers and families arriving in large motorhomes.",
+    "exampleRu": "Кемпинг-парк подходит как для туристов с палатками, так и для семей, приезжающих на больших автодомах.",
+    "contextTarget": "caters for both"
+  },
+  {
+    "id": 123,
+    "word": "charges",
+    "pos": "noun",
+    "ipa": "/ˈtʃɑː.dʒɪz/",
+    "translation": "расценки, плата, сборы",
+    "exampleEn": "All electricity and water {charges} are included in the nightly pitch fee.",
+    "exampleRu": "Все сборы за электричество и воду включены в суточную плату за место.",
+    "contextTarget": "charges"
+  },
+  {
+    "id": 124,
+    "word": "essential items",
+    "pos": "noun phrase",
+    "ipa": "/ɪˈsen.ʃəl ˈaɪ.təmz/",
+    "translation": "предметы первой необходимости, самое необходимое",
+    "exampleEn": "The small camp shop stocks {essential items} such as bread, milk, batteries, and firewood.",
+    "exampleRu": "В небольшом магазине при кемпинге продаются предметы первой необходимости, такие как хлеб, молоко, батарейки и дрова.",
+    "contextTarget": "essential items"
+  },
+  {
+    "id": 125,
+    "word": "supervised",
+    "pos": "adj.",
+    "ipa": "/ˈsuː.pə.vaɪzd/",
+    "translation": "под присмотром, контролируемый",
+    "exampleEn": "Parents can relax knowing their kids are enjoying {supervised} outdoor games with trained staff.",
+    "exampleRu": "Родители могут расслабиться, зная, что их дети участвуют в играх на свежем воздухе под присмотром опытного персонала.",
+    "contextTarget": "supervised"
+  },
+  {
+    "id": 126,
+    "word": "pony treks",
+    "pos": "noun phrase",
+    "ipa": "/ˈpəʊ.ni treks/",
+    "translation": "конные походы на пони / прогулки на пони",
+    "exampleEn": "Guided {pony treks} across the hills are arranged every morning for beginners.",
+    "exampleRu": "Каждое утро для новичков организуются прогулки на пони по холмам с инструктором.",
+    "contextTarget": "pony treks"
+  },
+  {
+    "id": 127,
+    "word": "extra charge",
+    "pos": "noun phrase",
+    "ipa": "/ˈek.strə tʃɑːdʒ/",
+    "translation": "дополнительная плата, доплата",
+    "exampleEn": "Guests can use the indoor swimming pool and sauna at no {extra charge}.",
+    "exampleRu": "Гости могут пользоваться крытым бассейном и сауной без дополнительной платы.",
+    "contextTarget": "extra charge"
+  },
+  {
+    "id": 128,
+    "word": "amenities",
+    "pos": "noun",
+    "ipa": "/əˈmiː.nə.tiz/",
+    "translation": "удобства (душ, туалет, электричество и т.п.)",
+    "exampleEn": "Modern {amenities} at the campsite include heated washrooms, laundry facilities, and free Wi-Fi.",
+    "exampleRu": "Современные удобства в кемпинге включают отапливаемые душевые, прачечную и бесплатный Wi-Fi.",
+    "contextTarget": "amenities"
+  },
+  {
+    "id": 129,
+    "word": "ground charge",
+    "pos": "noun phrase",
+    "ipa": "/ɡraʊnd tʃɑːdʒ/",
+    "translation": "плата за место / за стоянку",
+    "exampleEn": "The standard {ground charge} covers one tent and parking for a single vehicle.",
+    "exampleRu": "Стандартная плата за место включает установку одной палатки и парковку для одного автомобиля.",
+    "contextTarget": "ground charge"
+  },
+  {
+    "id": 130,
+    "word": "amusement arcade",
+    "pos": "noun phrase",
+    "ipa": "/əˈmjuːz.mənt ɑːˌkeɪd/",
+    "translation": "зал игровых автоматов / развлекательный центр",
+    "exampleEn": "On rainy afternoons, teenagers gathered in the {amusement arcade} by the seaside pier.",
+    "exampleRu": "Дождливыми днями подростки собирались в зале игровых автоматов у морского пирса.",
+    "contextTarget": "amusement arcade"
+  },
+  {
+    "id": 131,
+    "word": "shower block",
+    "pos": "noun phrase",
+    "ipa": "/ˈʃaʊ.ər blɒk/",
+    "translation": "душевой блок / душевые",
+    "exampleEn": "The newly built {shower block} is spotless and has hot water twenty-four hours a day.",
+    "exampleRu": "Недавно построенный душевой блок сияет чистотой, и горячая вода там есть круглосуточно.",
+    "contextTarget": "shower block"
+  },
+  {
+    "id": 132,
+    "word": "noise levels",
+    "pos": "noun phrase",
+    "ipa": "/nɔɪz ˈlev.əlz/",
+    "translation": "уровень шума",
+    "exampleEn": "Campers are asked to keep {noise levels} to a minimum after 10:30 p.m.",
+    "exampleRu": "Отдыхающих просят свести уровень шума к минимуму после 22:30.",
+    "contextTarget": "noise levels"
+  },
+  {
+    "id": 133,
+    "word": "novel",
+    "pos": "adj.",
+    "ipa": "/ˈnɒv.əl/",
+    "translation": "новый, необычный, оригинальный (в контексте: необычный кемпинг)",
+    "exampleEn": "Sleeping in a converted railway carriage was a {novel} experience for the whole family.",
+    "exampleRu": "Ночёвка в переоборудованном железнодорожном вагоне стала необычным опытом для всей семьи.",
+    "contextTarget": "novel"
+  },
+  {
+    "id": 134,
+    "word": "youngsters",
+    "pos": "noun",
+    "ipa": "/ˈjʌŋ.stəz/",
+    "translation": "дети, малыши, подростки",
+    "exampleEn": "The shallow stream is safe for {youngsters} to paddle in during warm summer days.",
+    "exampleRu": "Мелководный ручей безопасен для того, чтобы дети могли поплескаться в нём в тёплые летние дни.",
+    "contextTarget": "youngsters"
+  },
+  {
+    "id": 135,
+    "word": "hard to beat",
+    "pos": "phrase",
+    "ipa": "/hɑːd tuː biːt/",
+    "translation": "трудно превзойти / не найти лучше",
+    "exampleEn": "For an affordable family holiday in the countryside, this coastal campsite is {hard to beat}.",
+    "exampleRu": "Для доступного семейного отдыха на природе лучше этого прибрежного кемпинга трудно найти.",
+    "contextTarget": "hard to beat"
+  },
+  {
+    "id": 136,
+    "word": "laid on",
+    "pos": "adj. / phrasal verb",
+    "ipa": "/leɪd ɒn/",
+    "translation": "организованный, устроенный (в контексте: предлагаемые/организованные развлечения)",
+    "exampleEn": "Live folk music and a barbecue are {laid on} for guests every Saturday evening.",
+    "exampleRu": "Живая народная музыка и барбекю организуются для гостей каждый субботний вечер.",
+    "contextTarget": "laid on"
+  },
+  {
+    "id": 137,
+    "word": "bedding",
+    "pos": "noun",
+    "ipa": "/ˈbed.ɪŋ/",
+    "translation": "постельные принадлежности",
+    "exampleEn": "Fresh towels and clean {bedding} are provided in all glamping pods upon arrival.",
+    "exampleRu": "Свежие полотенца и чистое постельное бельё предоставляются во всех глэмпинг-домиках по прибытии.",
+    "contextTarget": "bedding"
+  },
+  {
+    "id": 138,
+    "word": "sanctuary",
+    "pos": "noun",
+    "ipa": "/ˈsæŋk.tʃʊə.ri/",
+    "translation": "заповедник, приют (для животных)",
+    "exampleEn": "The wildlife {sanctuary} rescues injured seals and seabirds along the northern coast.",
+    "exampleRu": "Заповедник дикой природы спасает раненых тюленей и морских птиц вдоль северного побережья.",
+    "contextTarget": "sanctuary"
+  },
+  {
+    "id": 139,
+    "word": "sick or injured animals",
+    "pos": "noun phrase",
+    "ipa": "/sɪk ɔːr ˈɪn.dʒəd ˈæn.ɪ.məlz/",
+    "translation": "больные или раненые животные",
+    "exampleEn": "Volunteers dedicate their weekends to caring for {sick or injured animals} brought to the centre.",
+    "exampleRu": "Волонтёры посвящают свои выходные уходу за больными или ранеными животными, привезёнными в центр.",
+    "contextTarget": "sick or injured animals"
+  },
+  {
+    "id": 140,
+    "word": "founders",
+    "pos": "noun",
+    "ipa": "/ˈfaʊn.dəz/",
+    "translation": "основатели",
+    "exampleEn": "The {founders} of the charity started the shelter thirty years ago with just two acres of land.",
+    "exampleRu": "Основатели благотворительной организации открыли приют тридцать лет назад, имея всего два акра земли.",
+    "contextTarget": "founders"
+  },
+  {
+    "id": 141,
+    "word": "farmyard",
+    "pos": "noun",
+    "ipa": "/ˈfɑːm.jɑːd/",
+    "translation": "скотный двор, хозяйственный двор",
+    "exampleEn": "Children loved feeding the chickens and goats wandering around the sunny {farmyard}.",
+    "exampleRu": "Детям очень понравилось кормить кур и коз, гуляющих по солнечному скотному двору.",
+    "contextTarget": "farmyard"
+  },
+  {
+    "id": 142,
+    "word": "reserved",
+    "pos": "adj.",
+    "ipa": "/rɪˈzɜːvd/",
+    "translation": "отведённый, зарезервированный",
+    "exampleEn": "The upper meadow is specially {reserved} for rescued horses that need quiet grazing.",
+    "exampleRu": "Верхний луг специально отведён для спасённых лошадей, которым нужен спокойный выпас.",
+    "contextTarget": "reserved"
+  },
+  {
+    "id": 143,
+    "word": "donkeys",
+    "pos": "noun",
+    "ipa": "/ˈdɒŋ.kiz/",
+    "translation": "ослы",
+    "exampleEn": "Many of the {donkeys} at the sanctuary previously worked on seaside beaches.",
+    "exampleRu": "Многие из ослов в приюте раньше работали на морских пляжах.",
+    "contextTarget": "donkeys"
+  },
+  {
+    "id": 144,
+    "word": "recover from their illnesses or injuries",
+    "pos": "phrase",
+    "ipa": "/rɪˈkʌv.ər frɒm ðeər ˈɪl.nəs.ɪz ɔːr ˈɪn.dʒər.iz/",
+    "translation": "поправляться / восстанавливаться после болезней или травм",
+    "exampleEn": "The shelter provides a peaceful environment where animals can {recover from their illnesses or injuries}.",
+    "exampleRu": "Приют обеспечивает спокойную обстановку, где животные могут восстанавливаться после болезней или травм.",
+    "contextTarget": "recover from their illnesses or injuries"
+  },
+  {
+    "id": 145,
+    "word": "sanctuary fund",
+    "pos": "noun phrase",
+    "ipa": "/ˈsæŋk.tʃʊə.ri fʌnd/",
+    "translation": "фонд приюта / заповедника",
+    "exampleEn": "All proceeds from the gift shop go directly into the {sanctuary fund} to pay for veterinary care.",
+    "exampleRu": "Вся выручка от сувенирного магазина идёт напрямую в фонд приюта на оплату ветеринарной помощи.",
+    "contextTarget": "sanctuary fund"
+  },
+  {
+    "id": 146,
+    "word": "prosperity",
+    "pos": "noun",
+    "ipa": "/prɒsˈper.ə.ti/",
+    "translation": "процветание, благополучие",
+    "exampleEn": "Sustainable tourism has brought new economic {prosperity} to many rural communities.",
+    "exampleRu": "Устойчивый туризм принёс новое экономическое процветание многим сельским общинам.",
+    "contextTarget": "prosperity"
+  },
+  {
+    "id": 147,
+    "word": "accounted for",
+    "pos": "phrasal verb",
+    "ipa": "/əˈkaʊn.tɪd fɔːr/",
+    "translation": "составлял(о) (о доле/проценте в чём-то)",
+    "exampleEn": "Last year, international visitors {accounted for} nearly forty percent of the city's hotel bookings.",
+    "exampleRu": "В прошлом году иностранные гости составили почти сорок процентов от всех бронирований отелей города.",
+    "contextTarget": "accounted for"
+  },
+  {
+    "id": 148,
+    "word": "foreign exchange",
+    "pos": "noun phrase",
+    "ipa": "/ˌfɒr.ɪn ɪksˈtʃeɪndʒ/",
+    "translation": "иностранная валюта / валютные поступления",
+    "exampleEn": "Tourism remains one of the country's largest sources of {foreign exchange}.",
+    "exampleRu": "Туризм остаётся одним из крупнейших источников валютных поступлений страны.",
+    "contextTarget": "foreign exchange"
+  },
+  {
+    "id": 149,
+    "word": "bid for",
+    "pos": "phrasal verb",
+    "ipa": "/bɪd fɔːr/",
+    "translation": "делать ставку / подавать заявку (на участок или контракт)",
+    "exampleEn": "Several major hotel chains are preparing to {bid for} the prime seafront development site.",
+    "exampleRu": "Несколько крупных гостиничных сетей готовятся подать заявку на лучший участок под застройку на набережной.",
+    "contextTarget": "bid for"
+  },
+  {
+    "id": 150,
+    "word": "optimistic",
+    "pos": "adj.",
+    "ipa": "/ˌɒp.tɪˈmɪs.tɪk/",
+    "translation": "оптимистичный, настроенный оптимистично",
+    "exampleEn": "Local business owners are {optimistic} about a record-breaking summer season.",
+    "exampleRu": "Владельцы местного бизнеса оптимистично настроены по поводу рекордного летнего сезона.",
+    "contextTarget": "optimistic"
+  },
+  {
+    "id": 151,
+    "word": "conventions",
+    "pos": "noun",
+    "ipa": "/kənˈven.ʃənz/",
+    "translation": "съезды, конференции",
+    "exampleEn": "The new exhibition centre attracts international business {conventions} all year round.",
+    "exampleRu": "Новый выставочный центр круглый год привлекает международные деловые конференции.",
+    "contextTarget": "conventions"
+  },
+  {
+    "id": 152,
+    "word": "pouring",
+    "pos": "verb",
+    "ipa": "/ˈpɔː.rɪŋ/",
+    "translation": "вливающий, направляющий поток (в контексте: вливая деньги)",
+    "exampleEn": "Investors have been {pouring} millions into upgrading regional airports and rail links.",
+    "exampleRu": "Инвесторы вливают миллионы в модернизацию региональных аэропортов и железнодорожного сообщения.",
+    "contextTarget": "pouring"
+  },
+  {
+    "id": 153,
+    "word": "to expand",
+    "pos": "verb",
+    "ipa": "/tuː ɪkˈspænd/",
+    "translation": "расширять, увеличивать",
+    "exampleEn": "The boutique hotel group plans {to expand} into three new European capitals next year.",
+    "exampleRu": "Группа бутик-отелей планирует расшириться и выйти в три новые европейские столицы в следующем году.",
+    "contextTarget": "to expand"
+  },
+  {
+    "id": 154,
+    "word": "chateaux",
+    "pos": "noun",
+    "ipa": "/ˈʃæt.əʊz/",
+    "translation": "замки, усадьбы",
+    "exampleEn": "Tourists love driving through the Loire Valley to visit its fairytale {chateaux}.",
+    "exampleRu": "Туристы любят путешествовать по долине Луары, чтобы посетить её сказочные замки.",
+    "contextTarget": "chateaux"
+  },
+  {
+    "id": 155,
+    "word": "renovating",
+    "pos": "verb",
+    "ipa": "/ˈren.ə.veɪ.tɪŋ/",
+    "translation": "обновляющий, проводящий ремонт/реставрацию",
+    "exampleEn": "They spent three years {renovating} an abandoned monastery into a luxury retreat.",
+    "exampleRu": "Они потратили три года на реставрацию заброшенного монастыря под роскошный отель для отдыха.",
+    "contextTarget": "renovating"
+  },
+  {
+    "id": 156,
+    "word": "landscapes",
+    "pos": "noun",
+    "ipa": "/ˈlænd.skeɪps/",
+    "translation": "ландшафты, пейзажи",
+    "exampleEn": "The dramatic volcanic {landscapes} of Iceland attract filmmakers from around the globe.",
+    "exampleRu": "Впечатляющие вулканические ландшафты Исландии привлекают кинематографистов со всего мира.",
+    "contextTarget": "landscapes"
+  },
+  {
+    "id": 157,
+    "word": "to encourage investment",
+    "pos": "phrase",
+    "ipa": "/tuː ɪnˈkʌr.ɪdʒ ɪnˈvest.mənt/",
+    "translation": "поощрять / стимулировать инвестиции",
+    "exampleEn": "The government introduced tax breaks {to encourage investment} in sustainable tourism.",
+    "exampleRu": "Правительство ввело налоговые льготы, чтобы поощрять инвестиции в устойчивый туризм.",
+    "contextTarget": "to encourage investment"
+  },
+  {
+    "id": 158,
+    "word": "to lessen the strain",
+    "pos": "phrase",
+    "ipa": "/tə ˈles.ən ðə streɪn/",
+    "translation": "уменьшить нагрузку / снизить напряжение",
+    "exampleEn": "Promoting off-peak travel helps {to lessen the strain} on overcrowded historic centres.",
+    "exampleRu": "Продвижение путешествий в низкий сезон помогает уменьшить нагрузку на переполненные исторические центры.",
+    "contextTarget": "to lessen the strain"
+  },
+  {
+    "id": 159,
+    "word": "spread",
+    "pos": "noun / verb",
+    "ipa": "/spred/",
+    "translation": "распределение, распространение",
+    "exampleEn": "Governments encourage a wider geographical {spread} of tourism to support lesser-known regions.",
+    "exampleRu": "Правительства поощряют более широкое географическое распределение туризма для поддержки менее известных регионов.",
+    "contextTarget": "spread"
+  },
+  {
+    "id": 160,
+    "word": "cope with",
+    "pos": "phrasal verb",
+    "ipa": "/kəʊp wɪð/",
+    "translation": "справляться с чем-то",
+    "exampleEn": "Small island towns often struggle to {cope with} the sudden arrival of giant cruise ships.",
+    "exampleRu": "Небольшие островные городки часто с трудом справляются с внезапным прибытием гигантских круизных лайнеров.",
+    "contextTarget": "cope with"
+  },
+  {
+    "id": 161,
+    "word": "sewage system",
+    "pos": "noun phrase",
+    "ipa": "/ˈsuː.ɪdʒ ˌsɪs.təm/",
+    "translation": "канализация / канализационная система",
+    "exampleEn": "Rapid hotel construction put immense pressure on the town's outdated {sewage system}.",
+    "exampleRu": "Быстрое строительство отелей оказало огромное давление на устаревшую канализационную систему города.",
+    "contextTarget": "sewage system"
+  },
+  {
+    "id": 162,
+    "word": "wandering",
+    "pos": "adj. / verb",
+    "ipa": "/ˈwɒn.dər.ɪŋ/",
+    "translation": "бродящие, гуляющие без определённой цели",
+    "exampleEn": "Narrow lanes were packed with {wandering} sightseers holding ice creams and cameras.",
+    "exampleRu": "Узкие улочки были заполнены бродящими туристами с мороженым и фотоаппаратами.",
+    "contextTarget": "wandering"
+  },
+  {
+    "id": 163,
+    "word": "to restore pre-war greatness",
+    "pos": "phrase",
+    "ipa": "/tə rɪˈstɔː ˌpriːˈwɔː ˈɡreɪt.nəs/",
+    "translation": "восстановить довоенное величие",
+    "exampleEn": "Architects worked for decades {to restore pre-war greatness} to the grand boulevard.",
+    "exampleRu": "Архитекторы десятилетиями трудились, чтобы восстановить довоенное величие главного бульвара.",
+    "contextTarget": "to restore pre-war greatness"
+  },
+  {
+    "id": 164,
+    "word": "influx",
+    "pos": "noun",
+    "ipa": "/ˈɪn.flʌks/",
+    "translation": "наплыв, приток",
+    "exampleEn": "The coastal village prepares every spring for the annual {influx} of holidaymakers.",
+    "exampleRu": "Прибрежная деревня каждую весну готовится к ежегодному наплыву отдыхающих.",
+    "contextTarget": "influx"
+  },
+  {
+    "id": 165,
+    "word": "to become increasingly important",
+    "pos": "phrase",
+    "ipa": "/tə bɪˈkʌm ɪnˈkriː.sɪŋ.li ɪmˈpɔː.tənt/",
+    "translation": "становиться всё более важным",
+    "exampleEn": "Eco-friendly accommodation has begun {to become increasingly important} to modern travellers.",
+    "exampleRu": "Экологичное жильё начинает становиться всё более важным для современных путешественников.",
+    "contextTarget": "to become increasingly important"
+  },
+  {
+    "id": 166,
+    "word": "to explore the sights",
+    "pos": "phrase",
+    "ipa": "/tə ɪkˈsplɔː ðə saɪts/",
+    "translation": "осматривать достопримечательности",
+    "exampleEn": "We rented bicycles for the afternoon {to explore the sights} of the old town.",
+    "exampleRu": "Мы взяли напрокат велосипеды на вторую половину дня, чтобы осмотреть достопримечательности старого города.",
+    "contextTarget": "to explore the sights"
+  },
+  {
+    "id": 167,
+    "word": "unspoilt nature",
+    "pos": "noun phrase",
+    "ipa": "/ˌʌnˈspɔɪlt ˈneɪ.tʃər/",
+    "translation": "нетронутая / первозданная природа",
+    "exampleEn": "Hikers come from all over Europe to experience the {unspoilt nature} of the Scottish Highlands.",
+    "exampleRu": "Любители пеших походов приезжают со всей Европы, чтобы увидеть нетронутую природу Шотландского нагорья.",
+    "contextTarget": "unspoilt nature"
+  },
+  {
+    "id": 168,
+    "word": "rich in wildlife",
+    "pos": "adj. phrase",
+    "ipa": "/rɪtʃ ɪn ˈwaɪld.laɪf/",
+    "translation": "богатый дикой природой / животным миром",
+    "exampleEn": "The coastal wetlands are {rich in wildlife}, attracting birdwatchers throughout the year.",
+    "exampleRu": "Прибрежные водно-болотные угодья богаты дикой природой и круглый год привлекают любителей наблюдения за птицами.",
+    "contextTarget": "rich in wildlife"
+  },
+  {
+    "id": 169,
+    "word": "to preserve the atmosphere",
+    "pos": "phrase",
+    "ipa": "/tə prɪˈzɜːv ði ˈæt.mə.sfɪər/",
+    "translation": "сохранять атмосферу",
+    "exampleEn": "Local rules limit neon signs in order {to preserve the atmosphere} of the historic village.",
+    "exampleRu": "Местные правила ограничивают неоновые вывески, чтобы сохранять атмосферу исторической деревни.",
+    "contextTarget": "to preserve the atmosphere"
+  },
+  {
+    "id": 170,
+    "word": "culture seekers",
+    "pos": "noun phrase",
+    "ipa": "/ˈkʌl.tʃə ˌsiː.kəz/",
+    "translation": "любители культуры / искатели культурных впечатлений",
+    "exampleEn": "With its world-class museums and theatres, Vienna is a paradise for {culture seekers}.",
+    "exampleRu": "Благодаря музеям и театрам мирового уровня Вена — настоящий рай для любителей культуры.",
+    "contextTarget": "culture seekers"
+  },
+  {
+    "id": 171,
+    "word": "cash",
+    "pos": "noun",
+    "ipa": "/kæʃ/",
+    "translation": "наличные деньги",
+    "exampleEn": "Some rural mountain huts only accept {cash}, so remember to carry banknotes with you.",
+    "exampleRu": "Некоторые горные хижины принимают только наличные, поэтому не забудьте взять с собой купюры.",
+    "contextTarget": "cash"
+  },
+  {
+    "id": 172,
+    "word": "coins",
+    "pos": "noun",
+    "ipa": "/kɔɪnz/",
+    "translation": "монеты",
+    "exampleEn": "Keep a few small {coins} handy for public telescopes and old parking meters.",
+    "exampleRu": "Держите под рукой несколько мелких монет для смотровых биноклей и старых паркоматов.",
+    "contextTarget": "coins"
+  },
+  {
+    "id": 173,
+    "word": "bank",
+    "pos": "noun",
+    "ipa": "/bæŋk/",
+    "translation": "банк",
+    "exampleEn": "You can exchange foreign currency at any major {bank} in the city centre.",
+    "exampleRu": "Вы можете обменять иностранную валюту в любом крупном банке в центре города.",
+    "contextTarget": "bank"
+  },
+  {
+    "id": 174,
+    "word": "cash card",
+    "pos": "noun",
+    "ipa": "/ˈkæʃ ˌkɑːd/",
+    "translation": "банковская / дебетовая карта",
+    "exampleEn": "I inserted my {cash card} into the ATM to withdraw some local currency.",
+    "exampleRu": "Я вставил свою банковскую карту в банкомат, чтобы снять немного местной валюты.",
+    "contextTarget": "cash card"
+  },
+  {
+    "id": 175,
+    "word": "traveller's cheques",
+    "pos": "noun phrase",
+    "ipa": "/ˈtræv.əl.əz tʃeks/",
+    "translation": "дорожные чеки",
+    "exampleEn": "Decades ago, tourists relied on {traveller's cheques} instead of contactless bank cards.",
+    "exampleRu": "Десятилетия назад туристы полагались на дорожные чеки вместо бесконтактных банковских карт.",
+    "contextTarget": "traveller's cheques"
+  },
+  {
+    "id": 176,
+    "word": "change",
+    "pos": "noun",
+    "ipa": "/tʃeɪndʒ/",
+    "translation": "мелочь, сдача, мелкие деньги",
+    "exampleEn": "The bus driver couldn't break a fifty-euro note because he had no {change}.",
+    "exampleRu": "Водитель автобуса не смог разменять купюру в пятьдесят евро, так как у него не было сдачи.",
+    "contextTarget": "change"
+  },
+  {
+    "id": 177,
+    "word": "withdraw",
+    "pos": "verb",
+    "ipa": "/wɪðˈdrɔː/",
+    "translation": "снимать (деньги со счёта)",
+    "exampleEn": "Check whether your bank charges a fee when you {withdraw} money abroad.",
+    "exampleRu": "Проверьте, взимает ли ваш банк комиссию, когда вы снимаете деньги за границей.",
+    "contextTarget": "withdraw"
+  },
+  {
+    "id": 178,
+    "word": "notes",
+    "pos": "noun",
+    "ipa": "/nəʊts/",
+    "translation": "банкноты, купюры",
+    "exampleEn": "It is always wise to carry small-denomination {notes} for taxis and street food.",
+    "exampleRu": "Всегда разумно иметь при себе купюры мелкого номинала для такси и уличной еды.",
+    "contextTarget": "notes"
+  },
+  {
+    "id": 179,
+    "word": "currency",
+    "pos": "noun",
+    "ipa": "/ˈkʌr.ən.si/",
+    "translation": "валюта",
+    "exampleEn": "Always choose to pay in the local {currency} on card machines to avoid poor conversion rates.",
+    "exampleRu": "Всегда выбирайте оплату в местной валюте на терминалах, чтобы избежать невыгодного курса конвертации.",
+    "contextTarget": "currency"
+  },
+  {
+    "id": 180,
+    "word": "exchange rate",
+    "pos": "noun phrase",
+    "ipa": "/ɪksˈtʃeɪndʒ reɪt/",
+    "translation": "обменный курс",
+    "exampleEn": "Airport kiosks rarely offer a favourable {exchange rate} compared to city banks.",
+    "exampleRu": "Киоски в аэропорту редко предлагают выгодный обменный курс по сравнению с городскими банками.",
+    "contextTarget": "exchange rate"
+  },
+  {
+    "id": 181,
+    "word": "credit card",
+    "pos": "noun",
+    "ipa": "/ˈkred.ɪt ˌkɑːd/",
+    "translation": "кредитная карта",
+    "exampleEn": "Most car rental agencies require a valid {credit card} in the main driver's name.",
+    "exampleRu": "Большинство агентств по прокату автомобилей требуют действующую кредитную карту на имя основного водителя.",
+    "contextTarget": "credit card"
+  },
+  {
+    "id": 182,
+    "word": "in terms of",
+    "pos": "phrase",
+    "ipa": "/ɪn tɜːmz ɒv/",
+    "translation": "с точки зрения (чего-либо), в плане (чего-либо)",
+    "exampleEn": "{In terms of} value for money, autumn is the best season to visit the Mediterranean.",
+    "exampleRu": "С точки зрения соотношения цены и качества осень — лучшее время для посещения Средиземноморья.",
+    "contextTarget": "In terms of"
+  },
+  {
+    "id": 183,
+    "word": "on good terms with",
+    "pos": "phrase",
+    "ipa": "/ɒn ɡʊd tɜːmz wɪð/",
+    "translation": "в хороших отношениях с (кем-либо)",
+    "exampleEn": "The hotel manager is {on good terms with} local vineyard owners and arranges private tastings.",
+    "exampleRu": "Управляющий отелем в хороших отношениях с владельцами местных виноделен и организует частные дегустации.",
+    "contextTarget": "on good terms with"
+  },
+  {
+    "id": 184,
+    "word": "on equal terms",
+    "pos": "phrase",
+    "ipa": "/ɒn ˈiː.kwəl tɜːmz/",
+    "translation": "на равных условиях / на равных",
+    "exampleEn": "Small family inns compete {on equal terms} with big chains thanks to online review platforms.",
+    "exampleRu": "Небольшие семейные гостиницы конкурируют на равных с крупными сетями благодаря онлайн-платформам отзывов.",
+    "contextTarget": "on equal terms"
+  },
+  {
+    "id": 185,
+    "word": "on unequal terms with",
+    "pos": "phrase",
+    "ipa": "/ɒn ʌnˈiː.kwəl tɜːmz wɪð/",
+    "translation": "в неравном положении с (кем-либо) / на неравных условиях",
+    "exampleEn": "Independent tour operators often feel they are competing {on unequal terms with} global booking giants.",
+    "exampleRu": "Независимые туроператоры часто чувствуют, что конкурируют на неравных условиях с глобальными гигантами бронирования.",
+    "contextTarget": "on unequal terms with"
+  },
+  {
+    "id": 186,
+    "word": "in the long term",
+    "pos": "phrase",
+    "ipa": "/ɪn ðə lɒŋ tɜːm/",
+    "translation": "в долгосрочной перспективе, в конечном счёте",
+    "exampleEn": "Investing in eco-friendly solar power will save the resort thousands {in the long term}.",
+    "exampleRu": "Инвестиции в экологичную солнечную энергию сэкономят курорту тысячи в долгосрочной перспективе.",
+    "contextTarget": "in the long term"
+  },
+  {
+    "id": 187,
+    "word": "come to terms with",
+    "pos": "phrase",
+    "ipa": "/kʌm tuː tɜːmz wɪð/",
+    "translation": "смириться с (чем-либо), принять (тяжёлую ситуацию)",
+    "exampleEn": "It took us a while to {come to terms with} the fact that our flight had been cancelled.",
+    "exampleRu": "Нам потребовалось время, чтобы смириться с тем фактом, что наш рейс отменили.",
+    "contextTarget": "come to terms with"
+  },
+  {
+    "id": 188,
+    "word": "at first sight",
+    "pos": "phrase",
+    "ipa": "/æt fɜːst saɪt/",
+    "translation": "с первого взгляда",
+    "exampleEn": "When we saw the cliffside village overlooking the azure sea, it was love {at first sight}.",
+    "exampleRu": "Когда мы увидели деревню на скале над лазурным морем, это была любовь с первого взгляда.",
+    "contextTarget": "at first sight"
+  },
+  {
+    "id": 189,
+    "word": "in sight",
+    "pos": "phrase",
+    "ipa": "/ɪn saɪt/",
+    "translation": "в поле зрения, на виду",
+    "exampleEn": "After three hours of hiking uphill, the mountain refuge was finally {in sight}.",
+    "exampleRu": "После трёх часов подъёма в гору горный приют наконец-то показался в поле зрения.",
+    "contextTarget": "in sight"
+  },
+  {
+    "id": 190,
+    "word": "out of sight",
+    "pos": "phrase",
+    "ipa": "/aʊt ɒv saɪt/",
+    "translation": "вне поля зрения, из виду",
+    "exampleEn": "We waved from the pier until the ferry disappeared {out of sight} behind the headland.",
+    "exampleRu": "Мы махали с пирса, пока паром не скрылся из виду за мысом.",
+    "contextTarget": "out of sight"
+  },
+  {
+    "id": 191,
+    "word": "caught sight of",
+    "pos": "phrase",
+    "ipa": "/kɔːt saɪt ɒv/",
+    "translation": "заметил, увидел, поймал взглядом",
+    "exampleEn": "While kayaking along the coast, we {caught sight of} a pod of dolphins leaping through the waves.",
+    "exampleRu": "Катаясь на каяках вдоль побережья, мы заметили стаю дельфинов, прыгающих по волнам.",
+    "contextTarget": "caught sight of"
+  },
+  {
+    "id": 192,
+    "word": "lost sight of",
+    "pos": "phrase",
+    "ipa": "/lɒst saɪt ɒv/",
+    "translation": "потерял из виду",
+    "exampleEn": "In the crowded bazaar, I briefly {lost sight of} my friends near the spice stalls.",
+    "exampleRu": "На многолюдном базаре я ненадолго потерял из виду своих друзей возле прилавков со специями.",
+    "contextTarget": "lost sight of"
+  },
+  {
+    "id": 193,
+    "word": "set his sights on",
+    "pos": "phrase",
+    "ipa": "/set hɪz saɪts ɒn/",
+    "translation": "нацелился на (что-либо), твёрдо решил добиться (чего-либо)",
+    "exampleEn": "Ever since reading about the Himalayas, he has {set his sights on} trekking to Everest Base Camp.",
+    "exampleRu": "С тех пор как он прочитал о Гималаях, он твёрдо решил дойти до базового лагеря Эвереста.",
+    "contextTarget": "set his sights on"
+  },
+  {
+    "id": 194,
+    "word": "out of sight, out of mind",
+    "pos": "idiom",
+    "ipa": "/aʊt ɒv saɪt aʊt ɒv maɪnd/",
+    "translation": "с глаз долой — из сердца вон",
+    "exampleEn": "Once I switch off my work laptop on holiday, it's completely {out of sight, out of mind}.",
+    "exampleRu": "Как только я выключаю рабочий ноутбук в отпуске, с глаз долой — из сердца вон.",
+    "contextTarget": "out of sight, out of mind"
+  },
+  {
+    "id": 195,
+    "word": "by sight",
+    "pos": "phrase",
+    "ipa": "/baɪ saɪt/",
+    "translation": "в лицо, зрительно (знать кого-то в лицо)",
+    "exampleEn": "I didn't know the ferry captain's name, though I recognised him {by sight}.",
+    "exampleRu": "Я не знал имени капитана парома, хотя узнавал его в лицо.",
+    "contextTarget": "by sight"
+  },
+  {
+    "id": 196,
+    "word": "Refuge",
+    "pos": "noun",
+    "ipa": "/ˈref.juːdʒ/",
+    "translation": "приют, убежище",
+    "exampleEn": "Hikers caught in sudden storms can take shelter in a stone mountain {refuge}.",
+    "exampleRu": "Туристы, застигнутые внезапной бурей, могут укрыться в каменном горном приюте.",
+    "contextTarget": "refuge"
+  },
+  {
+    "id": 197,
+    "word": "missionaries",
+    "pos": "noun",
+    "ipa": "/ˈmɪʃ.ən.ər.iz/",
+    "translation": "миссионеры",
+    "exampleEn": "In the nineteenth century, {missionaries} established schools and hospitals in remote regions.",
+    "exampleRu": "В девятнадцатом веке миссионеры открывали школы и больницы в отдалённых регионах.",
+    "contextTarget": "missionaries"
+  },
+  {
+    "id": 198,
+    "word": "went in aid of",
+    "pos": "phrase",
+    "ipa": "/went ɪn eɪd ɒv/",
+    "translation": "пришли на помощь (кому-либо)",
+    "exampleEn": "All ticket sales from the charity concert {went in aid of} homeless shelters in the city.",
+    "exampleRu": "Вся выручка от продажи билетов на благотворительный концерт пошла на помощь приютам для бездомных в городе.",
+    "contextTarget": "went in aid of"
+  },
+  {
+    "id": 199,
+    "word": "runs on the same basis",
+    "pos": "phrase",
+    "ipa": "/rʌnz ɒn ðə seɪm ˈbeɪ.sɪs/",
+    "translation": "работает на тех же условиях / по тому же принципу",
+    "exampleEn": "The sister hostel in Edinburgh {runs on the same basis}, offering clean beds at minimal cost.",
+    "exampleRu": "Дочерний хостел в Эдинбурге работает по тому же принципу, предлагая чистые кровати по минимальной цене.",
+    "contextTarget": "runs on the same basis"
+  },
+  {
+    "id": 200,
+    "word": "in desperate need of",
+    "pos": "phrase",
+    "ipa": "/ɪn ˈdes.pər.ət niːd ɒv/",
+    "translation": "отчаянно нуждающийся в (чём-либо)",
+    "exampleEn": "The historic seafront hotel is {in desperate need of} a complete renovation.",
+    "exampleRu": "Исторический отель на набережной отчаянно нуждается в капитальном ремонте.",
+    "contextTarget": "in desperate need of"
+  },
+  {
+    "id": 201,
+    "word": "nowhere to sleep",
+    "pos": "phrase",
+    "ipa": "/ˈnəʊ.weər tuː sliːp/",
+    "translation": "негде спать",
+    "exampleEn": "Because all trains were cancelled during the festival, hundreds of travellers had {nowhere to sleep}.",
+    "exampleRu": "Поскольку во время фестиваля все поезда отменили, сотням путешественников было негде спать.",
+    "contextTarget": "nowhere to sleep"
+  },
+  {
+    "id": 202,
+    "word": "has room for",
+    "pos": "phrase",
+    "ipa": "/hæz ruːm fɔːr/",
+    "translation": "имеет место для (кого-либо) / вмещает",
+    "exampleEn": "The newly renovated mountain lodge {has room for} up to sixty overnight guests.",
+    "exampleRu": "Недавно отремонтированный горный приют вмещает до шестидесяти постояльцев.",
+    "contextTarget": "has room for"
+  },
+  {
+    "id": 203,
+    "word": "on a budget",
+    "pos": "phrase",
+    "ipa": "/ɒn ə ˈbʌdʒ.ɪt/",
+    "translation": "с ограниченным бюджетом",
+    "exampleEn": "Travelling {on a budget} is much easier if you book sleeper trains and eat at local markets.",
+    "exampleRu": "Путешествовать с ограниченным бюджетом гораздо проще, если бронировать ночные поезда и есть на местных рынках.",
+    "contextTarget": "on a budget"
+  },
+  {
+    "id": 204,
+    "word": "centrally located",
+    "pos": "adj. phrase",
+    "ipa": "/ˈsen.trə.li ləʊˈkeɪ.tɪd/",
+    "translation": "расположенный в центре",
+    "exampleEn": "Because the hotel is {centrally located}, we walked to every museum without taking a taxi.",
+    "exampleRu": "Поскольку отель расположен в центре, мы дошли пешком до каждого музея, не беря такси.",
+    "contextTarget": "centrally located"
+  },
+  {
+    "id": 205,
+    "word": "notorious for",
+    "pos": "adj. phrase",
+    "ipa": "/nəʊˈtɔː.ri.əs fɔːr/",
+    "translation": "печально известный чем-либо",
+    "exampleEn": "That particular street used to be {notorious for} pickpockets, though it is much safer now.",
+    "exampleRu": "Эта улица раньше была печально известна карманниками, хотя сейчас там намного безопаснее.",
+    "contextTarget": "notorious for"
+  },
+  {
+    "id": 206,
+    "word": "fairly cheap",
+    "pos": "phrase",
+    "ipa": "/ˈfeə.li tʃiːp/",
+    "translation": "довольно дешёвый",
+    "exampleEn": "Public transport in the capital is reliable and {fairly cheap} compared to other European cities.",
+    "exampleRu": "Общественный транспорт в столице надёжен и довольно дёшев по сравнению с другими европейскими городами.",
+    "contextTarget": "fairly cheap"
+  },
+  {
+    "id": 207,
+    "word": "wash-basin",
+    "pos": "noun",
+    "ipa": "/ˈwɒʃˌbeɪ.sən/",
+    "translation": "умывальник, раковина",
+    "exampleEn": "Each budget room had its own ceramic {wash-basin}, even though the showers were down the hall.",
+    "exampleRu": "В каждом бюджетном номере был собственный керамический умывальник, хотя душевые находились в коридоре.",
+    "contextTarget": "wash-basin"
+  },
+  {
+    "id": 208,
+    "word": "shared bathroom",
+    "pos": "noun phrase",
+    "ipa": "/ʃeəd ˈbɑːθ.ruːm/",
+    "translation": "общая ванная комната / санузел",
+    "exampleEn": "Choosing a room with a {shared bathroom} cut our accommodation bill nearly in half.",
+    "exampleRu": "Выбор номера с общей ванной комнатой сократил наш счёт за проживание почти вдвое.",
+    "contextTarget": "shared bathroom"
+  },
+  {
+    "id": 209,
+    "word": "damp",
+    "pos": "adj.",
+    "ipa": "/dæmp/",
+    "translation": "сырой, влажный",
+    "exampleEn": "The basement room felt cold and {damp}, so we asked to be moved upstairs.",
+    "exampleRu": "Комната в цокольном этаже казалась холодной и сырой, поэтому нас переселили этажом выше.",
+    "contextTarget": "damp"
+  },
+  {
+    "id": 210,
+    "word": "seldom",
+    "pos": "adv.",
+    "ipa": "/ˈsel.dəm/",
+    "translation": "редко",
+    "exampleEn": "It {seldom} rains on the southern coast between May and September.",
+    "exampleRu": "На южном побережье редко идут дожди в период с мая по сентябрь.",
+    "contextTarget": "seldom"
+  },
+  {
+    "id": 211,
+    "word": "fire precautions",
+    "pos": "noun phrase",
+    "ipa": "/ˈfaɪər prɪˌkɔː.ʃənz/",
+    "translation": "меры противопожарной безопасности",
+    "exampleEn": "Strict {fire precautions}, including smoke detectors and emergency exits, are inspected annually.",
+    "exampleRu": "Строгие меры противопожарной безопасности, включая датчики дыма и аварийные выходы, проверяются ежегодно.",
+    "contextTarget": "fire precautions"
+  },
+  {
+    "id": 212,
+    "word": "dealing in drugs",
+    "pos": "phrase",
+    "ipa": "/ˈdiː.lɪŋ ɪn drʌɡz/",
+    "translation": "торговля наркотиками",
+    "exampleEn": "Police patrols cleaned up the neighbourhood by cracking down on gangs {dealing in drugs}.",
+    "exampleRu": "Полицейские патрули навели порядок в районе, пресекая деятельность банд, занимавшихся торговлей наркотиками.",
+    "contextTarget": "dealing in drugs"
+  },
+  {
+    "id": 213,
+    "word": "common feature",
+    "pos": "noun phrase",
+    "ipa": "/ˈkɒm.ən ˈfiː.tʃər/",
+    "translation": "обычное явление, распространённая черта",
+    "exampleEn": "Exposed wooden ceiling beams are a {common feature} in traditional alpine chalets.",
+    "exampleRu": "Открытые деревянные потолочные балки — распространённая черта традиционных альпийских шале.",
+    "contextTarget": "common feature"
+  },
+  {
+    "id": 214,
+    "word": "clean-living",
+    "pos": "adj.",
+    "ipa": "/ˌkliːnˈlɪv.ɪŋ/",
+    "translation": "ведущий здоровый / порядочный образ жизни",
+    "exampleEn": "The retreat attracts {clean-living} guests interested in yoga, herbal teas, and early morning hikes.",
+    "exampleRu": "Ретрит привлекает гостей, ведущих здоровый образ жизни, интересующихся йогой, травяными чаями и ранними походами.",
+    "contextTarget": "clean-living"
+  },
+  {
+    "id": 215,
+    "word": "reasonably priced",
+    "pos": "adj. phrase",
+    "ipa": "/ˈriː.zən.ə.bli praɪst/",
+    "translation": "по разумной цене",
+    "exampleEn": "It is rare to find such a {reasonably priced} seafood restaurant right on the harbour.",
+    "exampleRu": "Редко можно найти ресторан морепродуктов по столь разумной цене прямо в гавани.",
+    "contextTarget": "reasonably priced"
+  },
+  {
+    "id": 216,
+    "word": "tea-tray",
+    "pos": "noun",
+    "ipa": "/ˈtiː.treɪ/",
+    "translation": "поднос для чая / чайный набор",
+    "exampleEn": "A welcome {tea-tray} with an electric kettle and shortbread biscuits awaited us in the room.",
+    "exampleRu": "Приветственный чайный набор с электрическим чайником и песочным печеньем ждал нас в номере.",
+    "contextTarget": "tea-tray"
+  },
+  {
+    "id": 217,
+    "word": "impressive complex",
+    "pos": "noun phrase",
+    "ipa": "/ɪmˈpres.ɪv ˈkɒm.pleks/",
+    "translation": "впечатляющий комплекс (зданий)",
+    "exampleEn": "The spa resort is an {impressive complex} of glass pavilions surrounded by pine trees.",
+    "exampleRu": "Спа-курорт представляет собой впечатляющий комплекс стеклянных павильонов, окружённых соснами.",
+    "contextTarget": "impressive complex"
+  },
+  {
+    "id": 218,
+    "word": "originally",
+    "pos": "adv.",
+    "ipa": "/əˈrɪdʒ.ən.əl.i/",
+    "translation": "изначально, первоначально",
+    "exampleEn": "The luxury riverside hotel was {originally} built as a Victorian grain warehouse.",
+    "exampleRu": "Роскошный прибрежный отель изначально был построен как викторианский зерновой склад.",
+    "contextTarget": "originally"
+  },
+  {
+    "id": 219,
+    "word": "squash courts",
+    "pos": "noun phrase",
+    "ipa": "/skwɒʃ kɔːts/",
+    "translation": "корты для сквоша",
+    "exampleEn": "The sports club features four indoor {squash courts} and an Olympic-sized swimming pool.",
+    "exampleRu": "В спортивном клубе есть четыре крытых корта для сквоша и плавательный бассейн олимпийского размера.",
+    "contextTarget": "squash courts"
+  },
+  {
+    "id": 220,
+    "word": "long term",
+    "pos": "adj. / noun phrase",
+    "ipa": "/lɒŋ tɜːm/",
+    "translation": "долгосрочный",
+    "exampleEn": "The residence offers discounted monthly rates for {long term} guests and visiting researchers.",
+    "exampleRu": "Резиденция предлагает льготные помесячные тарифы для долгосрочных постояльцев и приглашённых исследователей.",
+    "contextTarget": "long term"
+  },
+  {
+    "id": 221,
+    "word": "residents",
+    "pos": "noun",
+    "ipa": "/ˈrez.ɪ.dənts/",
+    "translation": "постояльцы, жильцы",
+    "exampleEn": "Only hotel {residents} are permitted to use the private rooftop infinity pool.",
+    "exampleRu": "Только постояльцам отеля разрешено пользоваться частным панорамным бассейном на крыше.",
+    "contextTarget": "residents"
+  },
+  {
+    "id": 222,
+    "word": "comfortably furnished",
+    "pos": "adj. phrase",
+    "ipa": "/ˈkʌm.fə.tə.bli ˈfɜː.nɪʃt/",
+    "translation": "уютно / комфортабельно обставленный",
+    "exampleEn": "The lounge is {comfortably furnished} with deep leather armchairs and bookshelves.",
+    "exampleRu": "Гостиная уютно обставлена глубокими кожаными креслами и книжными полками.",
+    "contextTarget": "comfortably furnished"
+  },
+  {
+    "id": 223,
+    "word": "suites",
+    "pos": "noun",
+    "ipa": "/swiːts/",
+    "translation": "номера люкс",
+    "exampleEn": "Top-floor {suites} include a private dining area, butler service, and panoramic city views.",
+    "exampleRu": "Номера люкс на верхнем этаже включают отдельную обеденную зону, услуги дворецкого и панорамный вид на город.",
+    "contextTarget": "suites"
+  },
+  {
+    "id": 224,
+    "word": "strict dress-code",
+    "pos": "noun phrase",
+    "ipa": "/strɪkt ˈdres.kəʊd/",
+    "translation": "строгий дресс-код",
+    "exampleEn": "The historic dining room enforces a {strict dress-code}, so jackets are required for dinner.",
+    "exampleRu": "В историческом обеденном зале действует строгий дресс-код, поэтому на ужин требуются пиджаки.",
+    "contextTarget": "strict dress-code"
+  },
+  {
+    "id": 225,
+    "word": "discreet",
+    "pos": "adj.",
+    "ipa": "/dɪˈskriːt/",
+    "translation": "тактичный, сдержанный, умеющий хранить тайны",
+    "exampleEn": "Celebrities favour this boutique hotel because the staff are polite, attentive, and {discreet}.",
+    "exampleRu": "Знаменитости предпочитают этот бутик-отель, потому что персонал вежлив, внимателен и тактичен.",
+    "contextTarget": "discreet"
+  },
+  {
+    "id": 226,
+    "word": "casual touch",
+    "pos": "noun phrase",
+    "ipa": "/ˈkæʒ.u.əl tʌtʃ/",
+    "translation": "непринуждённая атмосфера / простота",
+    "exampleEn": "Open-kitchen dining adds a friendly, {casual touch} to an otherwise formal restaurant.",
+    "exampleRu": "Открытая кухня добавляет дружелюбную, непринуждённую атмосферу в целом строгому ресторану.",
+    "contextTarget": "casual touch"
+  },
+  {
+    "id": 227,
+    "word": "a fully-stocked bar",
+    "pos": "noun phrase",
+    "ipa": "/ə ˌfʊl.iˈstɒkt bɑːr/",
+    "translation": "полностью укомплектованный мини-бар",
+    "exampleEn": "Every suite features {a fully-stocked bar} with artisanal spirits and local craft sodas.",
+    "exampleRu": "В каждом люксе есть полностью укомплектованный мини-бар с авторскими напитками и местной крафтовой содовой.",
+    "contextTarget": "a fully-stocked bar"
+  },
+  {
+    "id": 228,
+    "word": "socialise",
+    "pos": "verb",
+    "ipa": "/ˈsəʊ.ʃəl.aɪz/",
+    "translation": "общаться, проводить время в обществе",
+    "exampleEn": "The communal courtyard makes it easy for solo travellers to {socialise} in the evenings.",
+    "exampleRu": "Общий внутренний дворик позволяет одиночным путешественникам легко общаться по вечерам.",
+    "contextTarget": "socialise"
+  },
+  {
+    "id": 229,
+    "word": "homely environment",
+    "pos": "noun phrase",
+    "ipa": "/ˈhəʊm.li ɪnˈvaɪ.rən.mənt/",
+    "translation": "домашняя обстановка",
+    "exampleEn": "Guests keep returning to this small B&B for its warm hospitality and {homely environment}.",
+    "exampleRu": "Гости снова и снова возвращаются в этот небольшой отель типа «постель и завтрак» ради тёплого гостеприимства и домашней обстановки.",
+    "contextTarget": "homely environment"
+  },
+  {
+    "id": 230,
+    "word": "chambermaid",
+    "pos": "noun",
+    "ipa": "/ˈtʃeɪm.bə.meɪd/",
+    "translation": "горничная",
+    "exampleEn": "The {chambermaid} left fresh chocolates on our pillows after tidying the room.",
+    "exampleRu": "Горничная оставила свежие шоколадные конфеты на наших подушках после уборки номера.",
+    "contextTarget": "chambermaid"
+  },
+  {
+    "id": 231,
+    "word": "porter",
+    "pos": "noun",
+    "ipa": "/ˈpɔː.tər/",
+    "translation": "портье, носильщик",
+    "exampleEn": "A uniformed {porter} greeted us at the entrance and carried our heavy trunks upstairs.",
+    "exampleRu": "Портье в униформе поприветствовал нас у входа и отнёс наши тяжёлые чемоданы наверх.",
+    "contextTarget": "porter"
+  },
+  {
+    "id": 232,
+    "word": "continental breakfast",
+    "pos": "noun phrase",
+    "ipa": "/ˌkɒn.tɪˈnen.təl ˈbrek.fəst/",
+    "translation": "континентальный завтрак (лёгкий завтрак: кофе/чай, выпечка, джем)",
+    "exampleEn": "A complimentary {continental breakfast} of warm croissants, fruit, and espresso is served until 10 a.m.",
+    "exampleRu": "Бесплатный континентальный завтрак из тёплых круассанов, фруктов и эспрессо подаётся до 10 утра.",
+    "contextTarget": "continental breakfast"
+  },
+  {
+    "id": 233,
+    "word": "hand-carved wood",
+    "pos": "noun phrase",
+    "ipa": "/ˌhændˈkɑːvd wʊd/",
+    "translation": "дерево ручной резьбы",
+    "exampleEn": "The lobby staircase is a masterpiece of {hand-carved wood} crafted by local carpenters.",
+    "exampleRu": "Лестница в вестибюле — шедевр из дерева ручной резьбы, созданный местными плотниками.",
+    "contextTarget": "hand-carved wood"
+  },
+  {
+    "id": 234,
+    "word": "furnishings",
+    "pos": "noun",
+    "ipa": "/ˈfɜː.nɪ.ʃɪŋz/",
+    "translation": "обстановка, мебель и интерьер",
+    "exampleEn": "Soft velvet curtains and antique brass lamps completed the room's elegant {furnishings}.",
+    "exampleRu": "Мягкие бархатные шторы и старинные латунные лампы дополняли элегантную обстановку номера.",
+    "contextTarget": "furnishings"
+  },
+  {
+    "id": 235,
+    "word": "at someone's disposal",
+    "pos": "phrase",
+    "ipa": "/æt ˈsʌm.wʌnz dɪˈspəʊ.zəl/",
+    "translation": "в чьём-либо распоряжении",
+    "exampleEn": "During your stay in the penthouse, a private concierge is {at your disposal} day and night.",
+    "exampleRu": "Во время вашего пребывания в пентхаусе личный консьерж находится в вашем распоряжении день и ночь.",
+    "contextTarget": "at your disposal"
+
+  },
+
+  {
+    "id": 236,
+    "word": "extends",
+    "pos": "verb",
+    "ipa": "/ɪkˈstendz/",
+    "translation": "простирается, тянется",
+    "exampleEn": "The national park {extends} for over two hundred kilometres along the rugged northern coast.",
+    "exampleRu": "Национальный парк простирается более чем на двести километров вдоль сурового северного побережья.",
+    "contextTarget": "extends"
+  },
+  {
+    "id": 237,
+    "word": "peaks",
+    "pos": "noun",
+    "ipa": "/piːks/",
+    "translation": "вершины, пики",
+    "exampleEn": "Early in the morning, the highest alpine {peaks} glowed pink in the rising sun.",
+    "exampleRu": "Ранним утром самые высокие альпийские вершины светились розовым в лучах восходящего солнца.",
+    "contextTarget": "peaks"
+  },
+  {
+    "id": 238,
+    "word": "wild game",
+    "pos": "noun phrase",
+    "ipa": "/waɪld ɡeɪm/",
+    "translation": "дичь, дикие животные (объект охоты)",
+    "exampleEn": "Centuries ago, the royal forests were strictly protected and teeming with {wild game}.",
+    "exampleRu": "Столетия назад королевские леса строго охранялись и изобиловали дичью.",
+    "contextTarget": "wild game"
+  },
+  {
+    "id": 239,
+    "word": "chief ranges",
+    "pos": "noun phrase",
+    "ipa": "/tʃiːf ˈreɪn.dʒɪz/",
+    "translation": "главные хребты",
+    "exampleEn": "Geographers divide the continental mountain system into three {chief ranges}.",
+    "exampleRu": "Географы делят континентальную горную систему на три главных хребта.",
+    "contextTarget": "chief ranges"
+  },
+  {
+    "id": 240,
+    "word": "slopes",
+    "pos": "noun",
+    "ipa": "/sləʊps/",
+    "translation": "склоны",
+    "exampleEn": "In winter, skiers travel from across Europe to enjoy the snow-covered {slopes} of the valley.",
+    "exampleRu": "Зимой лыжники приезжают со всей Европы, чтобы покататься по заснеженным склонам долины.",
+    "contextTarget": "slopes"
+  },
+  {
+    "id": 241,
+    "word": "spruces",
+    "pos": "noun",
+    "ipa": "/ˈspruː.sɪz/",
+    "translation": "ели",
+    "exampleEn": "Tall evergreen {spruces} lined the mountain road, sheltering hikers from the wind.",
+    "exampleRu": "Высокие вечнозелёные ели тянулись вдоль горной дороги, укрывая туристов от ветра.",
+    "contextTarget": "spruces"
+  },
+  {
+    "id": 242,
+    "word": "elk",
+    "pos": "noun",
+    "ipa": "/elk/",
+    "translation": "лось (в Северной Америке — вапити / благородный олень)",
+    "exampleEn": "At dusk, we spotted a herd of {elk} grazing quietly near the forest lake.",
+    "exampleRu": "В сумерках мы заметили стадо лосей, спокойно пасущихся у лесного озера.",
+    "contextTarget": "elk"
+  },
+  {
+    "id": 243,
+    "word": "fossils",
+    "pos": "noun",
+    "ipa": "/ˈfɒs.əlz/",
+    "translation": "окаменелости",
+    "exampleEn": "Tourists walking along the Jurassic coastline often search the cliffs for prehistoric {fossils}.",
+    "exampleRu": "Туристы, гуляющие по побережью юрского периода, часто ищут в скалах доисторические окаменелости.",
+    "contextTarget": "fossils"
+  },
+  {
+    "id": 244,
+    "word": "reach",
+    "pos": "verb",
+    "ipa": "/riːtʃ/",
+    "translation": "достигать, добираться до",
+    "exampleEn": "Because of the winding road, it took us nearly four hours to {reach} the mountain summit.",
+    "exampleRu": "Из-за извилистой дороги нам потребовалось почти четыре часа, чтобы добраться до вершины горы.",
+    "contextTarget": "reach"
+  },
+  {
+    "id": 245,
+    "word": "established",
+    "pos": "verb",
+    "ipa": "/ɪˈstæb.lɪʃt/",
+    "translation": "основали, учредили",
+    "exampleEn": "In the early eighteenth century, traders {established} a permanent harbour along this bay.",
+    "exampleRu": "В начале восемнадцатого века торговцы основали постоянную гавань в этой бухте.",
+    "contextTarget": "established"
+  },
+  {
+    "id": 246,
+    "word": "colony",
+    "pos": "noun",
+    "ipa": "/ˈkɒl.ə.ni/",
+    "translation": "колония, поселение",
+    "exampleEn": "Over time, the small fishing {colony} grew into a bustling maritime city.",
+    "exampleRu": "Со временем небольшое рыболовецкое поселение выросло в оживлённый морской город.",
+    "contextTarget": "colony"
+  },
+  {
+    "id": 247,
+    "word": "hampered",
+    "pos": "verb",
+    "ipa": "/ˈhæm.pəd/",
+    "translation": "затрудняли, препятствовали (перевозкам / передвижению)",
+    "exampleEn": "Steep rocky passes and sudden snowstorms {hampered} early transport across the region.",
+    "exampleRu": "Крутые скалистые перевалы и внезапные метели затрудняли первые перевозки по региону.",
+    "contextTarget": "hampered"
+  },
+  {
+    "id": 248,
+    "word": "settlers",
+    "pos": "noun",
+    "ipa": "/ˈset.ləz/",
+    "translation": "поселенцы",
+    "exampleEn": "The first {settlers} built sturdy timber cabins to survive the harsh northern winters.",
+    "exampleRu": "Первые поселенцы построили крепкие бревенчатые хижины, чтобы пережить суровые северные зимы.",
+    "contextTarget": "settlers"
+  },
+  {
+    "id": 249,
+    "word": "runs",
+    "pos": "verb",
+    "ipa": "/rʌnz/",
+    "translation": "проходит, пролегает (о дороге / трассе)",
+    "exampleEn": "The scenic coastal highway {runs} right along the edge of the white cliffs.",
+    "exampleRu": "Живописное прибрежное шоссе пролегает прямо вдоль края белых скал.",
+    "contextTarget": "runs"
+  },
+  {
+    "id": 250,
+    "word": "continental Europe",
+    "pos": "noun phrase",
+    "ipa": "/ˌkɒn.tɪˈnen.təl ˈjʊə.rəp/",
+    "translation": "континентальная Европа",
+    "exampleEn": "High-speed trains through the tunnel link southern England directly to {continental Europe}.",
+    "exampleRu": "Скоростные поезда через туннель напрямую соединяют южную Англию с континентальной Европой.",
+    "contextTarget": "continental Europe"
+  },
+  {
+    "id": 251,
+    "word": "roaming",
+    "pos": "verb / adj.",
+    "ipa": "/ˈrəʊ.mɪŋ/",
+    "translation": "бродившие, кочевавшие",
+    "exampleEn": "Archaeologists found tools left behind by nomadic tribes {roaming} the plains thousands of years ago.",
+    "exampleRu": "Археологи нашли орудия, оставленные кочевыми племенами, бродившими по равнинам тысячи лет назад.",
+    "contextTarget": "roaming"
+  },
+  {
+    "id": 252,
+    "word": "due to",
+    "pos": "prep. phrase",
+    "ipa": "/djuː tuː/",
+    "translation": "из-за, благодаря (обусловлен тем, что...)",
+    "exampleEn": "The dramatic pale colour of the coastal cliffs is {due to} ancient deposits of chalk.",
+    "exampleRu": "Эффектный светлый цвет прибрежных скал обусловлен древними залежами мела.",
+    "contextTarget": "due to"
+  },
+  {
+    "id": 253,
+    "word": "chalk",
+    "pos": "noun",
+    "ipa": "/tʃɔːk/",
+    "translation": "мел",
+    "exampleEn": "The towering cliffs of Dover are famous worldwide for being composed of soft white {chalk}.",
+    "exampleRu": "Высокие скалы Дувра известны во всём мире тем, что состоят из мягкого белого мела.",
+    "contextTarget": "chalk"
+  },
+  {
+    "id": 254,
+    "word": "strategic location",
+    "pos": "noun phrase",
+    "ipa": "/strəˈtiː.dʒɪk ləʊˈkeɪ.ʃən/",
+    "translation": "стратегическое положение",
+    "exampleEn": "Thanks to its {strategic location} overlooking the narrowest part of the strait, the fortress controlled all sea trade.",
+    "exampleRu": "Благодаря своему стратегическому положению над самой узкой частью пролива крепость контролировала всю морскую торговлю.",
+    "contextTarget": "strategic location"
+  },
+  {
+    "id": 255,
+    "word": "defend",
+    "pos": "verb",
+    "ipa": "/dɪˈfend/",
+    "translation": "защищать, оборонять",
+    "exampleEn": "Medieval kings constructed thick stone walls along the harbour to {defend} the town from raiders.",
+    "exampleRu": "Средневековые короли возводили толстые каменные стены вдоль гавани, чтобы защищать город от налётчиков.",
+    "contextTarget": "defend"
+  },
+  {
+    "id": 256,
+    "word": "invasion",
+    "pos": "noun",
+    "ipa": "/ɪnˈveɪ.ʒən/",
+    "translation": "вторжение, нашествие",
+    "exampleEn": "Watchtowers were built along the cliff tops to spot any approaching fleet and warn of an {invasion}.",
+    "exampleRu": "На вершинах скал строились сторожевые башни, чтобы замечать любой приближающийся флот и предупреждать о вторжении.",
+    "contextTarget": "invasion"
+  },
+  {
+    "id": 257,
+    "word": "shipwrecks",
+    "pos": "noun",
+    "ipa": "/ˈʃɪp.reks/",
+    "translation": "кораблекрушения, затонувшие суда",
+    "exampleEn": "Divers often explore the shallow bay to photograph historic {shipwrecks} resting on the seabed.",
+    "exampleRu": "Дайверы часто исследуют мелководную бухту, чтобы сфотографировать исторические затонувшие суда на морском дне.",
+    "contextTarget": "shipwrecks"
+  },
+  {
+    "id": 258,
+    "word": "shipping lanes",
+    "pos": "noun phrase",
+    "ipa": "/ˈʃɪp.ɪŋ leɪnz/",
+    "translation": "судоходные пути / маршруты",
+    "exampleEn": "The English Channel contains some of the busiest international {shipping lanes} in the world.",
+    "exampleRu": "Ла-Манш включает одни из самых оживлённых международных судоходных путей в мире.",
+    "contextTarget": "shipping lanes"
+  },
+  {
+    "id": 259,
+    "word": "coastline",
+    "pos": "noun",
+    "ipa": "/ˈkəʊst.laɪn/",
+    "translation": "береговая линия",
+    "exampleEn": "From the ferry deck, you can admire miles of dramatic rocky {coastline} and hidden coves.",
+    "exampleRu": "С палубы парома можно любоваться милями впечатляющей скалистой береговой линии и скрытых бухт.",
+    "contextTarget": "coastline"
+  },
+  {
+    "id": 260,
+    "word": "stretch of",
+    "pos": "noun phrase",
+    "ipa": "/stretʃ ɒv/",
+    "translation": "участок (например, побережья)",
+    "exampleEn": "We rented bikes to ride along a peaceful {stretch of} sandy coastline north of the town.",
+    "exampleRu": "Мы взяли велосипеды напрокат, чтобы прокатиться вдоль спокойного участка песчаного побережья к северу от города.",
+    "contextTarget": "stretch of"
+  },
+  {
+    "id": 261,
+    "word": "stopover",
+    "pos": "noun",
+    "ipa": "/ˈstɒpˌəʊ.vər/",
+    "translation": "остановка в пути / кратковременный визит",
+    "exampleEn": "We planned a two-day {stopover} in Lisbon before catching our connecting flight to South America.",
+    "exampleRu": "Мы запланировали двухдневную остановку в Лиссабоне перед стыковочным рейсом в Южную Америку.",
+    "contextTarget": "stopover"
+  },
+  {
+    "id": 262,
+    "word": "feature",
+    "pos": "noun",
+    "ipa": "/ˈfiː.tʃər/",
+    "translation": "особенность, объект (природный объект / достопримечательность)",
+    "exampleEn": "The dramatic limestone arch is the most photographed natural {feature} in the entire region.",
+    "exampleRu": "Впечатляющая известняковая арка — самый фотографируемый природный объект во всём регионе.",
+    "contextTarget": "feature"
+  },
+  {
+    "id": 263,
+    "word": "let one's hair down",
+    "pos": "idiom",
+    "ipa": "/let wʌnz heər daʊn/",
+    "translation": "расслабиться, отвлечься от забот, повеселиться",
+    "exampleEn": "After finishing her final exams, Maria flew to Spain to finally {let her hair down} with friends.",
+    "exampleRu": "После сдачи выпускных экзаменов Мария улетела в Испанию, чтобы наконец расслабиться и повеселиться с друзьями.",
+    "contextTarget": "let her hair down"
+  },
+  {
+    "id": 264,
+    "word": "unwind",
+    "pos": "verb",
+    "ipa": "/ʌnˈwaɪnd/",
+    "translation": "расслабиться, снять напряжение, отдохнуть",
+    "exampleEn": "A quiet weekend spa retreat is the perfect way to {unwind} after a stressful month at work.",
+    "exampleRu": "Тихие выходные в спа-отеле — идеальный способ расслабиться и снять напряжение после напряжённого месяца на работе.",
+    "contextTarget": "unwind"
+  },
+  {
+    "id": 265,
+    "word": "soak up the atmosphere",
+    "pos": "idiom",
+    "ipa": "/səʊk ʌp ði ˈæt.mə.sfɪər/",
+    "translation": "проникнуться атмосферою, впитать атмосферу",
+    "exampleEn": "We sat at an outdoor café in the main piazza for hours just to {soak up the atmosphere}.",
+    "exampleRu": "Мы часами сидели в уличном кафе на главной площади, просто чтобы впитать местную атмосферу.",
+    "contextTarget": "soak up the atmosphere"
+  },
+  {
+    "id": 266,
+    "word": "take in the sights",
+    "pos": "phrasal verb",
+    "ipa": "/teɪk ɪn ðə saɪts/",
+    "translation": "осмотреть достопримечательности",
+    "exampleEn": "We hopped on a river cruise in the afternoon to {take in the sights} without rushing.",
+    "exampleRu": "Днём мы сели на речной круиз, чтобы без спешки осмотреть достопримечательности.",
+    "contextTarget": "take in the sights"
+  },
+  {
+    "id": 267,
+    "word": "go off the beaten track",
+    "pos": "idiom",
+    "ipa": "/ɡəʊ ɒf ðə ˈbiː.tən træk/",
+    "translation": "свернуть с проторенной тропы, поехать в нетуристические места",
+    "exampleEn": "Experienced travellers often prefer to {go off the beaten track} and discover quiet mountain villages.",
+    "exampleRu": "Опытные путешественники часто предпочитают сворачивать с проторенных троп и открывать для себя тихие горные деревни.",
+    "contextTarget": "go off the beaten track"
+  },
+  {
+    "id": 268,
+    "word": "steer clear of tourist traps",
+    "pos": "idiom",
+    "ipa": "/stɪər klɪər ɒv ˈtʊə.rɪst træps/",
+    "translation": "избегать туристических ловушек",
+    "exampleEn": "Locals advised us to {steer clear of tourist traps} near the cathedral and eat two streets away instead.",
+    "exampleRu": "Местные посоветовали нам избегать туристических ловушек возле собора и вместо этого поужинать в двух кварталах оттуда.",
+    "contextTarget": "steer clear of tourist traps"
+  },
+  {
+    "id": 269,
+    "word": "get back to nature",
+    "pos": "phrase",
+    "ipa": "/ɡet bæk tuː ˈneɪ.tʃər/",
+    "translation": "вернуться на лоно природы, отдохнуть на природе",
+    "exampleEn": "Renting a lakeside cabin with no Wi-Fi was a great chance to {get back to nature}.",
+    "exampleRu": "Аренда домика у озера без Wi-Fi стала отличной возможностью побыть ближе к природе.",
+    "contextTarget": "get back to nature"
+  },
+  {
+    "id": 270,
+    "word": "lounge",
+    "pos": "verb",
+    "ipa": "/laʊndʒ/",
+    "translation": "лениво отдыхать, валяться (например, у бассейна)",
+    "exampleEn": "Instead of booking tours every morning, we spent three days just {lounging} by the pool with good books.",
+    "exampleRu": "Вместо того чтобы каждое утро ездить на экскурсии, мы провели три дня, просто лениво отдыхая у бассейна с хорошими книгами.",
+    "contextTarget": "lounging"
+  },
+  {
+    "id": 271,
+    "word": "live it up",
+    "pos": "idiom",
+    "ipa": "/lɪv ɪt ʌp/",
+    "translation": "жить на широкую ногу, веселиться на полную катушку",
+    "exampleEn": "Since it was their honeymoon, they decided to {live it up} and book a five-star suite overlooking the sea.",
+    "exampleRu": "Поскольку это был их медовый месяц, они решили пожить на широкую ногу и забронировали пятизвёздочный люкс с видом на море.",
+    "contextTarget": "live it up"
+  },
+  {
+    "id": 272,
+    "word": "get ripped off",
+    "pos": "phrasal verb",
+    "ipa": "/ɡet rɪpt ɒf/",
+    "translation": "быть обманутым (переплатить), нарваться на обдираловку",
+    "exampleEn": "Always check taxi rates before getting in so you don't {get ripped off} outside the airport.",
+    "exampleRu": "Всегда уточняйте тарифы такси перед посадкой, чтобы не переплатить у аэропорта.",
+    "contextTarget": "get ripped off"
+  }
+];
+
+    // Safe storage helpers for Google Sites sandboxed iframe compatibility
+    function safeStorageGet(key, fallback = null) {
+      try {
+        const val = window.localStorage.getItem(key);
+        return val !== null ? val : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function safeStorageSet(key, val) {
+      try {
+        window.localStorage.setItem(key, val);
+      } catch (e) {
+        // Ignore storage restrictions in sandboxed embeds
+      }
+    }
+
+    // State
+    let activeTab = 'dict';
+    let blurTranslations = false;
+    let peekUsedIds = new Set();
+    let peekOpenIds = new Set();
+    let dictFilter = 'all';
+    let searchQuery = '';
+    let reviewIds = new Set(JSON.parse(safeStorageGet('lexicon_u3_review_ids', '[]')));
+
+    // Practice state
+    let selectedScope = 'all';
+    let answerMode = 'choice';
+    let sessionQueue = [];
+    let sessionIndex = 0;
+    let sessionCorrect = 0;
+    let sessionWrong = 0;
+    let sessionMistakes = [];
+    let currentAnswered = false;
+
+    function updateFloatingVisibility() {
+      const floatBtn = document.getElementById('floating-blur-btn');
+      if (floatBtn) {
+        floatBtn.style.display = (activeTab === 'dict') ? 'inline-flex' : 'none';
+      }
+    }
+    /* =====================================================================
+       REVIEW COUNTERS, THEME & TABS
+       ===================================================================== */
+    function saveReviewIds() {
+      safeStorageSet('lexicon_u3_review_ids', JSON.stringify([...reviewIds]));
+      updateReviewCounters();
+    }
+
+    function updateReviewCounters() {
+      const count = reviewIds.size;
+      document.getElementById('count-review').textContent = count;
+      document.getElementById('setup-review-count').textContent = count;
+      const tabBadge = document.getElementById('review-tab-badge');
+      if (count > 0) {
+        tabBadge.style.display = 'inline-block';
+        tabBadge.textContent = count;
+      } else {
+        tabBadge.style.display = 'none';
+      }
+    }
+
+    function initTheme() {
+      const saved = safeStorageGet('lexicon_theme');
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (saved === 'dark' || (!saved && prefersDark)) {
+        document.documentElement.classList.add('dark');
+        document.getElementById('theme-icon').textContent = '☀️';
+      }
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      safeStorageSet('lexicon_theme', isDark ? 'dark' : 'light');
+      document.getElementById('theme-icon').textContent = isDark ? '☀️' : '🌙';
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.getElementById('tab-dict').classList.toggle('active', tab === 'dict');
+      document.getElementById('tab-practice').classList.toggle('active', tab === 'practice');
+      document.getElementById('section-dict').classList.toggle('active', tab === 'dict');
+      document.getElementById('section-practice').classList.toggle('active', tab === 'practice');
+
+      updateFloatingVisibility();
+
+      if (tab === 'dict') {
+        renderDictionary();
+      }
+    }
+
+    /* =====================================================================
+       DICTIONARY RENDERING & ONE-TIME SINGLE-WORD PEEK
+       ===================================================================== */
+    function syncBlurButtonsUI() {
+      const icon = blurTranslations ? '🙈' : '👁️';
+      const label = blurTranslations ? 'Показать перевод' : 'Скрыть перевод';
+
+      document.getElementById('blur-icon').textContent = icon;
+      document.getElementById('blur-label').textContent = label;
+      document.getElementById('float-blur-icon').textContent = icon;
+      document.getElementById('float-blur-label').textContent = label;
+
+      const floatBtn = document.getElementById('floating-blur-btn');
+      if (floatBtn) {
+        floatBtn.classList.toggle('active-hidden', blurTranslations);
+      }
+    }
+
+    function toggleBlurMode() {
+      blurTranslations = !blurTranslations;
+      peekUsedIds.clear();
+      peekOpenIds.clear();
+      syncBlurButtonsUI();
+      renderDictionary();
+    }
+
+    function peekSingleWordOnce(id) {
+      if (!blurTranslations) return;
+      if (peekUsedIds.has(id)) return;
+
+      peekUsedIds.add(id);
+      peekOpenIds.add(id);
+
+      const transEl = document.getElementById('trans-text-' + id);
+      const exRuEl = document.getElementById('ex-ru-' + id);
+      const btnEl = document.getElementById('peek-btn-' + id);
+
+      if (transEl) {
+        transEl.classList.remove('blurred');
+        transEl.classList.add('peeked-active');
+      }
+      if (exRuEl) {
+        exRuEl.classList.remove('blurred');
+      }
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.classList.add('used');
+        btnEl.innerHTML = '<span>🔒</span>';
+        btnEl.title = 'Использовано (второй раз нельзя — нажмите «Показать перевод» для всех)';
+      }
+    }
+
+    function hidePeekedWordBack(id) {
+      if (!blurTranslations || !peekOpenIds.has(id)) return;
+      peekOpenIds.delete(id);
+
+      const transEl = document.getElementById('trans-text-' + id);
+      const exRuEl = document.getElementById('ex-ru-' + id);
+      if (transEl) {
+        transEl.classList.add('blurred');
+        transEl.classList.remove('peeked-active');
+      }
+      if (exRuEl) {
+        exRuEl.classList.add('blurred');
+      }
+    }
+
+    function toggleFlagWord(id) {
+      if (reviewIds.has(id)) {
+        reviewIds.delete(id);
+      } else {
+        reviewIds.add(id);
+      }
+      saveReviewIds();
+      renderDictionary();
+    }
+
+    function setDictFilter(filter) {
+      dictFilter = filter;
+      document.getElementById('filter-all').classList.toggle('active', filter === 'all');
+      document.getElementById('filter-review').classList.toggle('active', filter === 'review');
+      renderDictionary();
+    }
+
+    function onSearchInput(val) {
+      searchQuery = val.trim().toLowerCase();
+      document.getElementById('search-clear').classList.toggle('visible', searchQuery.length > 0);
+      renderDictionary();
+    }
+
+    function clearSearch() {
+      const inp = document.getElementById('search-input');
+      inp.value = '';
+      onSearchInput('');
+      inp.focus();
+    }
+
+    function formatHighlightedExample(exampleEn) {
+      return exampleEn.replace(/\{([^}]+)\}/g, '<span class="example-highlight">$1</span>');
+    }
+
+    function toggleExample(id) {
+      const drawer = document.getElementById('ex-drawer-' + id);
+      const btn = document.getElementById('ex-btn-' + id);
+      if (!drawer || !btn) return;
+      const isOpen = drawer.classList.toggle('open');
+      btn.classList.toggle('open', isOpen);
+      btn.innerHTML = isOpen ? '<span>Пример</span><span>▲</span>' : '<span>Пример</span><span>▼</span>';
+    }
+
+    function renderDictionary() {
+      const container = document.getElementById('cards-list');
+      const filtered = VOCABULARY.filter(item => {
+        if (dictFilter === 'review' && !reviewIds.has(item.id)) return false;
+        if (!searchQuery) return true;
+        return (
+          item.word.toLowerCase().includes(searchQuery) ||
+          item.translation.toLowerCase().includes(searchQuery) ||
+          item.ipa.toLowerCase().includes(searchQuery) ||
+          item.exampleEn.toLowerCase().includes(searchQuery)
+        );
+      });
+
+      document.getElementById('showing-label').textContent = 'Показано: ' + filtered.length;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div style="text-align:center; padding:42px 20px; border-radius:16px; border:1px dashed var(--border-strong); color:var(--text-secondary); font-size:14px;">
+            ${dictFilter === 'review' && reviewIds.size === 0
+              ? 'Список слов на повторение пока пуст. Пройдите тренировку в контексте — слова с ошибками появятся здесь автоматически!'
+              : 'По вашему запросу ничего не найдено.'}
+          </div>
+        `;
+        return;
+      }
+
+      const html = filtered.map(item => {
+        const num = String(item.id).padStart(3, '0');
+        const isFlagged = reviewIds.has(item.id);
+        const isPeekUsed = peekUsedIds.has(item.id);
+        const isPeekOpen = peekOpenIds.has(item.id);
+        const isCurrentlyBlurred = blurTranslations && !isPeekOpen;
+
+        const peekButtonHtml = blurTranslations ? `
+          <button
+            type="button"
+            id="peek-btn-${item.id}"
+            class="peek-once-btn ${isPeekUsed ? 'used' : ''}"
+            onclick="peekSingleWordOnce(${item.id})"
+            ${isPeekUsed ? 'disabled' : ''}
+            title="${isPeekUsed ? 'Использовано (второй раз нельзя — нажмите «Показать перевод» для всех)' : 'Открыть перевод этого слова (только 1 раз)'}"
+          >
+            <span>${isPeekUsed ? '🔒' : '👁️'}</span>
+          </button>
+        ` : '';
+
+        return `
+          <article class="word-card ${isFlagged ? 'needs-review' : ''}">
+            <div class="word-row">
+              <div class="col-left">
+                <span class="word-num">${num}</span>
+                <div class="word-title-wrap">
+                  <span class="word-text">${item.word}</span>
+                  <span class="pos-tag">${item.pos}</span>
+                  <button
+                    type="button"
+                    class="flag-btn ${isFlagged ? 'flagged' : ''}"
+                    onclick="toggleFlagWord(${item.id})"
+                    title="${isFlagged ? 'Убрать из повторения' : 'Отметить на повторение'}"
+                  >${isFlagged ? '★' : '☆'}</button>
+                </div>
+              </div>
+
+              <div class="col-center">
+                <span class="ipa-badge">${item.ipa}</span>
+              </div>
+
+              <div class="col-right">
+                <div
+                  id="trans-text-${item.id}"
+                  class="translation-text ${isCurrentlyBlurred ? 'blurred' : ''} ${blurTranslations && isPeekOpen ? 'peeked-active' : ''}"
+                  onclick="hidePeekedWordBack(${item.id})"
+                  title="${blurTranslations && isPeekOpen ? 'Нажмите, чтобы снова скрыть (повторно открыть можно будет только все слова)' : ''}"
+                >${item.translation}</div>
+                <div class="right-controls">
+                  ${peekButtonHtml}
+                  <button
+                    type="button"
+                    id="ex-btn-${item.id}"
+                    class="example-btn"
+                    onclick="toggleExample(${item.id})"
+                  >
+                    <span>Пример</span><span>▼</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div id="ex-drawer-${item.id}" class="example-drawer">
+              <div class="example-en">«${formatHighlightedExample(item.exampleEn)}»</div>
+              <div id="ex-ru-${item.id}" class="example-ru ${isCurrentlyBlurred ? 'blurred' : ''}">${item.exampleRu}</div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      container.innerHTML = html;
+    }
+
+    /* =====================================================================
+       CONTEXT PRACTICE LOGIC
+       ===================================================================== */
+    function selectScope(scope) {
+      selectedScope = scope;
+      document.querySelectorAll('[data-scope]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.scope === scope);
+      });
+    }
+
+    function selectAnswerMode(mode) {
+      answerMode = mode;
+      document.querySelectorAll('[data-mode]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mode === mode);
+      });
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startPracticeSession(customItems = null) {
+      let pool = [];
+      if (customItems && customItems.length > 0) {
+        pool = [...customItems];
+      } else if (selectedScope === 'review') {
+        pool = VOCABULARY.filter(item => reviewIds.has(item.id));
+        if (pool.length === 0) {
+          alert('Список слов на повторение пока пуст! Выберите «Все слова» или случайную порцию.');
+          return;
+        }
+      } else {
+        pool = [...VOCABULARY];
+      }
+
+      const shouldShuffle = document.getElementById('shuffle-checkbox').checked;
+      if (shouldShuffle || selectedScope === '20' || selectedScope === '50') {
+        pool = shuffleArray(pool);
+      }
+
+      if (!customItems) {
+        if (selectedScope === '20') pool = pool.slice(0, 20);
+        else if (selectedScope === '50') pool = pool.slice(0, 50);
+      }
+
+      sessionQueue = pool;
+      sessionIndex = 0;
+      sessionCorrect = 0;
+      sessionWrong = 0;
+      sessionMistakes = [];
+
+      document.getElementById('practice-setup').style.display = 'none';
+      document.getElementById('quiz-summary-area').style.display = 'none';
+      document.getElementById('quiz-active-area').style.display = 'block';
+
+      renderQuestion();
+    }
+
+    function buildBlankSentence(item, state = 'blank') {
+      if (state === 'blank') {
+        return item.exampleEn.replace(/\{([^}]+)\}/, '<span class="blank-slot">________</span>');
+      }
+      const cls = state === 'ok' ? 'blank-slot solved-ok' : 'blank-slot solved-err';
+      return item.exampleEn.replace(/\{([^}]+)\}/, `<span class="${cls}">$1</span>`);
+    }
+
+    function getDistractors(targetItem) {
+      const targetWordsCount = targetItem.contextTarget.split(/\s+/).length;
+      const candidates = VOCABULARY.filter(v => v.id !== targetItem.id);
+      const similar = candidates.filter(v => Math.abs(v.contextTarget.split(/\s+/).length - targetWordsCount) <= 1);
+      const source = similar.length >= 10 ? similar : candidates;
+      return shuffleArray(source).slice(0, 3);
+    }
+
+    function renderQuestion() {
+      currentAnswered = false;
+      const item = sessionQueue[sessionIndex];
+      const total = sessionQueue.length;
+
+      document.getElementById('quiz-progress-text').textContent = `Карточка ${sessionIndex + 1} из ${total}`;
+      document.getElementById('live-correct').textContent = sessionCorrect;
+      document.getElementById('live-wrong').textContent = sessionWrong;
+      document.getElementById('quiz-progress-fill').style.width = `${Math.round((sessionIndex / total) * 100)}%`;
+
+      document.getElementById('quiz-ru-hint').textContent = 'Перевод контекста: «' + item.exampleRu + '»';
+      document.getElementById('quiz-en-sentence').innerHTML = buildBlankSentence(item, 'blank');
+
+      const fb = document.getElementById('quiz-feedback');
+      fb.classList.remove('visible', 'ok', 'err');
+
+      const mcContainer = document.getElementById('quiz-mc-container');
+      const typeContainer = document.getElementById('quiz-type-container');
+
+      if (answerMode === 'choice') {
+        mcContainer.style.display = 'grid';
+        typeContainer.style.display = 'none';
+
+        const distractors = getDistractors(item);
+        const options = shuffleArray([item, ...distractors]);
+
+        mcContainer.innerHTML = options.map((opt, idx) => `
+          <button
+            type="button"
+            class="mc-btn"
+            data-opt-id="${opt.id}"
+            onclick="submitChoice(${opt.id})"
+          >
+            <span class="mc-key">${idx + 1}</span>
+            <span>${opt.contextTarget}</span>
+          </button>
+        `).join('');
+      } else {
+        mcContainer.style.display = 'none';
+        typeContainer.style.display = 'flex';
+        const inp = document.getElementById('quiz-type-input');
+        const hintBanner = document.getElementById('quiz-hint-banner');
+        inp.value = '';
+        inp.disabled = false;
+        document.getElementById('quiz-check-btn').disabled = false;
+        document.getElementById('quiz-hint-btn').disabled = false;
+        hintBanner.classList.remove('visible');
+        hintBanner.textContent = '';
+        setTimeout(() => inp.focus(), 50);
+      }
+    }
+
+    function normalizeAnswer(str) {
+      return str
+        .toLowerCase()
+        .replace(/[’‘`]/g, "'")
+        .replace(/[.,!?;:"()]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function submitChoice(chosenId) {
+      if (currentAnswered) return;
+      currentAnswered = true;
+      const item = sessionQueue[sessionIndex];
+      const isRight = chosenId === item.id;
+
+      document.querySelectorAll('.mc-btn').forEach(btn => {
+        btn.disabled = true;
+        const optId = Number(btn.dataset.optId);
+        if (optId === item.id) btn.classList.add('correct');
+        else if (optId === chosenId && !isRight) btn.classList.add('wrong');
+      });
+
+      recordResult(item, isRight);
+    }
+
+    function showTypeHint() {
+      const item = sessionQueue[sessionIndex];
+      const target = item.contextTarget;
+      const masked = target
+        .split(' ')
+        .map(w => w[0] + '·'.repeat(Math.max(1, w.length - 1)))
+        .join(' ');
+      const banner = document.getElementById('quiz-hint-banner');
+      banner.textContent = `Подсказка: ${masked} (${item.translation})`;
+      banner.classList.add('visible');
+      document.getElementById('quiz-type-input').focus();
+    }
+
+    function checkTypedAnswer() {
+      if (currentAnswered) return;
+      const inp = document.getElementById('quiz-type-input');
+      const raw = inp.value;
+      if (!raw.trim()) {
+        inp.focus();
+        return;
+      }
+
+      currentAnswered = true;
+      inp.disabled = true;
+      document.getElementById('quiz-check-btn').disabled = true;
+      document.getElementById('quiz-hint-btn').disabled = true;
+
+      const item = sessionQueue[sessionIndex];
+      const userNorm = normalizeAnswer(raw);
+      const validTargets = [
+        normalizeAnswer(item.contextTarget),
+        normalizeAnswer(item.word)
+      ];
+      const isRight = validTargets.includes(userNorm);
+
+      recordResult(item, isRight, raw.trim());
+    }
+
+    function handleTypeKeydown(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (!currentAnswered) checkTypedAnswer();
+        else nextQuestion();
+      }
+    }
+
+    function recordResult(item, isRight, userTyped = null) {
+      document.getElementById('quiz-en-sentence').innerHTML = buildBlankSentence(item, isRight ? 'ok' : 'err');
+
+      if (isRight) {
+        sessionCorrect++;
+      } else {
+        sessionWrong++;
+        if (!sessionMistakes.some(m => m.id === item.id)) {
+          sessionMistakes.push(item);
+        }
+        reviewIds.add(item.id);
+        saveReviewIds();
+      }
+
+      document.getElementById('live-correct').textContent = sessionCorrect;
+      document.getElementById('live-wrong').textContent = sessionWrong;
+
+      const fb = document.getElementById('quiz-feedback');
+      const fbTitle = document.getElementById('feedback-title');
+      const fbBody = document.getElementById('feedback-body');
+
+      fb.classList.remove('ok', 'err');
+      fb.classList.add('visible', isRight ? 'ok' : 'err');
+
+      if (isRight) {
+        fbTitle.textContent = '✓ Верно!';
+        fbBody.innerHTML = `<strong>${item.word}</strong> <span style="font-family:var(--font-mono); font-size:12px;">${item.ipa}</span> — ${item.translation}`;
+      } else {
+        const userNote = userTyped ? `Ваш ответ: «${userTyped}». ` : '';
+        fbTitle.textContent = '✕ Стоит повторить это слово';
+        fbBody.innerHTML = `${userNote}Правильно: <strong>${item.contextTarget}</strong> (${item.word} ${item.ipa}) — ${item.translation}`;
+      }
+
+      const nextBtn = document.getElementById('quiz-next-btn');
+      nextBtn.textContent = sessionIndex + 1 >= sessionQueue.length ? 'Посмотреть итоги →' : 'Следующее слово →';
+    }
+
+    function nextQuestion() {
+      if (sessionIndex + 1 < sessionQueue.length) {
+        sessionIndex++;
+        renderQuestion();
+      } else {
+        showSessionSummary();
+      }
+    }
+
+    function finishPracticeEarly() {
+      showSessionSummary();
+    }
+
+    function showSessionSummary() {
+      document.getElementById('quiz-active-area').style.display = 'none';
+      const summaryEl = document.getElementById('quiz-summary-area');
+      summaryEl.style.display = 'block';
+
+      const answeredTotal = sessionCorrect + sessionWrong;
+      const accuracy = answeredTotal > 0 ? Math.round((sessionCorrect / answeredTotal) * 100) : 0;
+
+      let reviewHtml = '';
+      if (sessionMistakes.length > 0) {
+        reviewHtml = `
+          <h3 style="font-size:17px; font-weight:700; margin-bottom:6px;">
+            🔁 Слова, которые лучше повторить (${sessionMistakes.length})
+          </h3>
+          <p style="font-size:13px; color:var(--text-secondary);">
+            Они автоматически сохранены в раздел «На повторение» в словаре.
+          </p>
+          <div class="review-list">
+            ${sessionMistakes.map(m => `
+              <div class="review-item">
+                <div class="review-item-top">
+                  <span class="review-word">${m.word} <span style="font-family:var(--font-mono); font-size:12px; font-weight:400; color:var(--text-secondary);">${m.ipa}</span></span>
+                  <span class="review-trans">${m.translation}</span>
+                </div>
+                <div class="review-context">«${formatHighlightedExample(m.exampleEn)}»</div>
+              </div>
+            `).join('')}
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:10px;">
+            <button type="button" class="btn btn-primary" onclick="retryMistakes()">
+              🔁 Повторить эти слова сейчас (${sessionMistakes.length})
+            </button>
+            <button type="button" class="btn" onclick="openReviewInDict()">
+              📖 Открыть их в словаре
+            </button>
+            <button type="button" class="btn" onclick="resetPracticeToSetup()">
+              К настройкам тренировки
+            </button>
+          </div>
+        `;
+      } else {
+        reviewHtml = `
+          <div style="padding:18px; border-radius:14px; background:var(--success-soft); color:var(--success); font-weight:600; font-size:14px; margin-bottom:18px;">
+            🎉 Отличный результат! В этой сессии не было ни одной ошибки.
+          </div>
+          <button type="button" class="btn btn-primary" onclick="resetPracticeToSetup()">
+            Начать новую тренировку
+          </button>
+        `;
+      }
+
+      summaryEl.innerHTML = `
+        <div class="summary-card">
+          <h2 style="font-size:22px; font-weight:800;">Итоги тренировки</h2>
+          <div class="summary-stats">
+            <div class="stat-box">
+              <div class="stat-val" style="color:var(--accent-text);">${accuracy}%</div>
+              <div class="stat-lbl">Точность</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val" style="color:var(--success);">${sessionCorrect}</div>
+              <div class="stat-lbl">Верно с 1-го раза</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val" style="color:var(--danger);">${sessionMistakes.length}</div>
+              <div class="stat-lbl">Лучше повторить</div>
+            </div>
+          </div>
+          ${reviewHtml}
+        </div>
+      `;
+    }
+
+    function retryMistakes() {
+      const toRetry = [...sessionMistakes];
+      startPracticeSession(toRetry);
+    }
+
+    function openReviewInDict() {
+      setDictFilter('review');
+      switchTab('dict');
+    }
+
+    function resetPracticeToSetup() {
+      document.getElementById('quiz-summary-area').style.display = 'none';
+      document.getElementById('quiz-active-area').style.display = 'none';
+      document.getElementById('practice-setup').style.display = 'block';
+    }
+
+    // Keyboard shortcuts (1-4 for multiple choice, Enter for next)
+    document.addEventListener('keydown', (e) => {
+      const practiceActive = document.getElementById('quiz-active-area').style.display === 'block';
+      if (!practiceActive) return;
+
+      if (answerMode === 'choice' && !currentAnswered && ['1', '2', '3', '4'].includes(e.key)) {
+        const idx = Number(e.key) - 1;
+        const btns = document.querySelectorAll('.mc-btn');
+        if (btns[idx]) btns[idx].click();
+      } else if (e.key === 'Enter' && currentAnswered && answerMode === 'choice') {
+        e.preventDefault();
+        nextQuestion();
+      }
+    });
+
+    // Floating scroll-to-top button
+    window.addEventListener('scroll', () => {
+      const btn = document.getElementById('scroll-top-btn');
+      if (window.scrollY > 450) btn.classList.add('visible');
+      else btn.classList.remove('visible');
+    });
+
+
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      try {
+        tg.ready();
+        tg.expand();
+        if (tg.BackButton) {
+          tg.BackButton.show();
+          tg.BackButton.onClick(() => {
+            window.location.href = 'index.html#units';
+          });
+        }
+      } catch (e) {}
+    }
+
+    // Init
+    initTheme();
+
+    updateReviewCounters();
+    renderDictionary();
+    updateFloatingVisibility();
+  </script>
+</body>
+</html>
+
