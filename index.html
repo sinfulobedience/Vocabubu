@@ -521,70 +521,6 @@
       color: var(--text-primary);
     }
 
-    /* Full-Width Metrics Ticker */
-    .ticker-bar {
-      width: 100%;
-      height: 54px;
-      overflow: hidden;
-      background: rgba(0, 0, 0, 0.45);
-      border-top: 1px solid var(--border-subtle);
-      border-bottom: 1px solid var(--border-subtle);
-      display: flex;
-      align-items: center;
-      user-select: none;
-    }
-
-    .ticker-track {
-      display: flex;
-      align-items: center;
-      width: max-content;
-      animation: tickerLoop 40s linear infinite;
-    }
-
-    @media (hover: hover) {
-      .ticker-bar:hover .ticker-track {
-        animation-play-state: paused;
-      }
-    }
-
-    @keyframes tickerLoop {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(-50%); }
-    }
-
-    .ticker-group {
-      display: flex;
-      align-items: center;
-      gap: 36px;
-      padding-right: 36px;
-    }
-
-    .ticker-item {
-      display: inline-flex;
-      align-items: baseline;
-      gap: 10px;
-      white-space: nowrap;
-    }
-
-    .ticker-label {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      text-transform: uppercase;
-      letter-spacing: 0.2em;
-      color: var(--text-muted);
-    }
-
-    .ticker-value {
-      font-family: var(--font-mono);
-      font-size: 13.5px;
-      font-weight: 500;
-      color: var(--text-primary);
-    }
-
-    .ticker-value.violet { color: var(--violet-soft); }
-    .ticker-value.cyan { color: var(--cyan-soft); }
-    .ticker-value.emerald { color: var(--emerald); }
-
     /* Modules & LGP Header */
     .screen-header {
       text-align: center;
@@ -1009,7 +945,6 @@
     @media (prefers-reduced-motion: reduce) {
       .ambient-orb,
       .shiny-btn-wrap::before,
-      .ticker-track,
       .shimmer-text,
       .floating-word {
         animation: none !important;
@@ -1096,30 +1031,6 @@
         </div>
       </div>
     </main>
-
-    <!-- Full-Width Metrics Ticker -->
-    <div class="ticker-bar" aria-label="Curriculum metrics">
-      <div class="ticker-track">
-        <div class="ticker-group">
-          <div class="ticker-item"><span class="ticker-label">Vocabulary Bank</span><span class="ticker-value violet">824</span></div>
-          <div class="ticker-item"><span class="ticker-label">Unit 1</span><span class="ticker-value">283</span></div>
-          <div class="ticker-item"><span class="ticker-label">Unit 2</span><span class="ticker-value">269</span></div>
-          <div class="ticker-item"><span class="ticker-label">Unit 3</span><span class="ticker-value">272</span></div>
-          <div class="ticker-item"><span class="ticker-label">ЛГП Grammar</span><span class="ticker-value cyan">13 TOPICS</span></div>
-          <div class="ticker-item"><span class="ticker-label">Practice Tasks</span><span class="ticker-value cyan">108</span></div>
-          <div class="ticker-item"><span class="ticker-label">Mode</span><span class="ticker-value emerald">OFFLINE-READY</span></div>
-        </div>
-        <div class="ticker-group" aria-hidden="true">
-          <div class="ticker-item"><span class="ticker-label">Vocabulary Bank</span><span class="ticker-value violet">824</span></div>
-          <div class="ticker-item"><span class="ticker-label">Unit 1</span><span class="ticker-value">283</span></div>
-          <div class="ticker-item"><span class="ticker-label">Unit 2</span><span class="ticker-value">269</span></div>
-          <div class="ticker-item"><span class="ticker-label">Unit 3</span><span class="ticker-value">272</span></div>
-          <div class="ticker-item"><span class="ticker-label">ЛГП Grammar</span><span class="ticker-value cyan">13 TOPICS</span></div>
-          <div class="ticker-item"><span class="ticker-label">Practice Tasks</span><span class="ticker-value cyan">108</span></div>
-          <div class="ticker-item"><span class="ticker-label">Mode</span><span class="ticker-value emerald">OFFLINE-READY</span></div>
-        </div>
-      </div>
-    </div>
 
     <footer class="portal-footer">
       <div class="footer-inner">
