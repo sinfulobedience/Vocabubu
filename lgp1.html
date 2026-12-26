@@ -1,0 +1,1734 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <title>Lexicon — ЛГП • 1 семестр</title>
+
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --bg-card: rgba(255, 255, 255, 0.94);
+      --bg-subtle: #f1f5f9;
+      --bg-pill: #e2e8f0;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.28);
+      --border-strong: rgba(148, 163, 184, 0.48);
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: rgba(79, 70, 229, 0.1);
+      --accent-text: #4338ca;
+      --success: #059669;
+      --success-soft: rgba(16, 185, 129, 0.12);
+      --danger: #e11d48;
+      --danger-soft: rgba(244, 63, 94, 0.12);
+      --warn: #d97706;
+      --warn-soft: rgba(245, 158, 11, 0.14);
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.08);
+      --shadow-float: 0 12px 30px rgba(15, 23, 42, 0.18);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    html.dark {
+      --bg: #09090b;
+      --bg-card: rgba(24, 24, 27, 0.92);
+      --bg-subtle: #18181b;
+      --bg-pill: #27272a;
+      --text: #f4f4f5;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --border: rgba(63, 63, 70, 0.65);
+      --border-strong: rgba(82, 82, 91, 0.9);
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --accent-soft: rgba(99, 102, 241, 0.16);
+      --accent-text: #a5b4fc;
+      --success: #34d399;
+      --success-soft: rgba(52, 211, 153, 0.14);
+      --danger: #fb7185;
+      --danger-soft: rgba(251, 113, 133, 0.14);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.16);
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.45);
+      --shadow-float: 0 14px 34px rgba(0, 0, 0, 0.6);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
+    }
+
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .ambient-orb-1 {
+      position: absolute;
+      top: -120px;
+      left: -100px;
+      width: 380px;
+      height: 380px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.14), transparent 70%);
+    }
+    .ambient-orb-2 {
+      position: absolute;
+      bottom: -140px;
+      right: -100px;
+      width: 420px;
+      height: 420px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.1), transparent 70%);
+    }
+
+
+    .container { max-width: 940px; margin: 0 auto; padding: 24px 18px calc(96px + env(safe-area-inset-bottom)); }
+
+    header.app-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 20px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand { display: flex; flex-direction: column; gap: 4px; }
+    .brand-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .brand-title { font-size: 28px; font-weight: 800; letter-spacing: -0.03em; }
+
+    .badge-unit {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .badge-count {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+
+    .brand-subtitle { font-size: 13px; color: var(--text-secondary); }
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.18s ease;
+      text-decoration: none;
+    }
+
+    .btn:hover { border-color: var(--accent); color: var(--accent-text); }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: #ffffff; }
+    .btn-icon { padding: 9px 11px; }
+
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 6px;
+      border-radius: 16px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .nav-tab {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 16px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nav-tab.active { background: var(--bg-card); color: var(--text); box-shadow: var(--shadow-sm); }
+
+    .tab-pill {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    .toolbar { display: flex; flex-direction: column; gap: 12px; margin-bottom: 18px; }
+    .search-box { position: relative; width: 100%; }
+    .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; font-size: 15px; }
+
+    .search-input {
+      width: 100%;
+      padding: 12px 40px 12px 40px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+    .search-clear {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: var(--bg-pill);
+      color: var(--text-secondary);
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      font-size: 13px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .search-clear.visible { display: flex; }
+    .filter-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .filter-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .filter-pill {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .filter-pill.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .cards-list { display: flex; flex-direction: column; gap: 14px; }
+
+    /* Rule Cards (collapsible accordion) */
+    .rule-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .rule-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-md); }
+    .rule-card.needs-review { border-left: 3.5px solid var(--warn); }
+
+    .rule-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 20px;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.16s ease;
+    }
+
+    .rule-head:hover { background: var(--bg-subtle); }
+    .rule-card.open .rule-head { border-bottom: 1px solid var(--border); }
+
+    .rule-head-left { display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1; }
+    .rule-meta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .rule-num { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); font-weight: 700; }
+
+    .module-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+
+    .rule-title { font-size: 17px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; }
+
+    .rule-head-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    .rule-chevron {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 11px;
+      transition: transform 0.2s ease, border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .rule-card.open .rule-chevron {
+      transform: rotate(180deg);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+
+    .flag-btn {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      color: var(--text-muted);
+      padding: 5px 9px;
+      border-radius: 9px;
+      transition: all 0.15s ease;
+    }
+
+    .flag-btn:hover { border-color: var(--warn); color: var(--warn); }
+    .flag-btn.flagged { color: var(--warn); border-color: var(--warn); background: var(--warn-soft); }
+
+    .rule-body {
+      display: none;
+      padding: 16px 20px 18px;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .rule-card.open .rule-body { display: flex; }
+
+    .rule-formula {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--accent-text);
+      background: var(--accent-soft);
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(99, 102, 241, 0.22);
+    }
+
+    .rule-points {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 13.5px;
+      color: var(--text);
+    }
+
+    .rule-points li {
+      position: relative;
+      padding-left: 16px;
+    }
+
+    .rule-points li::before {
+      content: "•";
+      position: absolute;
+      left: 2px;
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    .rule-trap {
+      padding: 10px 13px;
+      border-radius: 11px;
+      background: var(--warn-soft);
+      border-left: 3px solid var(--warn);
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .rule-examples {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 6px;
+    }
+
+    .ex-pair {
+      padding: 10px 13px;
+      border-radius: 11px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+    }
+
+    .ex-en { font-size: 13.5px; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+    .example-highlight { font-weight: 700; color: var(--accent-text); text-decoration: underline; text-decoration-color: rgba(99, 102, 241, 0.45); text-underline-offset: 3px; }
+
+    .ex-ru {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      transition: filter 0.25s ease, opacity 0.25s ease;
+    }
+
+    .ex-ru.blurred { filter: blur(5.5px); opacity: 0.42; user-select: none; pointer-events: none; }
+    .ex-ru.peeked-active { cursor: pointer; }
+
+    .peek-once-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 6px 9px;
+      border-radius: 9px;
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.18s ease;
+    }
+
+    .peek-once-btn:hover:not(:disabled) { background: var(--accent); color: #ffffff; }
+    .peek-once-btn:disabled, .peek-once-btn.used {
+      border-color: var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      opacity: 0.62;
+      cursor: not-allowed;
+    }
+
+    /* Practice Section */
+    .practice-setup-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 22px; box-shadow: var(--shadow-sm); margin-bottom: 18px; }
+    .setup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+    @media (max-width: 680px) { .setup-grid { grid-template-columns: 1fr; } }
+    .setup-label { display: block; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-secondary); margin-bottom: 8px; }
+    .option-group { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .choice-chip {
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .choice-chip.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); }
+    .quiz-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 24px; box-shadow: var(--shadow-md); }
+    .quiz-top-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .quiz-counter { font-family: var(--font-mono); font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+    .quiz-stats-inline { display: flex; align-items: center; gap: 12px; font-size: 13px; font-weight: 600; }
+    .stat-ok { color: var(--success); }
+    .stat-err { color: var(--danger); }
+    .quiz-progress-track { width: 100%; height: 6px; border-radius: 999px; background: var(--bg-subtle); overflow: hidden; margin-bottom: 18px; }
+    .quiz-progress-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.25s ease; }
+
+    .quiz-topic-pill {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      margin-bottom: 12px;
+    }
+
+    .context-ru-box { padding: 12px 15px; border-radius: 12px; background: var(--bg-subtle); border-left: 3px solid var(--accent); font-size: 14px; color: var(--text-secondary); margin-bottom: 18px; }
+    .context-sentence { font-size: 19px; font-weight: 600; line-height: 1.6; color: var(--text); margin-bottom: 22px; }
+
+    .blank-slot {
+      display: inline-block;
+      min-width: 120px;
+      padding: 1px 10px;
+      margin: 0 3px;
+      border-bottom: 2.5px dashed var(--accent);
+      color: var(--accent-text);
+      font-weight: 700;
+      text-align: center;
+      background: var(--accent-soft);
+      border-radius: 6px 6px 0 0;
+    }
+
+    .blank-slot.solved-ok { border-bottom: 2.5px solid var(--success); background: var(--success-soft); color: var(--success); }
+    .blank-slot.solved-err { border-bottom: 2.5px solid var(--danger); background: var(--danger-soft); color: var(--danger); }
+    .mc-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 620px) { .mc-options { grid-template-columns: 1fr; } }
+
+    .mc-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 13px 15px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .mc-btn:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+    .mc-btn:disabled { cursor: default; }
+    .mc-btn.correct { border-color: var(--success); background: var(--success-soft); color: var(--success); }
+    .mc-btn.wrong { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
+    .mc-key { font-family: var(--font-mono); font-size: 11px; padding: 2px 6px; border-radius: 5px; background: var(--bg-card); border: 1px solid var(--border); color: var(--text-muted); flex-shrink: 0; }
+
+    .type-form { display: flex; flex-direction: column; gap: 12px; }
+
+    .type-row { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .type-input {
+      flex: 1;
+      min-width: 220px;
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .type-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .hint-banner { font-family: var(--font-mono); font-size: 13px; color: var(--accent-text); background: var(--accent-soft); padding: 8px 12px; border-radius: 9px; display: none; }
+    .hint-banner.visible { display: block; }
+    .feedback-panel { margin-top: 20px; padding: 16px 18px; border-radius: 14px; display: none; flex-direction: column; gap: 8px; }
+    .feedback-panel.visible { display: flex; }
+    .feedback-panel.ok { background: var(--success-soft); border: 1px solid rgba(16, 185, 129, 0.35); }
+    .feedback-panel.err { background: var(--danger-soft); border: 1px solid rgba(244, 63, 94, 0.35); }
+    .feedback-header { font-size: 15px; font-weight: 700; }
+    .feedback-panel.ok .feedback-header { color: var(--success); }
+    .feedback-panel.err .feedback-header { color: var(--danger); }
+    .feedback-detail { font-size: 13.5px; color: var(--text); }
+
+    .summary-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 26px; box-shadow: var(--shadow-md); }
+    .summary-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 18px 0 24px; }
+    @media (max-width: 540px) { .summary-stats { grid-template-columns: 1fr; } }
+    .stat-box { padding: 16px; border-radius: 14px; background: var(--bg-subtle); border: 1px solid var(--border); text-align: center; }
+    .stat-val { font-size: 26px; font-weight: 800; margin-bottom: 2px; }
+    .stat-lbl { font-size: 12px; color: var(--text-secondary); }
+    .review-list { display: flex; flex-direction: column; gap: 10px; margin: 14px 0 22px; }
+    .review-item { padding: 14px 16px; border-radius: 12px; background: var(--bg-subtle); border: 1px solid var(--border); border-left: 3.5px solid var(--danger); }
+    .review-item-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .review-word { font-size: 15.5px; font-weight: 700; color: var(--text); }
+    .review-trans { font-size: 12.5px; font-weight: 600; color: var(--accent-text); }
+    .review-context { font-size: 13px; color: var(--text-secondary); }
+
+    #floating-blur-btn {
+      position: fixed;
+      left: 20px;
+
+      bottom: calc(22px + env(safe-area-inset-bottom));
+      z-index: 60;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 16px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      box-shadow: var(--shadow-float);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    #floating-blur-btn:hover { border-color: var(--accent); color: var(--accent-text); transform: translateY(-2px); }
+    #floating-blur-btn.active-hidden { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    #floating-blur-btn:active { transform: scale(0.96); }
+
+    #scroll-top-btn {
+      position: fixed;
+      right: 20px;
+
+      bottom: calc(22px + env(safe-area-inset-bottom));
+      z-index: 60;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 700;
+      box-shadow: var(--shadow-float);
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    #scroll-top-btn.visible { display: flex; }
+    #scroll-top-btn:hover { transform: translateY(-2px); border-color: var(--accent); color: var(--accent-text); }
+  </style>
+</head>
+<body>
+  <div id="main-app-screen">
+    <div class="ambient-bg">
+      <div class="ambient-orb-1"></div>
+      <div class="ambient-orb-2"></div>
+    </div>
+
+    <div class="container">
+      <header class="app-header">
+        <div class="brand">
+          <div class="brand-top">
+            <h1 class="brand-title">Lexicon</h1>
+            <span class="badge-unit">ЛГП • 1 семестр</span>
+            <span class="badge-count" id="header-total-badge">13 тем • 108 заданий</span>
+          </div>
+          <div class="brand-subtitle">Making a Message in English (Book 1) — правила и тренажёр в контексте</div>
+        </div>
+
+        <div class="header-actions">
+
+          <a href="index.html#units" class="btn" title="Вернуться к выбору модулей">
+            <span>← Units</span>
+          </a>
+          <button type="button" class="btn" id="quiz-blur-btn" onclick="toggleBlurMode()">
+            <span id="blur-icon">👁️</span>
+            <span id="blur-label">Скрыть перевод</span>
+          </button>
+          <button type="button" class="btn btn-icon" onclick="toggleTheme()" title="Сменить тему" aria-label="Сменить тему">
+            <span id="theme-icon">🌙</span>
+          </button>
+        </div>
+      </header>
+
+      <nav class="nav-tabs" role="tablist">
+        <button type="button" class="nav-tab active" id="tab-rules" onclick="switchTab('rules')">
+          <span>📖 Правила и справочник</span>
+        </button>
+        <button type="button" class="nav-tab" id="tab-practice" onclick="switchTab('practice')">
+          <span>🎯 Тренажёр</span>
+          <span class="tab-pill" id="review-tab-badge" style="display:none;">0</span>
+        </button>
+      </nav>
+
+      <!-- SECTION 1: RULES &amp; REFERENCE -->
+      <section id="section-rules" class="view-section active">
+        <div class="toolbar">
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="search-input" class="search-input" placeholder="Поиск по правилам, конструкциям, предлогам или примерам..." oninput="onSearchInput(this.value)" />
+            <button type="button" id="search-clear" class="search-clear" onclick="clearSearch()">×</button>
+          </div>
+
+          <div class="filter-row">
+            <div class="filter-pills">
+              <button type="button" class="filter-pill active" id="filter-all" onclick="setRuleFilter('all')">
+                Все темы (<span id="count-all">13</span>)
+              </button>
+              <button type="button" class="filter-pill" id="filter-m1" onclick="setRuleFilter('m1')">
+                Модуль 1: There + be
+              </button>
+              <button type="button" class="filter-pill" id="filter-m2" onclick="setRuleFilter('m2')">
+                Модуль 2: Предлоги
+              </button>
+              <button type="button" class="filter-pill" id="filter-m3" onclick="setRuleFilter('m3')">
+                Модуль 3: Лексика и управление
+              </button>
+              <button type="button" class="filter-pill" id="filter-review" onclick="setRuleFilter('review')">
+                🔁 На повторение (<span id="count-review">0</span>)
+              </button>
+            </div>
+            <span style="font-size:12px; color:var(--text-muted);" id="showing-label">Показано тем: 13</span>
+          </div>
+        </div>
+
+        <div id="rules-list" class="cards-list"></div>
+      </section>
+
+      <!-- SECTION 2: TRAINER -->
+      <section id="section-practice" class="view-section">
+        <div class="practice-setup-card" id="practice-setup">
+          <div class="setup-grid">
+            <div>
+              <span class="setup-label">Какие задания тренировать</span>
+              <div class="option-group">
+                <button type="button" class="choice-chip active" data-scope="all" onclick="selectScope('all')" id="scope-all-btn">Все задания (108)</button>
+                <button type="button" class="choice-chip" data-scope="20" onclick="selectScope('20')">20 случайных</button>
+                <button type="button" class="choice-chip" data-scope="40" onclick="selectScope('40')">40 случайных</button>
+                <button type="button" class="choice-chip" data-scope="m1" onclick="selectScope('m1')">There + be</button>
+                <button type="button" class="choice-chip" data-scope="m2" onclick="selectScope('m2')">Предлоги</button>
+                <button type="button" class="choice-chip" data-scope="m3" onclick="selectScope('m3')">Лексика и управление</button>
+                <button type="button" class="choice-chip" data-scope="review" onclick="selectScope('review')" id="scope-review-btn">
+                  На повторение (<span id="setup-review-count">0</span>)
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <span class="setup-label">Формат ответа</span>
+              <div class="option-group">
+                <button type="button" class="choice-chip active" data-mode="choice" onclick="selectAnswerMode('choice')">Выбрать вариант</button>
+                <button type="button" class="choice-chip" data-mode="type" onclick="selectAnswerMode('type')">Вписать ответ</button>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+            <label style="display:inline-flex; align-items:center; gap:8px; font-size:13px; color:var(--text-secondary); cursor:pointer;">
+              <input type="checkbox" id="shuffle-checkbox" checked style="accent-color:var(--accent); width:16px; height:16px;" />
+              <span>Перемешать порядок заданий</span>
+            </label>
+
+            <button type="button" class="btn btn-primary" onclick="startPracticeSession()">
+              🚀 Начать тренировку
+            </button>
+          </div>
+        </div>
+
+        <div id="quiz-active-area" style="display:none;">
+          <div class="quiz-card">
+            <div class="quiz-top-bar">
+              <span class="quiz-counter" id="quiz-progress-text">Задание 1 из 0</span>
+              <div class="quiz-stats-inline">
+                <span class="stat-ok">✓ <span id="live-correct">0</span></span>
+                <span class="stat-err">✕ <span id="live-wrong">0</span></span>
+                <button type="button" class="btn" style="padding:5px 10px; font-size:12px;" onclick="finishPracticeEarly()">
+                  Завершить и итоги
+                </button>
+              </div>
+            </div>
+
+            <div class="quiz-progress-track">
+              <div class="quiz-progress-fill" id="quiz-progress-fill" style="width:0%;"></div>
+            </div>
+
+            <div class="quiz-topic-pill" id="quiz-topic-badge">Тема</div>
+            <div class="context-ru-box" id="quiz-ru-hint"></div>
+            <div class="context-sentence" id="quiz-en-sentence"></div>
+            <div id="quiz-mc-container" class="mc-options"></div>
+
+            <div id="quiz-type-container" class="type-form" style="display:none;">
+              <div class="type-row">
+                <input type="text" id="quiz-type-input" class="type-input" placeholder="Впишите правильную форму или предлог..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" onkeydown="handleTypeKeydown(event)" />
+                <button type="button" class="btn btn-primary" id="quiz-check-btn" onclick="checkTypedAnswer()">Проверить</button>
+                <button type="button" class="btn" id="quiz-hint-btn" onclick="showTypeHint()">💡 Подсказка</button>
+              </div>
+              <div id="quiz-hint-banner" class="hint-banner"></div>
+            </div>
+
+            <div id="quiz-feedback" class="feedback-panel">
+              <div class="feedback-header" id="feedback-title"></div>
+              <div class="feedback-detail" id="feedback-body"></div>
+              <div style="margin-top:6px;">
+                <button type="button" class="btn btn-primary" id="quiz-next-btn" onclick="nextQuestion()">Следующее задание →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="quiz-summary-area" style="display:none;"></div>
+      </section>
+    </div>
+  </div>
+
+  <button type="button" id="floating-blur-btn" onclick="toggleBlurMode()">
+    <span id="float-blur-icon">👁️</span>
+    <span id="float-blur-label">Скрыть перевод</span>
+  </button>
+
+  <button type="button" id="scroll-top-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Наверх">↑</button>
+
+  <script>
+    const RULES_DATA = [
+      {
+        id: 1,
+        module: "m1",
+        moduleLabel: "Модуль 1 • There + be",
+        title: "1. Конструкция There + be: суть, рема и указание (Here vs There)",
+        formula: "There + be + новый объект (рема) + место/время",
+        points: [
+          "Вводит новый, ещё не известный собеседнику объект (ответ на «Что там?», а не «Где это?»): There is a book on the table vs The book is on the table.",
+          "Перевод зависит от смысла существительного: лежит, стоит, висит, идёт, состоится (There is a class on Monday — В понедельник занятие).",
+          "С артиклем the и именами собственными употребляется только как вариант решения проблемы: Who can help? — Well, there's James. / Where can he sleep? — There's always the attic!",
+          "Here vs There при указании: Here's your coffee (протягиваем/даём) vs There's my taxi (показываем вдаль). В разговорной речи перед мн. ч. часто идёт is: Here's your pens.",
+          "Разделительный вопрос (Tag) и эхо: There's a problem, isn't there? / There shouldn't be a problem, should there? — Is there?",
+          "Опущение There be в вывесках и разговорной речи: No vacancies. / Anybody home?"
+        ],
+        trap: "Ловушка: Не путайте ввод нового объекта (There is a letter for you) с местоположением известного (The letter is on your desk).",
+        examples: [
+          { en: "{There is a class} on Monday at 10 a.m.", ru: "В понедельник в 10 утра состоится занятие." },
+          { en: "Where can we put the guests? — {There's always the attic}!", ru: "Куда мы можем поселить гостей? — Всегда есть чердак (как выход)!" },
+          { en: "{There shouldn't be} any trouble, {should there}?", ru: "Проблем ведь быть не должно, правда?" }
+        ]
+      },
+      {
+        id: 2,
+        module: "m1",
+        moduleLabel: "Модуль 1 • There + be",
+        title: "2. Подлежащее: исчисляемость, артикли и some / any / no",
+        formula: "Ед. ч. / неисч. → is (was) | Мн. ч. / pluralia tantum → are (were)",
+        points: [
+          "События и погодные явления-события = исчисляемые (нужен артикль a/an): There was a fire / a wedding / a thunderstorm / a downpour / an earthquake. Регулярность: There can be thick fogs.",
+          "Природные субстанции = неисчисляемые (без a/an): There is snow / ice / mist / sunshine / sleet.",
+          "Всегда ед. ч. (без -s и без a): fruit (фрукты), soft fruit (ягоды), hair (волосы), advice (советы), news (новости), money / cash / change (деньги/мелочь), applause (аплодисменты). Исключения: fruits = виды фруктов, a fruit = один плод.",
+          "Всегда мн. ч.: vegetables (овощи), clothes, stairs, savings, outskirts, police. Парные предметы считаем только через a pair of (a pair of jeans / scissors / glasses).",
+          "Some vs Any: утверждение → some; вопрос/отрицание → any. Исключение 1: some в просьбе/ожидании «да» (Is there some paper and a pen?). Исключение 2: any в утверждении с if, hardly, seldom, never, doubt. Ударное some + ед. ч. = «какой-то» (There was some child crying).",
+          "Отрицание: There isn't any coffee (нейтрально) vs There are no apples / There isn't a cloud in the sky (эмоционально, с нажимом; not a — только для исч. ед. ч.). Без существительного предлог of отпадает: There used to be a lot."
+        ],
+        trap: "Ловушка: news, advice, fruit, money, hair в английском — неисчисляемые единственного числа (There is good news / a lot of fruit).",
+        examples: [
+          { en: "{There was a heavy downpour} last night, so {there is a lot of water} on the roads.", ru: "Прошлой ночью прошёл сильный ливень, поэтому на дорогах много воды." },
+          { en: "Is there {some paper} and a pen I could borrow?", ru: "Найдётся ли у вас немного бумаги и ручка? (просьба)" },
+          { en: "There isn't {a cloud} in the sky today.", ru: "Сегодня на небе ни облачка." }
+        ]
+      },
+      {
+        id: 3,
+        module: "m1",
+        moduleLabel: "Модуль 1 • There + be",
+        title: "3. Квантификаторы (выражение количества)",
+        formula: "a pair of + ед. ч. | a couple of + мн. ч. | число + hundred (без -s of)",
+        points: [
+          "A pair of vs a couple of: a pair of gloves = связанная пара (глагол ед. ч.: There is a pair of gloves); a couple of days/mistakes = 2–3 штуки (глагол мн. ч.: There are a couple of mistakes).",
+          "Dozen / hundred / thousand / million: после числа, several, a few — без -s и без of (three hundred pounds, several thousand times); неопределённо много — с -s и of (hundreds of forms, thousands of people).",
+          "Много / достаточно: a lot of / lots of / plenty of («полным-полно») — универсальны; a (large) number of — только исч. мн. ч. (There are a number of reasons); a (great) deal of / a (large) amount of — только неисч. (There is a great deal of work).",
+          "Мало: a little / a few = немного, но хватает (+); little / few = мало, не хватает (–). Fewer — с исчисляемыми (fewer trains), less — с неисчисляемыми (less time)."
+        ],
+        trap: "Ловушка: Не говорите «several hundreds of people» — после several, a few и точных числительных -s и of не ставятся (several hundred people).",
+        examples: [
+          { en: "{There is a pair of scissors} on the desk, and {there are a couple of pens} next to it.", ru: "На столе лежат ножницы, а рядом с ними — пара ручек." },
+          { en: "{There are a large number of reasons} to reconsider this decision.", ru: "Есть целый ряд причин пересмотреть это решение." },
+          { en: "Nowadays {there are fewer trains} at night and {less time} for transfers.", ru: "В наши дни ночью ходит меньше поездов и остаётся меньше времени на пересадки." }
+        ]
+      },
+      {
+        id: 4,
+        module: "m1",
+        moduleLabel: "Модуль 1 • There + be",
+        title: "4. Определения после существительного, герундий и something / nothing",
+        formula: "There + be + N + Adj / V-ing / V-ed / to V | There is no + V-ing",
+        points: [
+          "Прилагательные в постпозиции (после существительного): available, free, left, on, missing, present (There are two seats available / left).",
+          "Причастия (V-ing vs V-ed): V-ing — активное действие (a boy crying); V-ed — пассивное действие над объектом (twenty people arrested).",
+          "Инфинитив (to V): активный — можно ввести исполнителя через for (There is a lot of work for me to do); пассивный — без for, акцент на долженствовании (There are two carpets to be cleaned).",
+          "Контраст: There's nothing to do (скучно, нечем заняться) vs There's nothing to be done (ничего не поделаешь).",
+          "Невозможность (There is no + V-ing): There is no denying it (нельзя отрицать) vs There's no point (in) arguing (нет смысла спорить).",
+          "Something / anything / nothing: уточнения идут строго после них (something good, nothing new, nothing worse than..., nothing like + V-ing — нет ничего лучше, чем...)."
+        ],
+        trap: "Ловушка: Различайте «There's nothing to do» (скука, нечем заняться) и «There's nothing to be done» (ситуацию уже не исправить).",
+        examples: [
+          { en: "Are there any tickets {left} for tonight's performance?", ru: "Остались ли билеты на сегодняшний вечерний спектакль?" },
+          { en: "{There is no denying} that the task is difficult, but {there's no point in complaining}.", ru: "Нельзя отрицать, что задача сложная, но жаловаться нет смысла." },
+          { en: "There's {nothing like walking} by the sea early in the morning.", ru: "Нет ничего лучше прогулки у моря ранним утром." }
+        ]
+      },
+      {
+        id: 5,
+        module: "m1",
+        moduleLabel: "Модуль 1 • There + be",
+        title: "5. Сказуемое: согласование, времена и модальность",
+        formula: "Правило ближайшего слова | Единая сумма = ед. ч. | There + modal / seem / live",
+        points: [
+          "Правило ближайшего слова (Proximity rule): при перечислении глагол согласуется с первым существительным (There is a sofa and two chairs vs There are two chairs and a sofa).",
+          "Единая сумма, расстояние или мера = ед. ч.: There is only 300 roubles here (единая сумма) vs There are 300 books here (отдельные штуки).",
+          "Разговорное There's + мн. ч.: допустимо в беглой устной речи (There's lots of things to discuss), но в письменной норме требуется There are.",
+          "Времена: There has been an accident (результат к настоящему), There used to be a cinema here (раньше был, сейчас нет), There is going to be a storm (прогноз по признакам).",
+          "Модальные глаголы и глаголы существования/появления: There must be a mistake / There seems to be a misunderstanding / Once upon a time there lived a king."
+        ],
+        trap: "Ловушка: При перечислении смотрим ТОЛЬКО на первое существительное: «There is a pen and three notebooks», но «There are three notebooks and a pen».",
+        examples: [
+          { en: "{There is a sofa and two armchairs} in the living room.", ru: "В гостиной стоит диван и два кресла." },
+          { en: "{There is only five hundred roubles} left in my wallet.", ru: "У меня в кошельке осталось всего пятьсот рублей (единая сумма)." },
+          { en: "{There seems to be} a slight misunderstanding between us.", ru: "Похоже, между нами возникло небольшое недопонимание." }
+        ]
+      },
+      {
+        id: 6,
+        module: "m2",
+        moduleLabel: "Модуль 2 • Предлоги",
+        title: "6. Предлоги места: in, on, at и устойчивые пространственные сочетания",
+        formula: "in (внутри объёма) | on (на поверхности/линии) | at (точка/мероприятие)",
+        points: [
+          "In — внутри замкнутого пространства, города, страны, книги/газеты/картины: in the room, in London, in the newspaper, in the picture, in the sky, in the sun / in the shade.",
+          "On — на поверхности, улице (BrE: in the street / AmE: on the street), этаже, побережье, острове, странице: on the wall, on the second floor, on the coast, on page 12.",
+          "At — конкретная точка, адрес с номером дома, остановка, учреждение как функция или мероприятие: at 15 Baker Street, at the bus stop, at the station, at a concert / at a party.",
+          "Устойчивые контрасты: in the corner of a room (внутри угла комнаты) vs at/on the corner of a street (на углу улицы); in the front / back of a car (внутри машины) vs at the front / back of a building/hall (в передней/задней части зала) vs in front of (снаружи перед объектом)."
+        ],
+        trap: "Ловушка: В английском говорят «in the picture / in the photo» (на картинке/фото), «in the tree» (на дереве — среди веток) и «in the sky» (на небе).",
+        examples: [
+          { en: "There is a small café {at the corner} of the street, and a cosy armchair {in the corner} of the room.", ru: "На углу улицы есть маленькое кафе, а в углу комнаты стоит уютное кресло." },
+          { en: "We sat {at the front} of the lecture hall so we could see everything {on the screen}.", ru: "Мы сели в передней части лекционного зала, чтобы всё видеть на экране." },
+          { en: "Look at those dark clouds {in the sky} — there's going to be rain.", ru: "Посмотри на те тёмные тучи на небе — собирается дождь." }
+        ]
+      },
+      {
+        id: 7,
+        module: "m2",
+        moduleLabel: "Модуль 2 • Предлоги",
+        title: "7. Взаимное расположение: above/over, below/under, between/among, across/through",
+        formula: "above vs over | below vs under | between (2/границы) vs among (группа)",
+        points: [
+          "Above vs Over: above = выше по уровню/шкале без контакта (above sea level, above zero); over = прямо над чем-то, перекрывая или с движением через (a lamp over the table, jump over the fence, a blanket over the bed).",
+          "Below vs Under: below = ниже по уровню/шкале (below zero, below the surface); under = непосредственно под чем-то (under the table, under the bridge).",
+          "Between vs Among: between = между двумя объектами или чётко выделенными точками/странами (between London and Paris, negotiations between three countries); among = в окружении однородной группы/толпы (among the trees, among friends).",
+          "Across vs Through: across = поперёк плоской поверхности (walk across the street/bridge); through = сквозь объёмное пространство или препятствие (walk through the forest/tunnel)."
+        ],
+        trap: "Ловушка: Для температуры и высоты над уровнем моря всегда используем above / below (ten degrees below zero), а не under / over.",
+        examples: [
+          { en: "The temperature dropped to fifteen degrees {below zero} last night.", ru: "Прошлой ночью температура опустилась до пятнадцати градусов ниже нуля." },
+          { en: "The narrow footpath runs {through} the dense forest and then {across} the wooden bridge.", ru: "Узкая тропинка проходит сквозь густой лес, а затем через деревянный мост." },
+          { en: "Their cottage is hidden {among} tall pine trees {between} two picturesque lakes.", ru: "Их коттедж спрятан среди высоких сосен между двумя живописными озёрами." }
+        ]
+      },
+      {
+        id: 8,
+        module: "m2",
+        moduleLabel: "Модуль 2 • Предлоги",
+        title: "8. Предлоги направления и глаголы движения (arrive, reach, enter, leave)",
+        formula: "arrive in (город/страна) / at (место) | reach (без предлога) | leave for (куда)",
+        points: [
+          "To / into / onto / out of / off: to = направление к цели (go to the station); into = движение внутрь (walk into the room); onto = на поверхность (step onto the platform); out of = изнутри наружу; off = с поверхности.",
+          "Arrive in vs arrive at: arrive in + крупные города, страны (arrive in Moscow / in France); arrive at + здания, станции, аэропорты, мероприятия (arrive at the airport / at the hotel).",
+          "Глаголы без предлога: reach (достигать — reach the station, reach London), enter (входить — enter the room), approach (приближаться — approach the building).",
+          "Leave vs Leave for: leave Moscow = уехать ИЗ Москвы; leave for Moscow = уехать В Москву."
+        ],
+        trap: "Ловушка: После reach и enter предлог НЕ ставится (нельзя сказать «reach to the hotel» или «enter into the room» в прямом физическом смысле).",
+        examples: [
+          { en: "We arrived {in} Paris late at night and arrived {at} our hotel around midnight.", ru: "Мы прибыли в Париж поздно ночью и добрались до отеля около полуночи." },
+          { en: "The train leaves {for} St Petersburg at 8:30 p.m.", ru: "Поезд отправляется в Санкт-Петербург в 20:30." },
+          { en: "It took us three hours to {reach} the mountain refuge before dark.", ru: "Нам понадобилось три часа, чтобы добраться до горного приюта до темноты." }
+        ]
+      },
+      {
+        id: 9,
+        module: "m2",
+        moduleLabel: "Модуль 2 • Предлоги",
+        title: "9. Предлоги времени: at / on / in, for / during / while, by / until",
+        formula: "by (не позже срока) vs until (длится до момента) | for + отрезок vs during + событие",
+        points: [
+          "At / On / In: at + точное время и праздники без слова Day (at 7 o'clock, at noon, at midnight, at the weekend, at Christmas); on + дни недели, даты и части конкретного дня (on Monday, on May 5th, on Friday morning); in + месяцы, годы, сезоны, века и части суток (in July, in 2026, in the morning).",
+          "Без предлога перед: this, that, next, last, every (see you next Friday, this morning, last week).",
+          "For vs During vs While: for + отрезок времени (for two hours); during + существительное-событие (during the lecture / during the holidays); while + придаточное предложение с глаголом (while I was studying).",
+          "By vs Until (Till): by = к определённому сроку, не позже (finish the report by Friday); until = действие длится непрерывно до указанного момента (stay here until Friday)."
+        ],
+        trap: "Ловушка: Различайте «in time» (вовремя, с запасом времени, не опоздав) и «on time» (точно по расписанию, минута в минуту).",
+        examples: [
+          { en: "Please submit your essay {by} Friday evening; I will be in my office {until} 6 p.m.", ru: "Пожалуйста, сдайте эссе к вечеру пятницы; я буду в кабинете до 6 вечера." },
+          { en: "We met {on} a sunny Sunday morning {in} June.", ru: "Мы встретились солнечным воскресным утром в июне." },
+          { en: "Nobody spoke {during} the exam, though everyone was nervous.", ru: "Никто не разговаривал во время экзамена, хотя все нервничали." }
+        ]
+      },
+      {
+        id: 10,
+        module: "m3",
+        moduleLabel: "Модуль 3 • Лексика и управление",
+        title: "10. Существительные с предлогами и устойчивые обороты",
+        formula: "reason for | cause of | solution/answer/key to | increase/decrease in",
+        points: [
+          "Причина и решение: a reason for (причина/основание для чего-то), the cause of (источник/причина явления или аварии), a solution to / an answer to / a key to (решение/ответ/ключ к проблеме).",
+          "Спрос, потребность и изменение: a demand for / a need for (спрос/потребность в чём-то), an increase in / a rise in / a decrease in / a fall in (рост/снижение чего-либо).",
+          "Отношение и влияние: an attitude to/towards (отношение к), an effect/impact/influence on (влияние на), an advantage/disadvantage of (преимущество/недостаток).",
+          "Герундиальные обороты: have trouble / difficulty (in) doing sth (испытывать трудности с), there is no point (in) doing sth (нет смысла делать что-то)."
+        ],
+        trap: "Ловушка: После solution, answer, key и attitude используется предлог to (a solution to the problem), а не of или for.",
+        examples: [
+          { en: "Scientists are still searching for an effective {solution to} this environmental problem.", ru: "Учёные всё ещё ищут эффективное решение этой экологической проблемы." },
+          { en: "There has been a sharp {increase in} the number of international students this year.", ru: "В этом году произошёл резкий рост числа иностранных студентов." },
+          { en: "Did you have any {difficulty finding} the lecture hall?", ru: "У вас возникли трудности с поиском лекционного зала?" }
+        ]
+      },
+      {
+        id: 11,
+        module: "m3",
+        moduleLabel: "Модуль 3 • Лексика и управление",
+        title: "11. Прилагательные с фиксированными предлогами",
+        formula: "interested in | keen on | aware/capable/proud of | good/bad at | responsible for",
+        points: [
+          "С предлогом OF: proud of (гордый), aware of (осведомлённый), capable of (способный), afraid/scared/terrified of (боящийся), tired of (уставший от), full of (полный), short of (испытывающий нехватку), typical of (типичный для).",
+          "С предлогом FOR: famous/well-known for (известный чем-то), responsible for (ответственный за), suitable for (подходящий для), ready for (готовый к), grateful to sb for sth (благодарный кому-то за что-то).",
+          "С предлогом IN / ON / AT: interested in, experienced in, rich in; keen on, dependent on; good/bad/clever/hopeless at (способен/безнадёжен в каком-то навыке), surprised/amazed at/by.",
+          "С предлогом TO / WITH / FROM: similar to (похожий на), accustomed/used to (привыкший к), allergic to; crowded with (переполненный), pleased/satisfied with, familiar with; different from (отличающийся от)."
+        ],
+        trap: "Ловушка: «good at» = умелый в каком-то деле (good at languages), а «good for» = полезный для здоровья/дела (good for your health).",
+        examples: [
+          { en: "She is extremely {good at} foreign languages and {keen on} studying British literature.", ru: "Ей отлично даются иностранные языки, и она очень увлекается британской литературой." },
+          { en: "Are you {aware of} the fact that we are {short of} time?", ru: "Вы отдаёте себе отчёт в том, что у нас мало времени?" },
+          { en: "This coastal town is {famous for} its architecture, which is quite {different from} the capital.", ru: "Этот прибрежный город славится своей архитектурой, которая сильно отличается от столичной." }
+        ]
+      },
+      {
+        id: 12,
+        module: "m3",
+        moduleLabel: "Модуль 3 • Лексика и управление",
+        title: "12. Глаголы с предложным управлением",
+        formula: "depend/rely/insist on | consist of | apologize to sb for | prevent sb from V-ing",
+        points: [
+          "С предлогом ON: depend on (зависеть от), rely on (полагаться на), insist on (настаивать на), focus/concentrate on (сосредоточиться на), congratulate sb on (поздравить с), spend time/money on.",
+          "С предлогом OF: consist of (состоять из — только в действительном залоге!), remind sb of (напоминать кому-то о/кого-то), approve/disapprove of (одобрять/не одобрять), accuse sb of (обвинять в).",
+          "С предлогом TO / FOR: belong to (принадлежать), listen to, refer to (ссылаться на), object to + V-ing (возражать против), apologize to sb for sth (извиниться перед кем-то за что-то), apply for (подавать заявку на), pay for.",
+          "С предлогом IN / FROM: succeed in + V-ing (преуспеть в), believe in, result in (приводить к); suffer from (страдать от), prevent/stop sb from + V-ing (помешать кому-то сделать что-то)."
+        ],
+        trap: "Ловушка: Глагол «consist of» НИКОГДА не употребляется в пассиве (правильно: The course consists of three modules, а не «is consisted of»).",
+        examples: [
+          { en: "The final grade {depends on} your attendance and how well you {concentrate on} your studies.", ru: "Итоговая оценка зависит от вашей посещаемости и того, насколько хорошо вы сосредотачиваетесь на учёбе." },
+          { en: "Heavy fog {prevented the plane from taking} off on schedule.", ru: "Густой туман помешал самолёту взлететь по расписанию." },
+          { en: "This grammar manual {consists of} twelve comprehensive units.", ru: "Это пособие по грамматике состоит из двенадцати подробных разделов." }
+        ]
+      },
+      {
+        id: 13,
+        module: "m3",
+        moduleLabel: "Модуль 3 • Лексика и управление",
+        title: "13. Путаемые глаголы и базовые коллокации (make/do, say/tell, rise/raise, lie/lay)",
+        formula: "rise – rose – risen (сам) | raise – raised – raised (кого/что) | make vs do",
+        points: [
+          "Make vs Do: make a mistake / a decision / an effort / progress / a noise / a reservation / friends / money; do homework / housework / research / an exercise / a favour / one's best / harm or good.",
+          "Say vs Tell vs Speak vs Talk: say (sth to sb — сказать слова/мысль без прямого дополнения лица после глагола); tell (sb sth — сообщить кому-то; tell the truth / a lie / a story / the difference); speak a language / speak to sb; talk to/with sb about sth.",
+          "Rise vs Raise: rise – rose – risen (непереходный: подниматься самому — The sun rises, prices rose); raise – raised – raised (переходный: поднимать что-то — raise your hand, raise money, raise a question).",
+          "Lie vs Lay: lie – lay – lain (лежать — непереходный: lie on the sofa); lay – laid – laid (класть/накрывать — переходный: lay the table, lay the book down); lie – lied – lied (лгать).",
+          "Lend vs Borrow: lend sb sth / lend sth to sb (одолжить кому-то); borrow sth from sb (взять взаймы у кого-то)."
+        ],
+        trap: "Ловушка: «tell» требует указания адресата (tell me the truth), а «say» — нет (say that he is busy / say to me).",
+        examples: [
+          { en: "If you {make an effort} and {do your best}, you will soon {make progress}.", ru: "Если вы приложите усилия и сделаете всё возможное, вы скоро добьётесь прогресса." },
+          { en: "Please {raise} your hand if you want to ask a question, even when ticket prices {rise}.", ru: "Пожалуйста, поднимите руку, если хотите задать вопрос, даже когда цены на билеты растут." },
+          { en: "Could you {lend} me your dictionary? I forgot to {borrow} one from the library.", ru: "Не мог бы ты одолжить мне свой словарь? Я забыл взять его в библиотеке." }
+        ]
+      }
+    ];
+
+    const PRACTICE_DATA = [
+      // Модуль 1: Конструкция There + be (1–34)
+      { id: 1, module: "m1", topic: "There + be: ввод объекта", sentenceEn: "Look! {There is a} strange parcel waiting for you on the reception desk.", sentenceRu: "Смотри! На стойке регистрации тебя ждёт странная посылка (вводим новый объект).", target: "There is a", altAnswers: ["There's a"], distractors: ["It is a", "There are a", "The is a"], explanation: "Для введения нового, неизвестного собеседнику исчисляемого предмета в ед. ч. используется конструкция There is a..." },
+      { id: 2, module: "m1", topic: "There + be: вариант решения", sentenceEn: "Where can we store all these extra chairs? — Well, {there's always the} basement!", sentenceRu: "Куда нам убрать все эти лишние стулья? — Ну, всегда есть подвал (как выход из ситуации)!", target: "there's always the", altAnswers: ["there is always the"], distractors: ["it's always the", "there are always", "there's always a"], explanation: "С определённым артиклем the конструкция There's (always) the... употребляется, когда мы предлагаем известный объект как вариант решения задачи." },
+      { id: 3, module: "m1", topic: "Here vs There", sentenceEn: "{Here's your} boarding pass and passport — have a safe flight!", sentenceRu: "Вот ваш посадочный талон и паспорт (протягиваем документы собеседнику) — счастливого полёта!", target: "Here's your", altAnswers: ["Here is your"], distractors: ["There's your", "It's your", "Here are your"], explanation: "Когда мы протягиваем или вручаем что-то собеседнику, используется Here's (в разговорной речи также перед мн. ч.)." },
+      { id: 4, module: "m1", topic: "There + be: разделительный вопрос", sentenceEn: "There shouldn't be any delay with the luggage, {should there}?", sentenceRu: "С багажом ведь не должно быть никакой задержки, правда?", target: "should there", altAnswers: [], distractors: ["shouldn't there", "should it", "is there"], explanation: "В разделительном вопросе (tag question) после отрицания There shouldn't be... повторяется модальный глагол в утвердительной форме и слово there." },
+      { id: 5, module: "m1", topic: "There + be: разделительный вопрос", sentenceEn: "There's a direct train to Brighton at noon, {isn't there}?", sentenceRu: "В полдень ведь есть прямой поезд до Брайтона, не так ли?", target: "isn't there", altAnswers: [], distractors: ["isn't it", "doesn't there", "aren't there"], explanation: "В tag question с оборотом There is в качестве формального подлежащего используется there: isn't there?" },
+      { id: 6, module: "m1", topic: "Исчисляемость: события vs субстанции", sentenceEn: "There was {a terrible thunderstorm} last night, and several trees fell down.", sentenceRu: "Прошлой ночью была ужасная гроза (событие), и несколько деревьев упало.", target: "a terrible thunderstorm", altAnswers: [], distractors: ["terrible thunderstorm", "some terrible thunderstorm", "the terrible thunderstorm"], explanation: "Погодные явления-события (thunderstorm, downpour, fire, earthquake) являются исчисляемыми и требуют неопределённого артикля a/an." },
+      { id: 7, module: "m1", topic: "Исчисляемость: природные субстанции", sentenceEn: "Be careful on the steps — there is {black ice} near the entrance.", sentenceRu: "Осторожнее на ступеньках — возле входа гололёд (неисчисляемая субстанция).", target: "black ice", altAnswers: [], distractors: ["a black ice", "black ices", "many black ice"], explanation: "Природные субстанции (ice, snow, mist, sunshine) неисчисляемы и употребляются без артикля a/an." },
+      { id: 8, module: "m1", topic: "Ловушки исчисляемости", sentenceEn: "Don't worry, {there is very good news} about your visa application.", sentenceRu: "Не волнуйся, есть очень хорошие новости насчёт твоей заявки на визу.", target: "there is very good news", altAnswers: ["there's very good news"], distractors: ["there are very good news", "there is a very good news", "there are very good newses"], explanation: "Существительное news в английском языке всегда неисчисляемое и согласуется с глаголом в единственном числе (there is), без артикля a." },
+      { id: 9, module: "m1", topic: "Ловушки исчисляемости", sentenceEn: "Look at the table: {there is fresh fruit} and a bowl of berries for dessert.", sentenceRu: "Посмотри на стол: на десерт там свежие фрукты и миска ягод.", target: "there is fresh fruit", altAnswers: ["there's fresh fruit"], distractors: ["there are fresh fruits", "there are fresh fruit", "there is a fresh fruit"], explanation: "Слово fruit в значении «фрукты» (собирательно) всегда единственного числа: there is fresh fruit." },
+      { id: 10, module: "m1", topic: "Ловушки исчисляемости", sentenceEn: "In the hallway {there are muddy clothes} and wet boots after the hike.", sentenceRu: "В прихожей после похода лежит грязная одежда и мокрые ботинки.", target: "there are muddy clothes", altAnswers: [], distractors: ["there is muddy clothes", "there is a muddy clothes", "there are muddy cloth"], explanation: "Существительное clothes (одежда) всегда имеет форму множественного числа и требует глагола are." },
+      { id: 11, module: "m1", topic: "Парные предметы", sentenceEn: "There is {a pair of scissors} in the top drawer if you need to cut the ribbon.", sentenceRu: "В верхнем ящике лежат ножницы, если тебе нужно отрезать ленту.", target: "a pair of scissors", altAnswers: [], distractors: ["a scissors", "one scissors", "pair of scissors"], explanation: "Парные предметы (scissors, jeans, glasses, pyjamas) в единственном числе считаются только с помощью a pair of." },
+      { id: 12, module: "m1", topic: "Some vs Any", sentenceEn: "Could you check if there is {some paper} and a spare pen in the drawer?", sentenceRu: "Не мог бы ты проверить, есть ли в ящике немного бумаги и запасная ручка? (просьба)", target: "some paper", altAnswers: [], distractors: ["any papers", "a paper", "some papers"], explanation: "В вопросах-просьбах, когда мы рассчитываем на положительный ответ, используется some, а paper (бумага как материал) — неисчисляемое." },
+      { id: 13, module: "m1", topic: "Some vs Any в утверждении", sentenceEn: "Hurry up! There is {hardly any time} left before the boarding gate closes.", sentenceRu: "Поторопись! До закрытия выхода на посадку почти не осталось времени.", target: "hardly any time", altAnswers: [], distractors: ["hardly some time", "hardly no time", "hardly a time"], explanation: "Наречие hardly уже несёт отрицательный смысл («едва ли / почти нет»), поэтому после него в утвердительном предложении ставится any." },
+      { id: 14, module: "m1", topic: "Отрицание: not a vs no", sentenceEn: "It was a crystal-clear morning — there wasn't {a cloud} in the sky.", sentenceRu: "Было кристально ясное утро — на небе не было ни облачка.", target: "a cloud", altAnswers: [], distractors: ["any cloud", "no cloud", "clouds"], explanation: "Для усиленного эмоционального отрицания с исчисляемым существительным в ед. ч. используется конструкция there isn't / wasn't a..." },
+      { id: 15, module: "m1", topic: "Квантификаторы без существительного", sentenceEn: "Are there many cafés in this village? — There used to be {a lot}, but many closed.", sentenceRu: "В этой деревне много кафе? — Раньше было много, но многие закрылись.", target: "a lot", altAnswers: [], distractors: ["a lot of", "lots of", "many of"], explanation: "Если существительное после квантификатора опущено (конец фразы), предлог of отпадает: a lot (не a lot of)." },
+      { id: 16, module: "m1", topic: "A pair of vs A couple of", sentenceEn: "There {are a couple of} minor typos in your essay that are easy to fix.", sentenceRu: "В твоём эссе есть пара (2–3) мелких опечаток, которые легко исправить.", target: "are a couple of", altAnswers: [], distractors: ["is a couple of", "is a pair of", "are a pair of"], explanation: "A couple of означает «несколько (2–3 штуки)» и согласуется со множественным числом глагола (There are a couple of...)." },
+      { id: 17, module: "m1", topic: "Hundred / Thousand / Million", sentenceEn: "There were {several hundred} spectators gathered in the main square.", sentenceRu: "На главной площади собралось несколько сотен зрителей.", target: "several hundred", altAnswers: [], distractors: ["several hundreds", "several hundreds of", "several hundred of"], explanation: "После числительных, а также слов several и a few слова hundred, thousand, million употребляются без -s и без предлога of." },
+      { id: 18, module: "m1", topic: "Hundred / Thousand / Million", sentenceEn: "Every summer {thousands of tourists} flock to this historic coastal town.", sentenceRu: "Каждое лето тысячи туристов стекаются в этот исторический прибрежный город.", target: "thousands of tourists", altAnswers: [], distractors: ["thousand of tourists", "thousands tourists", "thousand tourists"], explanation: "При обозначении неопределённо большого количества без точного числа добавляется окончание -s и предлог of: thousands of tourists." },
+      { id: 19, module: "m1", topic: "Много: number vs deal/amount", sentenceEn: "There is {a great deal of} work to finish before the conference starts.", sentenceRu: "До начала конференции предстоит закончить очень много работы.", target: "a great deal of", altAnswers: ["a large amount of"], distractors: ["a large number of", "a great many", "many"], explanation: "Work (работа) — неисчисляемое существительное, поэтому из формальных квантификаторов выбираем a great deal of / a large amount of." },
+      { id: 20, module: "m1", topic: "Много: number vs deal/amount", sentenceEn: "There {are a large number of} reasons why sustainable tourism is growing.", sentenceRu: "Существует большое количество причин, по которым растёт устойчивый туризм.", target: "are a large number of", altAnswers: ["are a number of"], distractors: ["is a large number of", "is a great deal of", "are a great deal of"], explanation: "Конструкция a (large) number of употребляется только с исчисляемыми существительными во мн. ч. и требует глагола во мн. ч. (are)." },
+      { id: 21, module: "m1", topic: "Мало: fewer vs less", sentenceEn: "Because of the storm, there were {fewer flights} and far {less time} for sightseeing.", sentenceRu: "Из-за шторма было меньше рейсов и гораздо меньше времени на осмотр достопримечательностей.", target: "fewer flights", altAnswers: [], distractors: ["less flights", "fewest flights", "little flights"], explanation: "Fewer употребляется с исчисляемыми существительными во мн. ч. (flights), а less — с неисчисляемыми (time)." },
+      { id: 22, module: "m1", topic: "Определения после существительного", sentenceEn: "Excuse me, are there any window seats {available} on the morning express?", sentenceRu: "Извините, остались ли свободные места у окна на утренний экспресс?", target: "available", altAnswers: ["left", "free"], distractors: ["availably", "to available", "been available"], explanation: "Прилагательные available, free, left, missing, present в оборотах с There + be ставятся после существительного." },
+      { id: 23, module: "m1", topic: "Причастия: V-ing vs V-ed", sentenceEn: "There were over twenty protesters {arrested} outside the parliament building.", sentenceRu: "Возле здания парламента было арестовано более двадцати протестующих.", target: "arrested", altAnswers: [], distractors: ["arresting", "to arrest", "were arrested"], explanation: "Над людьми совершили действие (их арестовали), поэтому после существительного используется пассивное причастие V-ed (arrested)." },
+      { id: 24, module: "m1", topic: "Причастия: V-ing vs V-ed", sentenceEn: "In the back row there was a small child {crying} loudly for its mother.", sentenceRu: "В заднем ряду громко плакал маленький ребёнок, звавший маму.", target: "crying", altAnswers: [], distractors: ["cried", "was crying", "to cry"], explanation: "Ребёнок сам совершает действие в этот момент, поэтому используется активное причастие V-ing (crying)." },
+      { id: 25, module: "m1", topic: "Инфинитив: nothing to do vs to be done", sentenceEn: "The flight is delayed by six hours and the airport lounge is empty — there's {nothing to do}.", sentenceRu: "Рейс задержан на шесть часов, зал ожидания пуст — заняться совершенно нечем.", target: "nothing to do", altAnswers: [], distractors: ["nothing to be done", "nothing doing", "anything to do"], explanation: "There's nothing to do означает «нечем заняться, скучно» (в отличие от nothing to be done — «ничего не поделаешь»)." },
+      { id: 26, module: "m1", topic: "Инфинитив: nothing to do vs to be done", sentenceEn: "The ancient fresco was completely destroyed by the fire; sadly, there is {nothing to be done}.", sentenceRu: "Древняя фреска полностью уничтожена пожаром; к сожалению, ничего уже не поделаешь.", target: "nothing to be done", altAnswers: [], distractors: ["nothing to do", "nothing doing", "nothing done"], explanation: "There's nothing to be done означает «ситуацию нельзя исправить, ничего не поделаешь»." },
+      { id: 27, module: "m1", topic: "Невозможность: There is no + V-ing", sentenceEn: "There is {no denying} that learning grammar in context makes speech much more natural.", sentenceRu: "Нельзя отрицать, что изучение грамматики в контексте делает речь гораздо естественнее.", target: "no denying", altAnswers: [], distractors: ["not to deny", "no deny", "not denying"], explanation: "Конструкция There is no + V-ing выражает невозможность действия: There is no denying = «невозможно отрицать»." },
+      { id: 28, module: "m1", topic: "Невозможность: no point (in) + V-ing", sentenceEn: "The train left ten minutes ago, so there's {no point in running} to the platform.", sentenceRu: "Поезд ушёл десять минут назад, так что бежать на платформу нет смысла.", target: "no point in running", altAnswers: ["no point running"], distractors: ["no point to run", "not point to run", "no point run"], explanation: "После оборота There is no point (in) используется герундий (V-ing): no point (in) running." },
+      { id: 29, module: "m1", topic: "Something / Nothing + уточнение", sentenceEn: "After a long week of exams, there is {nothing like relaxing} by the sea.", sentenceRu: "После долгой недели экзаменов нет ничего лучше, чем отдохнуть у моря.", target: "nothing like relaxing", altAnswers: [], distractors: ["nothing like to relax", "like nothing relaxing", "nothing as relax"], explanation: "Устойчивый оборот There is nothing like + V-ing означает «нет ничего лучше / приятнее, чем...»." },
+      { id: 30, module: "m1", topic: "Согласование: правило ближайшего слова", sentenceEn: "In the centre of the study {there is a large oak desk} and four leather chairs.", sentenceRu: "В центре кабинета стоит большой дубовый письменный стол и четыре кожаных кресла.", target: "there is a large oak desk", altAnswers: ["there's a large oak desk"], distractors: ["there are a large oak desk", "there have a large oak desk", "it is a large oak desk"], explanation: "По правилу ближайшего согласования (proximity rule) глагол согласуется с первым существительным в списке (a large oak desk — ед. ч.)." },
+      { id: 31, module: "m1", topic: "Согласование: правило ближайшего слова", sentenceEn: "On the shelf {there are two dictionaries} and a thick grammar reference book.", sentenceRu: "На полке лежат два словаря и толстый справочник по грамматике.", target: "there are two dictionaries", altAnswers: [], distractors: ["there is two dictionaries", "there has two dictionaries", "they are two dictionaries"], explanation: "Первое существительное в перечислении стоит во множественном числе (two dictionaries), поэтому глагол — are." },
+      { id: 32, module: "m1", topic: "Единая сумма или мера", sentenceEn: "Can we afford this taxi? — No, {there is only three hundred roubles} in my pocket.", sentenceRu: "Мы можем позволить себе это такси? — Нет, у меня в кармане всего триста рублей (единая сумма).", target: "there is only three hundred roubles", altAnswers: ["there's only three hundred roubles"], distractors: ["there are only three hundred roubles", "there is only three hundreds roubles", "there are only three hundreds roubles"], explanation: "Когда числительное с существительным обозначает единую денежную сумму, расстояние или отрезок времени, глагол ставится в ед. ч. (there is)." },
+      { id: 33, module: "m1", topic: "Времена и модальность в There + be", sentenceEn: "{There used to be} an old cinema on this corner, but they knocked it down last year.", sentenceRu: "Раньше на этом углу был старый кинотеатр, но в прошлом году его снесли.", target: "There used to be", altAnswers: [], distractors: ["There use to be", "It used to be", "There was used to be"], explanation: "Для описания состояния или объекта, существовавшего в прошлом, но исчезнувшего сейчас, используется There used to be." },
+      { id: 34, module: "m1", topic: "Модальность и глаголы существования", sentenceEn: "{There seems to be} a mistake in the hotel bill — we didn't order room service.", sentenceRu: "Похоже, в счёте за отель ошибка — мы не заказывали обслуживание в номере.", target: "There seems to be", altAnswers: ["There appears to be"], distractors: ["It seems to be", "There seem to be", "There is seem to be"], explanation: "Конструкция There seems to be + сущ. в ед. ч. переводится как «Похоже, есть / имеется...»." },
+
+      // Модуль 2: Предлоги места, направления и времени (35–58)
+      { id: 35, module: "m2", topic: "Предлоги места: in / on / at", sentenceEn: "We arranged to meet {at the bus stop} right outside the main railway station.", sentenceRu: "Мы договорились встретиться на автобусной остановке прямо возле главного вокзала.", target: "at the bus stop", altAnswers: ["at"], distractors: ["in the bus stop", "on the bus stop", "to the bus stop"], explanation: "Остановка транспорта (at the bus stop) воспринимается как конкретная точка на маршруте, поэтому используется предлог at." },
+      { id: 36, module: "m2", topic: "Предлоги места: in / on / at", sentenceEn: "Look at the man standing {in the corner} of the room next to the bookshelf.", sentenceRu: "Посмотри на мужчину, стоящего в углу комнаты рядом с книжным шкафом.", target: "in the corner", altAnswers: ["in"], distractors: ["on the corner", "at the corner", "by the corner"], explanation: "Внутри закрытого пространства (угла комнаты) используется предлог in (in the corner of the room), а на углу улицы — at/on the corner." },
+      { id: 37, module: "m2", topic: "Предлоги места: in / on / at", sentenceEn: "There is a charming little bakery {at the corner} of Baker Street and High Street.", sentenceRu: "На углу Бейкер-стрит и Хай-стрит находится очаровательная маленькая пекарня.", target: "at the corner", altAnswers: ["on the corner"], distractors: ["in the corner", "into the corner", "by the corner"], explanation: "Для обозначения угла улицы (перекрёстка) используются предлоги at или on (at/on the corner of the street)." },
+      { id: 38, module: "m2", topic: "Предлоги места: front / back", sentenceEn: "Because the hall was huge, we chose seats {at the front} so we could hear clearly.", sentenceRu: "Поскольку зал был огромным, мы выбрали места в передней части, чтобы хорошо слышать.", target: "at the front", altAnswers: [], distractors: ["in front of", "in the front", "on the front"], explanation: "В передней части помещения/зала/ряда — at the front (of the hall); внутри автомобиля — in the front; снаружи перед объектом — in front of." },
+      { id: 39, module: "m2", topic: "Предлоги места: картина и небо", sentenceEn: "Who is that tall gentleman {in the photograph} standing beside the director?", sentenceRu: "Кто этот высокий джентльмен на фотографии, стоящий рядом с директором?", target: "in the photograph", altAnswers: ["in the photo"], distractors: ["on the photograph", "at the photograph", "by the photograph"], explanation: "В английском языке всё, что изображено на картине, фото или в газете, вводится предлогом in (in the photo / in the picture)." },
+      { id: 40, module: "m2", topic: "Предлоги места: этаж и побережье", sentenceEn: "Our hotel room was {on the third floor} with a balcony overlooking the bay.", sentenceRu: "Наш номер в отеле находился на четвёртом (британском третьем) этаже с балконом с видом на бухту.", target: "on the third floor", altAnswers: ["on"], distractors: ["in the third floor", "at the third floor", "to the third floor"], explanation: "Этажи здания в английском всегда употребляются с предлогом on (on the ground/first/third floor)." },
+      { id: 41, module: "m2", topic: "Above vs Over", sentenceEn: "This mountain village sits 1,800 metres {above sea level}, so the air is crisp.", sentenceRu: "Эта горная деревня расположена на высоте 1800 метров над уровнем моря, поэтому воздух свежий.", target: "above sea level", altAnswers: ["above"], distractors: ["over sea level", "on sea level", "up sea level"], explanation: "Для измерения высоты и уровня по шкале (над уровнем моря, выше нуля) используется предлог above." },
+      { id: 42, module: "m2", topic: "Above vs Over", sentenceEn: "She spread a warm woollen blanket {over} the sleeping child.", sentenceRu: "Она накинула тёплое шерстяное одеяло поверх спящего ребёнка.", target: "over", altAnswers: [], distractors: ["above", "across", "on top"], explanation: "Когда один объект накрывает или перекрывает другой сверху, используется предлог over (не above)." },
+      { id: 43, module: "m2", topic: "Below vs Under", sentenceEn: "In January the temperature in Siberia often falls to thirty degrees {below zero}.", sentenceRu: "В январе температура в Сибири часто опускается до тридцати градусов ниже нуля.", target: "below zero", altAnswers: ["below"], distractors: ["under zero", "beneath zero", "down zero"], explanation: "Для показателей температуры и уровня ниже определённой отметки всегда используется below (below zero)." },
+      { id: 44, module: "m2", topic: "Between vs Among", sentenceEn: "The hiker felt completely at peace walking {among} the ancient redwood trees.", sentenceRu: "Турист чувствовал полное умиротворение, гуляя среди древних секвой.", target: "among", altAnswers: [], distractors: ["between", "within", "across"], explanation: "Among используется, когда объект находится в окружении группы из трёх и более однородных предметов (среди деревьев, среди людей)." },
+      { id: 45, module: "m2", topic: "Between vs Among", sentenceEn: "The Channel Tunnel provides a direct rail link {between} England and France.", sentenceRu: "Евротоннель обеспечивает прямое железнодорожное сообщение между Англией и Францией.", target: "between", altAnswers: [], distractors: ["among", "through", "across"], explanation: "Between употребляется для связи или пространства между двумя конкретными объектами или странами." },
+      { id: 46, module: "m2", topic: "Across vs Through", sentenceEn: "To reach the old castle, we had to walk {through} a dark tunnel and then {across} a stone bridge.", sentenceRu: "Чтобы добраться до старого замка, нам пришлось пройти сквозь тёмный туннель, а затем через каменный мост.", target: "through", altAnswers: [], distractors: ["across", "over", "along"], explanation: "Through обозначает движение сквозь трёхмерное замкнутое пространство (туннель, лес, толпу), а across — поперёк поверхности (мост, улица)." },
+      { id: 47, module: "m2", topic: "Across vs Through", sentenceEn: "Look both ways before you walk {across} that busy avenue.", sentenceRu: "Посмотри в обе стороны, прежде чем переходить этот оживлённый проспект.", target: "across", altAnswers: [], distractors: ["through", "into", "between"], explanation: "Движение с одной стороны плоской поверхности (улицы, дороги, площади) на другую выражается предлогом across." },
+      { id: 48, module: "m2", topic: "Arrive in vs Arrive at", sentenceEn: "Our flight arrived {in} London on time, and we arrived {at} the university campus an hour later.", sentenceRu: "Наш рейс прибыл в Лондон вовремя, а в университетский кампус мы добрались час спустя.", target: "in", altAnswers: [], distractors: ["at", "to", "into"], explanation: "С крупными городами и странами используется arrive in (arrive in London), а с конкретными зданиями, станциями и кампусами — arrive at." },
+      { id: 49, module: "m2", topic: "Глаголы движения без предлога", sentenceEn: "After climbing for five hours, the group finally {reached} the summit before sunset.", sentenceRu: "После пяти часов подъёма группа наконец достигла вершины до заката.", target: "reached", altAnswers: [], distractors: ["reached to", "reached at", "arrived"], explanation: "Глагол reach (достигать) является переходным и употребляется без предлога (reach the summit)." },
+      { id: 50, module: "m2", topic: "Глаголы движения без предлога", sentenceEn: "Everyone fell silent the moment the professor {entered} the auditorium.", sentenceRu: "Все замолчали в ту секунду, когда профессор вошёл в аудиторию.", target: "entered", altAnswers: [], distractors: ["entered into", "entered to", "entered in"], explanation: "Глагол enter (входить в помещение) не требует предлога into при обозначении физического входа в комнату/зал." },
+      { id: 51, module: "m2", topic: "Leave vs Leave for", sentenceEn: "What time does your train leave {for} Edinburgh tomorrow morning?", sentenceRu: "Во сколько завтра утром твой поезд отправляется в Эдинбург?", target: "for", altAnswers: [], distractors: ["to", "in", "at"], explanation: "Leave + место = уехать из; leave for + место = отправиться куда-либо (leave for Edinburgh)." },
+      { id: 52, module: "m2", topic: "Предлоги времени: at / on / in", sentenceEn: "The seminar starts {at} 9:30 a.m. {on} Wednesday morning.", sentenceRu: "Семинар начинается в 9:30 утра в среду утром.", target: "on", altAnswers: [], distractors: ["in", "at", "during"], explanation: "Если указан конкретный день недели вместе с частью суток (Wednesday morning), используется предлог on (в отличие от просто in the morning)." },
+      { id: 53, module: "m2", topic: "Предлоги времени: отсутствие предлога", sentenceEn: "Are you planning to travel abroad {next summer}?", sentenceRu: "Ты планируешь поехать за границу следующим летом?", target: "next summer", altAnswers: [], distractors: ["in next summer", "on next summer", "at next summer"], explanation: "Перед словами next, last, this, that, every предлоги времени (in, on, at) не ставятся." },
+      { id: 54, module: "m2", topic: "For vs During vs While", sentenceEn: "Please switch off your mobile phones {during} the performance.", sentenceRu: "Пожалуйста, выключите мобильные телефоны во время спектакля.", target: "during", altAnswers: [], distractors: ["while", "for", "since"], explanation: "During ставится перед существительным, обозначающим событие или период (during the performance), а while — перед придаточным предложением с глаголом." },
+      { id: 55, module: "m2", topic: "For vs During vs While", sentenceEn: "We stayed at a cosy guesthouse in the mountains {for} two weeks.", sentenceRu: "Мы остановились в уютном гостевом доме в горах на две недели.", target: "for", altAnswers: [], distractors: ["during", "while", "since"], explanation: "Для указания точной продолжительности (отрезка времени: two weeks, three hours) используется предлог for." },
+      { id: 56, module: "m2", topic: "By vs Until", sentenceEn: "All library books must be returned {by} Friday afternoon at the latest.", sentenceRu: "Все библиотечные книги должны быть возвращены не позже вечера пятницы.", target: "by", altAnswers: [], distractors: ["until", "till", "for"], explanation: "By означает «к определённому моменту, не позже указанного срока» (дедлайн)." },
+      { id: 57, module: "m2", topic: "By vs Until", sentenceEn: "The museum remains open {until} 9 p.m. on Thursdays.", sentenceRu: "По четвергам музей остаётся открытым до 9 вечера.", target: "until", altAnswers: ["till"], distractors: ["by", "since", "within"], explanation: "Until (till) показывает, что действие или состояние длится непрерывно вплоть до указанного времени." },
+      { id: 58, module: "m2", topic: "In time vs On time", sentenceEn: "The express train departed right {on time} — at 14:00 sharp.", sentenceRu: "Скорый поезд отправился точно по расписанию — ровно в 14:00.", target: "on time", altAnswers: [], distractors: ["in time", "at time", "by time"], explanation: "On time означает «пунктуально, точно по графику», а in time — «вовремя, с запасом, чтобы успеть»." },
+
+      // Модуль 3: Лексика, коллокации и предложное управление (59–108)
+      { id: 59, module: "m3", topic: "Существительные с предлогами", sentenceEn: "Nobody could explain the real {reason for} his sudden decision to leave.", sentenceRu: "Никто не смог объяснить истинную причину его внезапного решения уехать.", target: "reason for", altAnswers: ["for"], distractors: ["reason of", "reason to", "reason about"], explanation: "Существительное reason требует предлога for (reason for something), в то время как cause — предлога of (cause of)." },
+      { id: 60, module: "m3", topic: "Существительные с предлогами", sentenceEn: "Experts are still investigating the exact {cause of} the power outage.", sentenceRu: "Эксперты всё ещё выясняют точную причину отключения электроэнергии.", target: "cause of", altAnswers: ["of"], distractors: ["cause for", "cause to", "cause in"], explanation: "Существительное cause (причина происшествия/явления) употребляется с предлогом of (the cause of the fire/accident)." },
+      { id: 61, module: "m3", topic: "Существительные с предлогами", sentenceEn: "Regular practice is the {key to} mastering English prepositions.", sentenceRu: "Регулярная практика — ключ к освоению английских предлогов.", target: "key to", altAnswers: ["to"], distractors: ["key of", "key for", "key from"], explanation: "После существительных key, answer, solution используется предлог to (the key to success / solution to a problem)." },
+      { id: 62, module: "m3", topic: "Существительные с предлогами", sentenceEn: "There is a growing {demand for} eco-friendly accommodation among young travellers.", sentenceRu: "Среди молодых путешественников растёт спрос на экологичное жильё.", target: "demand for", altAnswers: ["need for"], distractors: ["demand of", "demand on", "demand to"], explanation: "Слова demand и need в значении «спрос / потребность в чём-либо» требуют предлога for." },
+      { id: 63, module: "m3", topic: "Существительные с предлогами", sentenceEn: "Last autumn saw a noticeable {decrease in} tourist arrivals due to heavy rains.", sentenceRu: "Прошлой осенью наблюдалось заметное снижение числа туристов из-за сильных дождей.", target: "decrease in", altAnswers: ["fall in", "drop in"], distractors: ["decrease of", "decrease on", "decrease for"], explanation: "Слова, обозначающие рост или падение показателя (increase, rise, decrease, fall), требуют предлога in перед самим показателем." },
+      { id: 64, module: "m3", topic: "Существительные с предлогами", sentenceEn: "Tourism has a huge economic {impact on} small coastal communities.", sentenceRu: "Туризм оказывает огромное экономическое влияние на небольшие прибрежные общины.", target: "impact on", altAnswers: ["effect on", "influence on"], distractors: ["impact to", "impact for", "impact in"], explanation: "Существительные impact, effect и influence употребляются с предлогом on (have an impact/effect/influence on)." },
+      { id: 65, module: "m3", topic: "Существительные + герундий", sentenceEn: "Did you have much {trouble finding} a parking space near the theatre?", sentenceRu: "У тебя возникло много трудностей с поиском парковочного места возле театра?", target: "trouble finding", altAnswers: ["difficulty finding", "trouble in finding"], distractors: ["trouble to find", "trouble for finding", "trouble find"], explanation: "После выражений have trouble / have difficulty (in) используется герундий (V-ing), а не инфинитив." },
+      { id: 66, module: "m3", topic: "Прилагательные с предлогами", sentenceEn: "Our tour guide is extremely {knowledgeable and enthusiastic about} local folklore.", sentenceRu: "Наш гид чрезвычайно эрудирован и увлечён местным фольклором.", target: "enthusiastic about", altAnswers: ["about"], distractors: ["enthusiastic for", "enthusiastic of", "enthusiastic with"], explanation: "Прилагательное enthusiastic (полный энтузиазма / увлечённый чем-то) требует предлога about." },
+      { id: 67, module: "m3", topic: "Прилагательные с предлогами", sentenceEn: "Are you {familiar with} the new customs rules for travelling outside the EU?", sentenceRu: "Вы знакомы с новыми таможенными правилами для поездок за пределы ЕС?", target: "familiar with", altAnswers: ["with"], distractors: ["familiar to", "familiar of", "familiar about"], explanation: "Be familiar with something = быть знакомым с чем-либо (разбираться в предмете)." },
+      { id: 68, module: "m3", topic: "Прилагательные с предлогами", sentenceEn: "Switzerland is {famous for} its snow-capped Alpine peaks and punctual trains.", sentenceRu: "Швейцария славится своими заснеженными альпийскими вершинами и пунктуальными поездами.", target: "famous for", altAnswers: ["well-known for"], distractors: ["famous with", "famous of", "famous by"], explanation: "Famous for / well-known for = известный / славящийся чем-либо." },
+      { id: 69, module: "m3", topic: "Прилагательные с предлогами", sentenceEn: "We hired an instructor who is {experienced in} leading winter mountain expeditions.", sentenceRu: "Мы наняли инструктора, опытного в проведении зимних горных экспедиций.", target: "experienced in", altAnswers: ["in"], distractors: ["experienced at", "experienced on", "experienced with"], explanation: "Прилагательное experienced употребляется с предлогом in (experienced in doing something)." },
+      { id: 70, module: "m3", topic: "Прилагательные с предлогами", sentenceEn: "My sister is an {expert at} finding affordable boutique hotels in Europe.", sentenceRu: "Моя сестра — настоящий эксперт по поиску доступных бутик-отелей в Европе.", target: "expert at", altAnswers: ["expert in"], distractors: ["expert on", "expert for", "expert of"], explanation: "В значении «мастер / специалист в каком-либо навыке» употребляется expert at (или expert in + область знаний)." },
+      { id: 71, module: "m3", topic: "Прилагательные с предлогами", sentenceEn: "Who is {responsible for} booking the conference hall and catering?", sentenceRu: "Кто отвечает за бронирование конференц-зала и кейтеринга?", target: "responsible for", altAnswers: ["for"], distractors: ["responsible of", "responsible to", "responsible about"], explanation: "Be responsible for something = нести ответственность за что-либо." },
+      { id: 72, module: "m3", topic: "Прилагательные с предлогами", sentenceEn: "All students should be {aware of} the deadline for submitting term papers.", sentenceRu: "Все студенты должны знать о крайнем сроке сдачи курсовых работ.", target: "aware of", altAnswers: ["of"], distractors: ["aware about", "aware in", "aware for"], explanation: "Прилагательное aware (осведомлённый / знающий) требует предлога of (be aware of)." },
+      { id: 73, module: "m3", topic: "Прилагательные с предлогами", sentenceEn: "Your parents must be very {proud of} your academic achievements this semester.", sentenceRu: "Твои родители, должно быть, очень гордятся твоими академическими успехами в этом семестре.", target: "proud of", altAnswers: ["of"], distractors: ["proud for", "proud with", "proud about"], explanation: "Be proud of = гордиться кем-либо или чем-либо." },
+      { id: 74, module: "m3", topic: "Прилагательные с предлогами", sentenceEn: "The climate on the southern coast is completely {different from} the north.", sentenceRu: "Климат на южном побережье совершенно отличается от северного.", target: "different from", altAnswers: ["different to"], distractors: ["different of", "different with", "different by"], explanation: "Стандартное управление прилагательного different — предлог from (different from)." },
+      { id: 75, module: "m3", topic: "Прилагательные с предлогами", sentenceEn: "Her writing style is remarkably {similar to} that of nineteenth-century novelists.", sentenceRu: "Её стиль письма поразительно похож на стиль романистов девятнадцатого века.", target: "similar to", altAnswers: ["to"], distractors: ["similar with", "similar from", "similar as"], explanation: "Прилагательное similar всегда требует предлога to (similar to)." },
+      { id: 76, module: "m3", topic: "Прилагательные с предлогами", sentenceEn: "In August the narrow cobbled streets are {crowded with} sightseers.", sentenceRu: "В августе узкие мощёные улочки переполнены туристами.", target: "crowded with", altAnswers: ["with"], distractors: ["crowded of", "crowded by", "crowded from"], explanation: "Be crowded with = быть переполненным кем-либо или чем-либо (в отличие от full of)." },
+      { id: 77, module: "m3", topic: "Прилагательные с предлогами", sentenceEn: "It takes a few days to get {accustomed to} the humid tropical climate.", sentenceRu: "Требуется несколько дней, чтобы привыкнуть к влажному тропическому климату.", target: "accustomed to", altAnswers: ["used to"], distractors: ["accustomed with", "accustomed for", "accustomed in"], explanation: "Be/get accustomed to (как и used to) требует предлога to (и герундия V-ing, если далее идёт глагол)." },
+      { id: 78, module: "m3", topic: "Глаголы с предлогами", sentenceEn: "Whether we go hiking tomorrow {depends on} the weather forecast.", sentenceRu: "Пойдём ли мы завтра в поход, зависит от прогноза погоды.", target: "depends on", altAnswers: ["on"], distractors: ["depends from", "depends of", "depends at"], explanation: "Глагол depend всегда управляет предлогом on (depend on, а не depend from)." },
+      { id: 79, module: "m3", topic: "Глаголы с предлогами", sentenceEn: "The hotel manager {insisted on} upgrading our room at no extra charge.", sentenceRu: "Управляющий отелем настоял на том, чтобы улучшить категорию нашего номера без доплаты.", target: "insisted on", altAnswers: ["on"], distractors: ["insisted in", "insisted to", "insisted for"], explanation: "Insist on (doing) something = настаивать на чём-либо." },
+      { id: 80, module: "m3", topic: "Глаголы с предлогами", sentenceEn: "I would like to {congratulate you on} passing your final grammar exam!", sentenceRu: "Я хотел бы поздравить тебя со сдачей итогового экзамена по грамматике!", target: "congratulate you on", altAnswers: ["on"], distractors: ["congratulate you with", "congratulate you for", "congratulate you to"], explanation: "Congratulate someone on (doing) something = поздравить кого-то с чем-либо (предлог on, не with)." },
+      { id: 81, module: "m3", topic: "Глаголы с предлогами", sentenceEn: "The entire training course {consists of} three thematic modules and a final test.", sentenceRu: "Весь учебный курс состоит из трёх тематических модулей и итогового теста.", target: "consists of", altAnswers: ["of"], distractors: ["is consisted of", "consists from", "consists in"], explanation: "Consist of употребляется только в действительном залоге с предлогом of." },
+      { id: 82, module: "m3", topic: "Глаголы с предлогами", sentenceEn: "This old seaside inn {reminds me of} the holidays we spent in Cornwall as children.", sentenceRu: "Эта старая приморская гостиница напоминает мне о каникулах, которые мы в детстве проводили в Корнуолле.", target: "reminds me of", altAnswers: ["of"], distractors: ["reminds me about", "reminds me on", "remembers me of"], explanation: "Remind someone of something/someone = вызывать воспоминания о ком-то/чём-то." },
+      { id: 83, module: "m3", topic: "Глаголы с предлогами", sentenceEn: "The airline {apologized to} all passengers {for} the unexpected three-hour delay.", sentenceRu: "Авиакомпания извинилась перед всеми пассажирами за неожиданную трёхчасовую задержку.", target: "apologized to", altAnswers: ["to"], distractors: ["apologized before", "apologized at", "apologized with"], explanation: "Apologize to someone for something = извиниться перед кем-либо (to) за что-либо (for)." },
+      { id: 84, module: "m3", topic: "Глаголы с предлогами", sentenceEn: "Several local residents {objected to building} a noisy amusement arcade near the park.", sentenceRu: "Несколько местных жителей возражали против строительства шумного зала игровых автоматов возле парка.", target: "objected to building", altAnswers: ["objected to"], distractors: ["objected against building", "objected to build", "objected building"], explanation: "В конструкции object to + V-ing слово to является предлогом, поэтому за ним следует герундий (building)." },
+      { id: 85, module: "m3", topic: "Глаголы с предлогами", sentenceEn: "Despite the rough sea, the rescue team {succeeded in reaching} the island.", sentenceRu: "Несмотря на бурное море, спасательной команде удалось добраться до острова.", target: "succeeded in reaching", altAnswers: ["in reaching"], distractors: ["succeeded to reach", "succeeded at reaching", "succeeded on reaching"], explanation: "Succeed in + V-ing = преуспеть в чём-либо / суметь сделать что-либо." },
+      { id: 86, module: "m3", topic: "Глаголы с предлогами", sentenceEn: "Poor planning can easily {result in} unnecessary stress during a trip.", sentenceRu: "Плохое планирование может легко привести к ненужному стрессу во время поездки.", target: "result in", altAnswers: ["lead to"], distractors: ["result to", "result into", "result from"], explanation: "Result in = приводить к результату (следствию); result from = происходить вследствие (причины)." },
+      { id: 87, module: "m3", topic: "Глаголы с предлогами", sentenceEn: "Heavy snowstorms {prevented the ferry from leaving} the harbour on schedule.", sentenceRu: "Сильные метели помешали парому выйти из гавани по расписанию.", target: "prevented the ferry from leaving", altAnswers: ["from leaving"], distractors: ["prevented the ferry to leave", "prevented the ferry leaving", "prevented the ferry of leaving"], explanation: "Prevent / stop someone from + V-ing = помешать кому-либо / не дать сделать что-либо." },
+      { id: 88, module: "m3", topic: "Коллокации: make vs do", sentenceEn: "If you {make an effort} to revise the rules every day, your accuracy will soar.", sentenceRu: "Если вы приложите усилия, чтобы повторять правила каждый день, ваша точность взлетит.", target: "make an effort", altAnswers: ["make"], distractors: ["do an effort", "take an effort", "give an effort"], explanation: "Устойчивая коллокация — make an effort (приложить усилие)." },
+      { id: 89, module: "m3", topic: "Коллокации: make vs do", sentenceEn: "Could you {do me a favour} and check if I locked the front door?", sentenceRu: "Не мог бы ты оказать мне услугу и проверить, запер ли я входную дверь?", target: "do me a favour", altAnswers: ["do"], distractors: ["make me a favour", "give me a favour", "bring me a favour"], explanation: "Устойчивая коллокация — do someone a favour (оказать кому-либо услугу)." },
+      { id: 90, module: "m3", topic: "Коллокации: make vs do", sentenceEn: "We need to {make a reservation} at that waterfront restaurant well in advance.", sentenceRu: "Нам нужно заранее забронировать столик в том ресторане на набережной.", target: "make a reservation", altAnswers: ["make"], distractors: ["do a reservation", "put a reservation", "hold a reservation"], explanation: "Устойчивая коллокация — make a reservation / booking (сделать бронь)." },
+      { id: 91, module: "m3", topic: "Путаемые глаголы: say vs tell", sentenceEn: "Can you {tell the difference} between British and American usage here?", sentenceRu: "Можешь ли ты отличить (увидеть разницу между) британское и американское употребление здесь?", target: "tell the difference", altAnswers: ["tell"], distractors: ["say the difference", "speak the difference", "talk the difference"], explanation: "Устойчивое выражение — tell the difference (различать, видеть разницу)." },
+      { id: 92, module: "m3", topic: "Путаемые глаголы: say vs tell", sentenceEn: "The receptionist {told us} that breakfast is served from seven until ten.", sentenceRu: "Администратор сообщил нам, что завтрак подаётся с семи до десяти.", target: "told us", altAnswers: ["said to us"], distractors: ["said us", "spoke us", "talked us"], explanation: "После глагола tell сразу ставится прямое дополнение лица (told us), тогда как say требует предлога to (said to us)." },
+      { id: 93, module: "m3", topic: "Путаемые глаголы: rise vs raise", sentenceEn: "Hotel prices always {rise} sharply during the summer holiday season.", sentenceRu: "Цены на отели всегда резко растут во время летнего курортного сезона.", target: "rise", altAnswers: [], distractors: ["raise", "arise", "lift"], explanation: "Rise (rose – risen) — непереходный глагол («подниматься / расти самому», без прямого дополнения)." },
+      { id: 94, module: "m3", topic: "Путаемые глаголы: rise vs raise", sentenceEn: "The charity concert was organized to {raise} money for the wildlife sanctuary.", sentenceRu: "Благотворительный концерт был организован, чтобы собрать (поднять) средства для заповедника.", target: "raise", altAnswers: [], distractors: ["rise", "arise", "grow"], explanation: "Raise (raised – raised) — переходный глагол («поднимать / собирать что-либо»: raise money, raise a question)." },
+      { id: 95, module: "m3", topic: "Путаемые глаголы: lie vs lay", sentenceEn: "After unpacking, we decided to {lie} on the sandy beach and listen to the waves.", sentenceRu: "Разобрав вещи, мы решили полежать на песчаном пляже и послушать волны.", target: "lie", altAnswers: [], distractors: ["lay", "laid", "lain"], explanation: "Lie (lay – lain) — непереходный глагол («лежать самому»); lay (laid – laid) — переходный («класть что-то»)." },
+      { id: 96, module: "m3", topic: "Путаемые глаголы: lend vs borrow", sentenceEn: "If you forgot your umbrella, I can gladly {lend} you mine.", sentenceRu: "Если ты забыл зонт, я с радостью могу одолжить тебе свой.", target: "lend", altAnswers: [], distractors: ["borrow", "rent", "hire"], explanation: "Lend someone something = дать кому-либо взаймы; borrow something from someone = взять взаймы у кого-либо." },
+      { id: 97, module: "m3", topic: "Идиомы и выражения ЛГП", sentenceEn: "We arrived at the departure gate {in the nick of time}, just seconds before it closed.", sentenceRu: "Мы прибыли к выходу на посадку в самый последний момент, буквально за секунды до закрытия.", target: "in the nick of time", altAnswers: [], distractors: ["in early days", "on the edge", "at first sight"], explanation: "In the nick of time = в самый последний момент, как раз вовремя." },
+      { id: 98, module: "m3", topic: "Идиомы и выражения ЛГП", sentenceEn: "Our cosy guesthouse is just {a stone's throw} from the sandy beach.", sentenceRu: "Наш уютный гостевой дом находится буквально в двух шагах (рукой подать) от песчаного пляжа.", target: "a stone's throw", altAnswers: [], distractors: ["a long term", "a stark contrast", "a casual touch"], explanation: "A stone's throw (from) = рукой подать, очень близко." },
+      { id: 99, module: "m3", topic: "Идиомы и выражения ЛГП", sentenceEn: "The historic stone bridge in the centre of town {dates back to} the fourteenth century.", sentenceRu: "Старинный каменный мост в центре города восходит к четырнадцатому веку.", target: "dates back to", altAnswers: [], distractors: ["accounts for", "caters for", "cuts across"], explanation: "Date back to = восходить к (определённой эпохе или году), датироваться." },
+      { id: 100, module: "m3", topic: "Идиомы и выражения ЛГП", sentenceEn: "Last year, international tourists {accounted for} nearly half of the region's revenue.", sentenceRu: "В прошлом году иностранные туристы составили почти половину доходов региона.", target: "accounted for", altAnswers: [], distractors: ["bid for", "catered for", "coped with"], explanation: "Account for = составлять (определённую долю или процент)." },
+      { id: 101, module: "m3", topic: "Предложные фразы (terms / sight)", sentenceEn: "{In terms of} value for money, travelling in September is hard to beat.", sentenceRu: "С точки зрения соотношения цены и качества путешествия в сентябре трудно превзойти.", target: "In terms of", altAnswers: ["in terms of"], distractors: ["On terms of", "At terms of", "By terms of"], explanation: "In terms of = с точки зрения (чего-либо), в плане (чего-либо)." },
+      { id: 102, module: "m3", topic: "Предложные фразы (terms / sight)", sentenceEn: "It took the travellers a few hours to {come to terms with} the cancelled flight.", sentenceRu: "Путешественникам понадобилось несколько часов, чтобы смириться с отменённым рейсом.", target: "come to terms with", altAnswers: [], distractors: ["get on terms with", "be in terms of", "set sights on"], explanation: "Come to terms with = смириться с тяжёлой ситуацией, принять её." },
+      { id: 103, module: "m3", topic: "Предложные фразы (terms / sight)", sentenceEn: "We stood on the pier waving until the ship disappeared {out of sight}.", sentenceRu: "Мы стояли на пирсе и махали, пока корабль не скрылся из виду.", target: "out of sight", altAnswers: [], distractors: ["in sight", "by sight", "at first sight"], explanation: "Out of sight = вне поля зрения, скрывшись из виду." },
+      { id: 104, module: "m3", topic: "Предложные фразы (terms / sight)", sentenceEn: "While sailing along the cliffs, we suddenly {caught sight of} a pod of dolphins.", sentenceRu: "Проплывая вдоль скал, мы внезапно заметили стаю дельфинов.", target: "caught sight of", altAnswers: [], distractors: ["lost sight of", "knew by sight", "set sights on"], explanation: "Catch sight of = внезапно заметить, поймать взглядом." },
+      { id: 105, module: "m3", topic: "Фразовые глаголы", sentenceEn: "The resort decided to {cut down on} plastic waste by installing water refill stations.", sentenceRu: "Курорт решил сократить количество пластиковых отходов, установив станции питьевой воды.", target: "cut down on", altAnswers: [], distractors: ["cut off", "cut out", "cut across"], explanation: "Cut down on = сократить потребление или объём чего-либо." },
+      { id: 106, module: "m3", topic: "Фразовые глаголы", sentenceEn: "If we take the footpath that {cuts across} the meadow, we'll save fifteen minutes.", sentenceRu: "Если мы пойдём по тропинке, которая срезает путь через луг, мы сэкономим пятнадцать минут.", target: "cuts across", altAnswers: [], distractors: ["cuts off", "cuts out", "cuts down on"], explanation: "Cut across = срезать путь через (парк, поле, луг)." },
+      { id: 107, module: "m3", topic: "Фразовые глаголы", sentenceEn: "After a ten-hour flight, I could really {do with} a hot shower and a good night's sleep.", sentenceRu: "После десятичасового перелёта мне бы очень не помешал горячий душ и крепкий сон.", target: "do with", altAnswers: [], distractors: ["do up", "do away with", "do without"], explanation: "Could do with = очень хотеть / нуждаться в чём-либо («не помешало бы»)." },
+      { id: 108, module: "m3", topic: "Предложные фразы", sentenceEn: "During your stay in the suite, a personal concierge is {at your disposal} 24 hours a day.", sentenceRu: "Во время вашего пребывания в люксе личный консьерж находится в вашем распоряжении 24 часа в сутки.", target: "at your disposal", altAnswers: [], distractors: ["on your disposal", "in your disposal", "by your disposal"], explanation: "At someone's disposal = в чьём-либо полном распоряжении." }
+    ];
+
+    function safeStorageGet(key, fallback = null) {
+      try {
+        const val = window.localStorage.getItem(key);
+        return val !== null ? val : fallback;
+      } catch (e) { return fallback; }
+    }
+
+    function safeStorageSet(key, val) {
+      try { window.localStorage.setItem(key, val); }
+      catch (e) {}
+    }
+
+    const STORAGE_KEY = 'lexicon_lgp1_review_ids';
+    let activeTab = 'rules';
+    let blurTranslations = false;
+    let peekUsedIds = new Set();
+    let peekOpenIds = new Set();
+    let openRuleIds = new Set();
+    let ruleFilter = 'all';
+    let searchQuery = '';
+    let reviewIds = new Set(JSON.parse(safeStorageGet(STORAGE_KEY, '[]')));
+
+    let selectedScope = 'all';
+    let answerMode = 'choice';
+    let sessionQueue = [];
+    let sessionIndex = 0;
+    let sessionCorrect = 0;
+    let sessionWrong = 0;
+    let sessionMistakes = [];
+    let currentAnswered = false;
+
+    function updateFloatingVisibility() {
+      const floatBtn = document.getElementById('floating-blur-btn');
+      if (floatBtn) floatBtn.style.display = (activeTab === 'rules') ? 'inline-flex' : 'none';
+    }
+
+    function saveReviewIds() {
+      safeStorageSet(STORAGE_KEY, JSON.stringify([...reviewIds]));
+      updateReviewCounters();
+    }
+
+    function updateReviewCounters() {
+      const count = reviewIds.size;
+      document.getElementById('count-review').textContent = count;
+      document.getElementById('setup-review-count').textContent = count;
+      const tabBadge = document.getElementById('review-tab-badge');
+      if (count > 0) {
+        tabBadge.style.display = 'inline-block';
+        tabBadge.textContent = count;
+      } else {
+        tabBadge.style.display = 'none';
+      }
+    }
+
+    function initTheme() {
+      const saved = safeStorageGet('lexicon_theme');
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (saved === 'dark' || (!saved && prefersDark)) {
+        document.documentElement.classList.add('dark');
+        document.getElementById('theme-icon').textContent = '☀️';
+      }
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      safeStorageSet('lexicon_theme', isDark ? 'dark' : 'light');
+      document.getElementById('theme-icon').textContent = isDark ? '☀️' : '🌙';
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.getElementById('tab-rules').classList.toggle('active', tab === 'rules');
+      document.getElementById('tab-practice').classList.toggle('active', tab === 'practice');
+      document.getElementById('section-rules').classList.toggle('active', tab === 'rules');
+      document.getElementById('section-practice').classList.toggle('active', tab === 'practice');
+      updateFloatingVisibility();
+      if (tab === 'rules') renderRules();
+    }
+
+    function syncBlurButtonsUI() {
+      const icon = blurTranslations ? '🙈' : '👁️';
+      const label = blurTranslations ? 'Показать перевод' : 'Скрыть перевод';
+      document.getElementById('blur-icon').textContent = icon;
+      document.getElementById('blur-label').textContent = label;
+      document.getElementById('float-blur-icon').textContent = icon;
+      document.getElementById('float-blur-label').textContent = label;
+      const floatBtn = document.getElementById('floating-blur-btn');
+      if (floatBtn) floatBtn.classList.toggle('active-hidden', blurTranslations);
+    }
+
+    function toggleBlurMode() {
+      blurTranslations = !blurTranslations;
+      peekUsedIds.clear();
+      peekOpenIds.clear();
+      syncBlurButtonsUI();
+      renderRules();
+    }
+
+    function toggleRuleCard(id) {
+      if (openRuleIds.has(id)) openRuleIds.delete(id);
+      else openRuleIds.add(id);
+      const card = document.getElementById('rule-card-' + id);
+      if (card) card.classList.toggle('open', openRuleIds.has(id));
+    }
+
+    function peekSingleRuleOnce(e, id) {
+      if (e) e.stopPropagation();
+      if (!blurTranslations || peekUsedIds.has(id)) return;
+      peekUsedIds.add(id);
+      peekOpenIds.add(id);
+      openRuleIds.add(id);
+      const card = document.getElementById('rule-card-' + id);
+      if (card) card.classList.add('open');
+      document.querySelectorAll('.ex-ru-rule-' + id).forEach(el => {
+        el.classList.remove('blurred');
+        el.classList.add('peeked-active');
+      });
+      const btnEl = document.getElementById('peek-btn-' + id);
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.classList.add('used');
+        btnEl.innerHTML = '<span>🔒</span>';
+        btnEl.title = 'Использовано (второй раз нельзя — нажмите «Показать перевод» для всех)';
+      }
+    }
+
+    function hidePeekedRuleBack(id) {
+      if (!blurTranslations || !peekOpenIds.has(id)) return;
+      peekOpenIds.delete(id);
+      document.querySelectorAll('.ex-ru-rule-' + id).forEach(el => {
+        el.classList.add('blurred');
+        el.classList.remove('peeked-active');
+      });
+    }
+
+    function toggleFlagRule(e, id) {
+      if (e) e.stopPropagation();
+      const key = 'rule_' + id;
+      if (reviewIds.has(key)) reviewIds.delete(key);
+      else reviewIds.add(key);
+      saveReviewIds();
+      renderRules();
+    }
+
+    function setRuleFilter(filter) {
+      ruleFilter = filter;
+      ['all', 'm1', 'm2', 'm3', 'review'].forEach(f => {
+        const el = document.getElementById('filter-' + f);
+        if (el) el.classList.toggle('active', f === filter);
+      });
+      renderRules();
+    }
+
+    function onSearchInput(val) {
+      searchQuery = val.trim().toLowerCase();
+      document.getElementById('search-clear').classList.toggle('visible', searchQuery.length > 0);
+      renderRules();
+    }
+
+    function clearSearch() {
+      const inp = document.getElementById('search-input');
+      inp.value = '';
+      onSearchInput('');
+      inp.focus();
+    }
+
+    function formatHighlightedExample(str) {
+      return str.replace(/\{([^}]+)\}/g, '<span class="example-highlight">$1</span>');
+    }
+
+    function renderRules() {
+      const container = document.getElementById('rules-list');
+      const filtered = RULES_DATA.filter(rule => {
+        const isFlagged = reviewIds.has('rule_' + rule.id);
+        if (ruleFilter === 'review' && !isFlagged) return false;
+        if (['m1', 'm2', 'm3'].includes(ruleFilter) && rule.module !== ruleFilter) return false;
+        if (!searchQuery) return true;
+        const haystack = [
+          rule.title,
+          rule.formula,
+          rule.trap,
+          ...rule.points,
+          ...rule.examples.map(e => e.en + ' ' + e.ru)
+        ].join(' ').toLowerCase();
+        return haystack.includes(searchQuery);
+      });
+
+      document.getElementById('showing-label').textContent = 'Показано тем: ' + filtered.length;
+
+      if (filtered.length === 0) {
+        const emptyMsg = (ruleFilter === 'review')
+          ? 'Список отмеченных тем пока пуст. Нажмите ☆ рядом с любой темой или пройдите тренажёр!'
+          : 'По вашему запросу ничего не найдено.';
+        container.innerHTML = `<div style="text-align:center; padding:42px 20px; border-radius:16px; border:1px dashed var(--border-strong); color:var(--text-secondary); font-size:14px;">${emptyMsg}</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(rule => {
+        const num = String(rule.id).padStart(2, '0');
+        const isFlagged = reviewIds.has('rule_' + rule.id);
+        const isPeekUsed = peekUsedIds.has(rule.id);
+        const isPeekOpen = peekOpenIds.has(rule.id);
+        const isOpen = openRuleIds.has(rule.id) || searchQuery.length > 0;
+        const isCurrentlyBlurred = blurTranslations && !isPeekOpen;
+
+        const peekBtnHtml = blurTranslations ? `
+          <button type="button" id="peek-btn-${rule.id}" class="peek-once-btn ${isPeekUsed ? 'used' : ''}" onclick="peekSingleRuleOnce(event, ${rule.id})" ${isPeekUsed ? 'disabled' : ''} title="${isPeekUsed ? 'Использовано' : 'Подсмотреть перевод примеров (1 раз)'}">
+            <span>${isPeekUsed ? '🔒' : '👁️'}</span>
+          </button>
+        ` : '';
+
+        return `
+          <article id="rule-card-${rule.id}" class="rule-card ${isFlagged ? 'needs-review' : ''} ${isOpen ? 'open' : ''}">
+            <div class="rule-head" onclick="toggleRuleCard(${rule.id})">
+              <div class="rule-head-left">
+                <div class="rule-meta-row">
+                  <span class="rule-num">#${num}</span>
+                  <span class="module-tag">${rule.moduleLabel}</span>
+                </div>
+                <h2 class="rule-title">${rule.title}</h2>
+              </div>
+              <div class="rule-head-actions">
+                ${peekBtnHtml}
+                <button type="button" class="flag-btn ${isFlagged ? 'flagged' : ''}" onclick="toggleFlagRule(event, ${rule.id})" title="${isFlagged ? 'Убрать из повторения' : 'Отметить тему на повторение'}">
+                  ${isFlagged ? '★ В повторении' : '☆ Повторить'}
+                </button>
+                <span class="rule-chevron" aria-hidden="true">▼</span>
+              </div>
+            </div>
+
+            <div class="rule-body">
+              <div class="rule-formula">${rule.formula}</div>
+              <ul class="rule-points">
+                ${rule.points.map(p => `<li>${p}</li>`).join('')}
+              </ul>
+              <div class="rule-trap">⚠️ <strong>${rule.trap}</strong></div>
+              <div class="rule-examples">
+                ${rule.examples.map(ex => `
+                  <div class="ex-pair">
+                    <div class="ex-en">«${formatHighlightedExample(ex.en)}»</div>
+                    <div class="ex-ru ex-ru-rule-${rule.id} ${isCurrentlyBlurred ? 'blurred' : ''} ${blurTranslations && isPeekOpen ? 'peeked-active' : ''}" onclick="hidePeekedRuleBack(${rule.id})">${ex.ru}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function selectScope(scope) {
+      selectedScope = scope;
+      document.querySelectorAll('[data-scope]').forEach(btn => btn.classList.toggle('active', btn.dataset.scope === scope));
+    }
+
+    function selectAnswerMode(mode) {
+      answerMode = mode;
+      document.querySelectorAll('[data-mode]').forEach(btn => btn.classList.toggle('active', btn.dataset.mode === mode));
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startPracticeSession(customItems = null) {
+      let pool = [];
+      if (customItems && customItems.length > 0) {
+        pool = [...customItems];
+      } else if (selectedScope === 'review') {
+        pool = PRACTICE_DATA.filter(item => reviewIds.has(item.id));
+        if (pool.length === 0) {
+          alert('Список заданий на повторение пока пуст! Выберите все задания или один из модулей.');
+          return;
+        }
+      } else if (['m1', 'm2', 'm3'].includes(selectedScope)) {
+        pool = PRACTICE_DATA.filter(item => item.module === selectedScope);
+      } else {
+        pool = [...PRACTICE_DATA];
+      }
+
+      const shouldShuffle = document.getElementById('shuffle-checkbox').checked;
+      if (shouldShuffle || selectedScope === '20' || selectedScope === '40') pool = shuffleArray(pool);
+
+      if (!customItems) {
+        if (selectedScope === '20') pool = pool.slice(0, 20);
+        else if (selectedScope === '40') pool = pool.slice(0, 40);
+      }
+
+      sessionQueue = pool;
+      sessionIndex = 0;
+      sessionCorrect = 0;
+      sessionWrong = 0;
+      sessionMistakes = [];
+
+      document.getElementById('practice-setup').style.display = 'none';
+      document.getElementById('quiz-summary-area').style.display = 'none';
+      document.getElementById('quiz-active-area').style.display = 'block';
+      renderQuestion();
+    }
+
+    function buildBlankSentence(item, state = 'blank') {
+      if (state === 'blank') return item.sentenceEn.replace(/\{([^}]+)\}/, '<span class="blank-slot">________</span>');
+      const cls = state === 'ok' ? 'blank-slot solved-ok' : 'blank-slot solved-err';
+      return item.sentenceEn.replace(/\{([^}]+)\}/, `<span class="${cls}">$1</span>`);
+    }
+
+    function renderQuestion() {
+      currentAnswered = false;
+      const item = sessionQueue[sessionIndex];
+      const total = sessionQueue.length;
+      document.getElementById('quiz-progress-text').textContent = `Задание ${sessionIndex + 1} из ${total}`;
+      document.getElementById('live-correct').textContent = sessionCorrect;
+      document.getElementById('live-wrong').textContent = sessionWrong;
+      document.getElementById('quiz-progress-fill').style.width = `${Math.round((sessionIndex / total) * 100)}%`;
+      document.getElementById('quiz-topic-badge').textContent = item.topic;
+      document.getElementById('quiz-ru-hint').textContent = 'Контекст: «' + item.sentenceRu + '»';
+      document.getElementById('quiz-en-sentence').innerHTML = buildBlankSentence(item, 'blank');
+
+      const fb = document.getElementById('quiz-feedback');
+      fb.classList.remove('visible', 'ok', 'err');
+
+      const mcContainer = document.getElementById('quiz-mc-container');
+      const typeContainer = document.getElementById('quiz-type-container');
+
+      if (answerMode === 'choice') {
+        mcContainer.style.display = 'grid';
+        typeContainer.style.display = 'none';
+        const options = shuffleArray([
+          { text: item.target, isCorrect: true },
+          ...item.distractors.map(d => ({ text: d, isCorrect: false }))
+        ]);
+        mcContainer.innerHTML = options.map((opt, idx) => `
+          <button type="button" class="mc-btn" data-correct="${opt.isCorrect ? '1' : '0'}" onclick="submitChoice(this)">
+            <span class="mc-key">${idx + 1}</span>
+            <span>${opt.text}</span>
+          </button>
+        `).join('');
+      } else {
+        mcContainer.style.display = 'none';
+        typeContainer.style.display = 'flex';
+        const inp = document.getElementById('quiz-type-input');
+        const hintBanner = document.getElementById('quiz-hint-banner');
+        inp.value = '';
+        inp.disabled = false;
+        document.getElementById('quiz-check-btn').disabled = false;
+        document.getElementById('quiz-hint-btn').disabled = false;
+        hintBanner.classList.remove('visible');
+        hintBanner.textContent = '';
+        setTimeout(() => inp.focus(), 50);
+      }
+    }
+
+    function normalizeAnswer(str) {
+      return str.toLowerCase().replace(/[’‘`]/g, "'").replace(/[.,!?;:"()]/g, '').replace(/\s+/g, ' ').trim();
+    }
+
+    function submitChoice(clickedBtn) {
+      if (currentAnswered) return;
+      currentAnswered = true;
+      const item = sessionQueue[sessionIndex];
+      const isRight = clickedBtn.dataset.correct === '1';
+      document.querySelectorAll('.mc-btn').forEach(btn => {
+        btn.disabled = true;
+        if (btn.dataset.correct === '1') btn.classList.add('correct');
+        else if (btn === clickedBtn && !isRight) btn.classList.add('wrong');
+      });
+      recordResult(item, isRight);
+    }
+
+    function showTypeHint() {
+      const item = sessionQueue[sessionIndex];
+      const masked = item.target.split(' ').map(w => w[0] + '·'.repeat(Math.max(1, w.length - 1))).join(' ');
+      const banner = document.getElementById('quiz-hint-banner');
+      banner.textContent = `Подсказка: ${masked}`;
+      banner.classList.add('visible');
+      document.getElementById('quiz-type-input').focus();
+    }
+
+    function checkTypedAnswer() {
+      if (currentAnswered) return;
+      const inp = document.getElementById('quiz-type-input');
+      const raw = inp.value;
+      if (!raw.trim()) { inp.focus(); return; }
+      currentAnswered = true;
+      inp.disabled = true;
+      document.getElementById('quiz-check-btn').disabled = true;
+      document.getElementById('quiz-hint-btn').disabled = true;
+
+      const item = sessionQueue[sessionIndex];
+      const userNorm = normalizeAnswer(raw);
+      const validList = [item.target, ...(item.altAnswers || [])].map(normalizeAnswer);
+      const isRight = validList.includes(userNorm);
+      recordResult(item, isRight, raw.trim());
+    }
+
+    function handleTypeKeydown(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (!currentAnswered) checkTypedAnswer();
+        else nextQuestion();
+      }
+    }
+
+    function recordResult(item, isRight, userTyped = null) {
+      document.getElementById('quiz-en-sentence').innerHTML = buildBlankSentence(item, isRight ? 'ok' : 'err');
+      if (isRight) {
+        sessionCorrect++;
+      } else {
+        sessionWrong++;
+        if (!sessionMistakes.some(m => m.id === item.id)) sessionMistakes.push(item);
+        reviewIds.add(item.id);
+        saveReviewIds();
+      }
+      document.getElementById('live-correct').textContent = sessionCorrect;
+      document.getElementById('live-wrong').textContent = sessionWrong;
+
+      const fb = document.getElementById('quiz-feedback');
+      const fbTitle = document.getElementById('feedback-title');
+      const fbBody = document.getElementById('feedback-body');
+      fb.classList.remove('ok', 'err');
+      fb.classList.add('visible', isRight ? 'ok' : 'err');
+
+      if (isRight) {
+        fbTitle.textContent = '✓ Верно!';
+        fbBody.innerHTML = `<strong>${item.target}</strong> — ${item.explanation}`;
+      } else {
+        const userNote = userTyped ? `Ваш ответ: «${userTyped}». ` : '';
+        fbTitle.textContent = '✕ Стоит повторить это правило';
+        fbBody.innerHTML = `${userNote}Правильный вариант: <strong>${item.target}</strong>. ${item.explanation}`;
+      }
+      document.getElementById('quiz-next-btn').textContent = sessionIndex + 1 >= sessionQueue.length ? 'Посмотреть итоги →' : 'Следующее задание →';
+    }
+
+    function nextQuestion() {
+      if (sessionIndex + 1 < sessionQueue.length) { sessionIndex++; renderQuestion(); }
+      else showSessionSummary();
+    }
+
+    function finishPracticeEarly() { showSessionSummary(); }
+
+    function showSessionSummary() {
+      document.getElementById('quiz-active-area').style.display = 'none';
+      const summaryEl = document.getElementById('quiz-summary-area');
+      summaryEl.style.display = 'block';
+      const answeredTotal = sessionCorrect + sessionWrong;
+      const accuracy = answeredTotal > 0 ? Math.round((sessionCorrect / answeredTotal) * 100) : 0;
+
+      let reviewHtml = '';
+      if (sessionMistakes.length > 0) {
+        reviewHtml = `
+          <h3 style="font-size:17px; font-weight:700; margin-bottom:6px;">🔁 Задания, где были ошибки (${sessionMistakes.length})</h3>
+          <p style="font-size:13px; color:var(--text-secondary);">Они автоматически добавлены в категорию «На повторение» в тренажёре.</p>
+          <div class="review-list">
+            ${sessionMistakes.map(m => `
+              <div class="review-item">
+                <div class="review-item-top">
+                  <span class="review-word">${formatHighlightedExample(m.sentenceEn)}</span>
+                  <span class="review-trans">${m.topic}</span>
+                </div>
+                <div class="review-context">${m.explanation}</div>
+              </div>
+            `).join('')}
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:10px;">
+            <button type="button" class="btn btn-primary" onclick="retryMistakes()">🔁 Повторить эти задания (${sessionMistakes.length})</button>
+            <button type="button" class="btn" onclick="openRulesTab()">📖 Открыть справочник правил</button>
+            <button type="button" class="btn" onclick="resetPracticeToSetup()">К настройкам тренажёра</button>
+          </div>
+        `;
+      } else {
+        reviewHtml = `
+          <div style="padding:18px; border-radius:14px; background:var(--success-soft); color:var(--success); font-weight:600; font-size:14px; margin-bottom:18px;">🎉 Отличный результат! В этой сессии не было ни одной ошибки.</div>
+          <button type="button" class="btn btn-primary" onclick="resetPracticeToSetup()">Начать новую тренировку</button>
+        `;
+      }
+
+      summaryEl.innerHTML = `
+        <div class="summary-card">
+          <h2 style="font-size:22px; font-weight:800;">Итоги тренировки</h2>
+          <div class="summary-stats">
+            <div class="stat-box"><div class="stat-val" style="color:var(--accent-text);">${accuracy}%</div><div class="stat-lbl">Точность</div></div>
+            <div class="stat-box"><div class="stat-val" style="color:var(--success);">${sessionCorrect}</div><div class="stat-lbl">Верно с 1-го раза</div></div>
+            <div class="stat-box"><div class="stat-val" style="color:var(--danger);">${sessionMistakes.length}</div><div class="stat-lbl">На повторение</div></div>
+          </div>
+          ${reviewHtml}
+        </div>
+      `;
+    }
+
+    function retryMistakes() { startPracticeSession([...sessionMistakes]); }
+    function openRulesTab() { switchTab('rules'); }
+    function resetPracticeToSetup() {
+      document.getElementById('quiz-summary-area').style.display = 'none';
+      document.getElementById('quiz-active-area').style.display = 'none';
+      document.getElementById('practice-setup').style.display = 'block';
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (document.getElementById('quiz-active-area').style.display !== 'block') return;
+      if (answerMode === 'choice' && !currentAnswered && ['1', '2', '3', '4'].includes(e.key)) {
+        const btns = document.querySelectorAll('.mc-btn');
+        if (btns[Number(e.key) - 1]) btns[Number(e.key) - 1].click();
+      } else if (e.key === 'Enter' && currentAnswered && answerMode === 'choice') {
+        e.preventDefault();
+        nextQuestion();
+      }
+    });
+
+    window.addEventListener('scroll', () => {
+      const btn = document.getElementById('scroll-top-btn');
+      if (window.scrollY > 450) btn.classList.add('visible');
+      else btn.classList.remove('visible');
+    });
+
+
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      try {
+        tg.ready();
+        tg.expand();
+        if (tg.BackButton) {
+          tg.BackButton.show();
+          tg.BackButton.onClick(() => {
+            window.location.href = 'index.html#units';
+          });
+        }
+      } catch (e) {}
+    }
+
+    initTheme();
+    updateReviewCounters();
+    renderRules();
+    updateFloatingVisibility();
+  </script>
+</body>
+</html>
