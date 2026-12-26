@@ -1,667 +1,667 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
 
-  <title>Tree Hollow — Выбор модуля</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <style>
-    :root {
-      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Inter, Arial, sans-serif;
-    }
+  <title>Tree Hollow — Выбор модуля</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Inter, Arial, sans-serif;
+    }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; }
 
-    body {
-      font-family: var(--font-sans);
-      line-height: 1.5;
-      min-height: 100vh;
-      overflow-x: hidden;
-      background: #0f172a;
-    }
+    body {
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background: #0f172a;
+    }
 
-    .portal-screen {
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: calc(24px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom));
-      position: relative;
-      background: linear-gradient(130deg, #0f172a, #1e1b4b, #4c1d95, #0f766e, #1d4ed8, #701a75);
-      background-size: 360% 360%;
-      animation: iridescentShift 12s ease infinite;
-    }
+    .portal-screen {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: calc(24px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom));
+      position: relative;
+      background: linear-gradient(130deg, #0f172a, #1e1b4b, #4c1d95, #0f766e, #1d4ed8, #701a75);
+      background-size: 360% 360%;
+      animation: iridescentShift 12s ease infinite;
+    }
 
-    #opening-screen {
-      position: fixed;
-      inset: 0;
-      z-index: 999;
-    }
+    #opening-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+    }
 
-    @keyframes iridescentShift {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
+    @keyframes iridescentShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
 
-    .floating-words-bg {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      pointer-events: none;
-      overflow: hidden;
-    }
+    .floating-words-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
 
-    .floating-word {
-      position: absolute;
-      font-family: var(--font-sans);
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      color: rgba(255, 255, 255, 0.25);
-      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
-      user-select: none;
-      white-space: nowrap;
-      opacity: 0;
-      animation: floatWordLife var(--dur, 8s) ease-in-out forwards;
-    }
+    .floating-word {
+      position: absolute;
+      font-family: var(--font-sans);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: rgba(255, 255, 255, 0.25);
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+      user-select: none;
+      white-space: nowrap;
+      opacity: 0;
+      animation: floatWordLife var(--dur, 8s) ease-in-out forwards;
+    }
 
-    @keyframes floatWordLife {
-      0% {
-        opacity: 0;
-        transform: translateY(16px) scale(0.94);
-      }
-      22% {
-        opacity: var(--max-op, 0.28);
-      }
-      78% {
-        opacity: var(--max-op, 0.28);
-      }
-      100% {
-        opacity: 0;
-        transform: translateY(-28px) scale(1.03);
-      }
-    }
+    @keyframes floatWordLife {
+      0% {
+        opacity: 0;
+        transform: translateY(16px) scale(0.94);
+      }
+      22% {
+        opacity: var(--max-op, 0.28);
+      }
+      78% {
+        opacity: var(--max-op, 0.28);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-28px) scale(1.03);
+      }
+    }
 
-    .portal-glass {
-      position: relative;
-      z-index: 2;
-      max-width: 540px;
-      width: 100%;
-      padding: 40px 32px;
-      border-radius: 28px;
-      background: rgba(15, 23, 42, 0.38);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      box-shadow: 0 26px 65px rgba(0, 0, 0, 0.36);
-      color: #ffffff;
-      text-align: center;
-      animation: cardFadeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-    }
+    .portal-glass {
+      position: relative;
+      z-index: 2;
+      max-width: 540px;
+      width: 100%;
+      padding: 40px 32px;
+      border-radius: 28px;
+      background: rgba(15, 23, 42, 0.38);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 26px 65px rgba(0, 0, 0, 0.36);
+      color: #ffffff;
+      text-align: center;
+      animation: cardFadeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
 
-    @keyframes cardFadeIn {
-      from { opacity: 0; transform: translateY(14px) scale(0.98); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
+    @keyframes cardFadeIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
 
-    .portal-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.26);
-      font-size: 13px;
-      font-weight: 600;
-      color: rgba(255, 255, 255, 0.94);
-      margin-bottom: 20px;
-    }
+    .portal-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      font-size: 13px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.94);
+      margin-bottom: 20px;
+    }
 
-    .greeting-emoji {
+    .greeting-emoji {
 
-      font-size: 32px;
-      line-height: 1;
+      font-size: 32px;
+      line-height: 1;
 
-      margin-bottom: 12px;
-      display: inline-block;
-      animation: floatIcon 3s ease-in-out infinite;
-    }
+      margin-bottom: 12px;
+      display: inline-block;
+      animation: floatIcon 3s ease-in-out infinite;
+    }
 
-    @keyframes floatIcon {
-      0%, 100% { transform: translateY(0); }
+    @keyframes floatIcon {
+      0%, 100% { transform: translateY(0); }
 
-      50% { transform: translateY(-3px); }
-    }
+      50% { transform: translateY(-3px); }
+    }
 
-    .greeting-heading {
-      font-size: 36px;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      line-height: 1.15;
-      margin-bottom: 10px;
-      color: #ffffff;
-    }
+    .greeting-heading {
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 10px;
+      color: #ffffff;
+    }
 
-    @media (max-width: 480px) {
-      .greeting-heading { font-size: 29px; }
-      .portal-glass { padding: 32px 22px; }
-    }
+    @media (max-width: 480px) {
+      .greeting-heading { font-size: 29px; }
+      .portal-glass { padding: 32px 22px; }
+    }
 
-    .greeting-sub {
-      font-size: 15px;
-      color: rgba(255, 255, 255, 0.85);
-      margin-bottom: 30px;
-    }
+    .greeting-sub {
+      font-size: 15px;
+      color: rgba(255, 255, 255, 0.85);
+      margin-bottom: 30px;
+    }
 
-    .start-learning-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      padding: 15px 34px;
-      border-radius: 16px;
-      border: 1px solid rgba(255, 255, 255, 0.4);
-      background: #ffffff;
-      color: #1e1b4b;
-      font-family: inherit;
-      font-size: 16px;
-      font-weight: 800;
-      letter-spacing: -0.01em;
-      cursor: pointer;
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.25);
-      transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
-    }
+    .start-learning-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 15px 34px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      background: #ffffff;
+      color: #1e1b4b;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.25);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
 
-    .start-learning-btn:hover {
-      transform: translateY(-2px) scale(1.02);
-      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.32);
-      background: #f8fafc;
-    }
+    .start-learning-btn:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.32);
+      background: #f8fafc;
+    }
 
-    .start-learning-btn:active { transform: scale(0.98); }
+    .start-learning-btn:active { transform: scale(0.98); }
 
-    .units-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      margin-top: 6px;
-      text-align: left;
-    }
+    .units-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 6px;
+      text-align: left;
+    }
 
-    .unit-btn {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      padding: 18px 20px;
-      border-radius: 18px;
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      background: rgba(255, 255, 255, 0.12);
-      color: #ffffff;
-      font-family: inherit;
-      text-decoration: none;
-      text-align: left;
-      transition: all 0.2s ease;
-    }
+    .unit-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 18px 20px;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-family: inherit;
+      text-decoration: none;
+      text-align: left;
+      transition: all 0.2s ease;
+    }
 
-    .unit-btn.locked {
-      opacity: 0.58;
-      cursor: not-allowed;
-      background: rgba(15, 23, 42, 0.35);
-      border-color: rgba(255, 255, 255, 0.14);
-    }
+    .unit-btn.locked {
+      opacity: 0.58;
+      cursor: not-allowed;
+      background: rgba(15, 23, 42, 0.35);
+      border-color: rgba(255, 255, 255, 0.14);
+    }
 
-    .unit-btn.clickable {
-      cursor: pointer;
-      background: rgba(255, 255, 255, 0.95);
-      color: #0f172a;
-      border-color: #ffffff;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.24);
-    }
+    .unit-btn.clickable {
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.95);
+      color: #0f172a;
+      border-color: #ffffff;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.24);
+    }
 
-    .unit-btn.clickable:hover {
-      transform: translateY(-2px) scale(1.01);
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.32);
-    }
+    .unit-btn.clickable:hover {
+      transform: translateY(-2px) scale(1.01);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.32);
+    }
 
-    .unit-btn.clickable:active { transform: scale(0.99); }
+    .unit-btn.clickable:active { transform: scale(0.99); }
 
-    .unit-left {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
+    .unit-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
 
-    .unit-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 13px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
-      flex-shrink: 0;
-    }
+    .unit-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
 
-    .unit-btn.locked .unit-icon { background: rgba(255, 255, 255, 0.12); }
-    .unit-btn.clickable .unit-icon { background: rgba(79, 70, 229, 0.12); color: #4f46e5; }
-    .unit-name { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
-    .unit-desc { font-size: 12.5px; opacity: 0.78; margin-top: 2px; }
+    .unit-btn.locked .unit-icon { background: rgba(255, 255, 255, 0.12); }
+    .unit-btn.clickable .unit-icon { background: rgba(79, 70, 229, 0.12); color: #4f46e5; }
+    .unit-name { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+    .unit-desc { font-size: 12.5px; opacity: 0.78; margin-top: 2px; }
 
-    .unit-status-pill {
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      flex-shrink: 0;
-    }
+    .unit-status-pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      flex-shrink: 0;
+    }
 
-    .unit-btn.locked .unit-status-pill {
-      background: rgba(255, 255, 255, 0.14);
-      color: rgba(255, 255, 255, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.26);
-    }
+    .unit-btn.locked .unit-status-pill {
+      background: rgba(255, 255, 255, 0.14);
+      color: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+    }
 
-    .unit-btn.clickable .unit-status-pill { background: #4f46e5; color: #ffffff; }
+    .unit-btn.clickable .unit-status-pill { background: #4f46e5; color: #ffffff; }
 
-    .portal-back-link {
-      margin-top: 20px;
-      background: none;
-      border: none;
-      color: rgba(255, 255, 255, 0.78);
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      padding: 6px 12px;
-      border-radius: 8px;
-      transition: color 0.15s ease, background 0.15s ease;
-    }
+    .portal-back-link {
+      margin-top: 20px;
+      background: none;
+      border: none;
+      color: rgba(255, 255, 255, 0.78);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 6px 12px;
+      border-radius: 8px;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
 
-    .portal-back-link:hover { color: #ffffff; background: rgba(255, 255, 255, 0.12); }
+    .portal-back-link:hover { color: #ffffff; background: rgba(255, 255, 255, 0.12); }
 
-    .loader-ring {
-      width: 44px;
-      height: 44px;
-      margin: 0 auto 18px;
-      border-radius: 50%;
-      border: 3.5px solid rgba(255, 255, 255, 0.25);
-      border-top-color: #ffffff;
-      animation: spinLoader 0.85s linear infinite;
-    }
+    .loader-ring {
+      width: 44px;
+      height: 44px;
+      margin: 0 auto 18px;
+      border-radius: 50%;
+      border: 3.5px solid rgba(255, 255, 255, 0.25);
+      border-top-color: #ffffff;
+      animation: spinLoader 0.85s linear infinite;
+    }
 
-    @keyframes spinLoader {
-      to { transform: rotate(360deg); }
-    }
+    @keyframes spinLoader {
+      to { transform: rotate(360deg); }
+    }
 
-    .direct-open-link {
-      display: inline-block;
-      margin-top: 10px;
-      color: #ffffff;
-      font-size: 14px;
-      font-weight: 700;
-      text-decoration: underline;
-      opacity: 0.94;
-    }
+    .direct-open-link {
+      display: inline-block;
+      margin-top: 10px;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: underline;
+      opacity: 0.94;
+    }
 
-    .direct-open-link:hover { opacity: 1; }
-  </style>
+    .direct-open-link:hover { opacity: 1; }
+  </style>
 </head>
 <body>
 
-  <div id="floating-words-bg" class="floating-words-bg" aria-hidden="true"></div>
+  <div id="floating-words-bg" class="floating-words-bg" aria-hidden="true"></div>
 
-  <div id="welcome-screen" class="portal-screen">
-    <div class="portal-glass">
-      <div class="portal-badge">
+  <div id="welcome-screen" class="portal-screen">
+    <div class="portal-glass">
+      <div class="portal-badge">
 
-        <span>&#10024; Tree Hollow</span>
-        <span>&bull;</span>
-        <span id="live-clock-badge">--:--</span>
-      </div>
-      <div id="greeting-emoji" class="greeting-emoji">&#9728;&#65039;</div>
-      <h1 id="time-greeting-text" class="greeting-heading">Good afternoon</h1>
-      <p class="greeting-sub">Interactive English vocabulary &amp; context practice</p>
-      <button type="button" class="start-learning-btn" onclick="openUnitsScreen()">
+        <span>&#10024; Tree Hollow</span>
+        <span>&bull;</span>
+        <span id="live-clock-badge">--:--</span>
+      </div>
+      <div id="greeting-emoji" class="greeting-emoji">&#9728;&#65039;</div>
+      <h1 id="time-greeting-text" class="greeting-heading">Good afternoon</h1>
+      <p class="greeting-sub">Interactive English vocabulary &amp; context practice</p>
+      <button type="button" class="start-learning-btn" onclick="openUnitsScreen()">
 
-        <span>Enter</span>
-        <span>&rarr;</span>
-      </button>
-    </div>
-  </div>
+        <span>Enter</span>
+        <span>&rarr;</span>
+      </button>
+    </div>
+  </div>
 
-  <div id="units-screen" class="portal-screen" style="display:none;">
-    <div class="portal-glass">
-      <div class="portal-badge">
-        <span id="units-greeting-small">Welcome</span>
-        <span>&bull;</span>
-        <span>Select a module</span>
-      </div>
+  <div id="units-screen" class="portal-screen" style="display:none;">
+    <div class="portal-glass">
+      <div class="portal-badge">
+        <span id="units-greeting-small">Welcome</span>
+        <span>&bull;</span>
+        <span>Select a module</span>
+      </div>
 
-      <div class="units-grid">
+      <div class="units-grid">
 
-        <!-- Unit 1: Open -->
-        <a
-          href="unit1.html"
-          class="unit-btn clickable"
-          onclick="showOpeningScreen('Unit 1', this.href);"
-        >
-          <div class="unit-left">
-            <div class="unit-icon">&#128214;</div>
-            <div>
-              <div class="unit-name">Unit 1</div>
+        <!-- Unit 1: Open -->
+        <a
+          href="unit1.html"
+          class="unit-btn clickable"
+          onclick="showOpeningScreen('Unit 1', this.href);"
+        >
+          <div class="unit-left">
+            <div class="unit-icon">&#128214;</div>
+            <div>
+              <div class="unit-name">Unit 1</div>
 
-              <div class="unit-desc">283 words &amp; expressions &bull; Context training</div>
-            </div>
-          </div>
-          <span class="unit-status-pill">Open &rarr;</span>
-        </a>
+              <div class="unit-desc">283 words &amp; expressions &bull; Context training</div>
+            </div>
+          </div>
+          <span class="unit-status-pill">Open &rarr;</span>
+        </a>
 
-        <!-- Unit 2: Open -->
-        <a
-          href="unit2.html"
-          class="unit-btn clickable"
-          onclick="showOpeningScreen('Unit 2', this.href);"
-        >
-          <div class="unit-left">
-            <div class="unit-icon">&#128214;</div>
-            <div>
-              <div class="unit-name">Unit 2</div>
-              <div class="unit-desc">269 words &amp; expressions &bull; Context training</div>
-            </div>
-          </div>
-          <span class="unit-status-pill">Open &rarr;</span>
-        </a>
+        <!-- Unit 2: Open -->
+        <a
+          href="unit2.html"
+          class="unit-btn clickable"
+          onclick="showOpeningScreen('Unit 2', this.href);"
+        >
+          <div class="unit-left">
+            <div class="unit-icon">&#128214;</div>
+            <div>
+              <div class="unit-name">Unit 2</div>
+              <div class="unit-desc">269 words &amp; expressions &bull; Context training</div>
+            </div>
+          </div>
+          <span class="unit-status-pill">Open &rarr;</span>
+        </a>
 
-        <!-- Unit 3: Open -->
-        <a
-          href="unit3.html"
-          class="unit-btn clickable"
-          onclick="showOpeningScreen('Unit 3', this.href);"
-        >
-          <div class="unit-left">
-            <div class="unit-icon">&#128214;</div>
-            <div>
-              <div class="unit-name">Unit 3</div>
+        <!-- Unit 3: Open -->
+        <a
+          href="unit3.html"
+          class="unit-btn clickable"
+          onclick="showOpeningScreen('Unit 3', this.href);"
+        >
+          <div class="unit-left">
+            <div class="unit-icon">&#128214;</div>
+            <div>
+              <div class="unit-name">Unit 3</div>
 
-              <div class="unit-desc">272 words &amp; expressions &bull; Context training</div>
-            </div>
-          </div>
-          <span class="unit-status-pill">Open &rarr;</span>
-        </a>
+              <div class="unit-desc">272 words &amp; expressions &bull; Context training</div>
+            </div>
+          </div>
+          <span class="unit-status-pill">Open &rarr;</span>
+        </a>
 
-        <!-- ЛГП: Open (opens semester selection) -->
-        <button type="button" class="unit-btn clickable" onclick="openLgpScreen()">
-          <div class="unit-left">
-            <div class="unit-icon">&#127891;</div>
-            <div>
-              <div class="unit-name">ЛГП</div>
-              <div class="unit-desc">Лексико-грамматический практикум &bull; 1 и 2 семестры</div>
-            </div>
-          </div>
-          <span class="unit-status-pill">Open &rarr;</span>
-        </button>
-      </div>
+        <!-- ЛГП: Open (opens semester selection) -->
+        <button type="button" class="unit-btn clickable" onclick="openLgpScreen()">
+          <div class="unit-left">
+            <div class="unit-icon">&#127891;</div>
+            <div>
+              <div class="unit-name">ЛГП</div>
+              <div class="unit-desc">Лексико-грамматический практикум &bull; 1 и 2 семестры</div>
+            </div>
+          </div>
+          <span class="unit-status-pill">Open &rarr;</span>
+        </button>
+      </div>
 
-      <button type="button" class="portal-back-link" onclick="backToWelcome()">&larr; Back to start screen</button>
-    </div>
-  </div>
+      <button type="button" class="portal-back-link" onclick="backToWelcome()">&larr; Back to start screen</button>
+    </div>
+  </div>
 
-  <div id="lgp-screen" class="portal-screen" style="display:none;">
-    <div class="portal-glass">
-      <div class="portal-badge">
-        <span>&#127891; ЛГП</span>
-        <span>&bull;</span>
-        <span>Выбор семестра</span>
-      </div>
+  <div id="lgp-screen" class="portal-screen" style="display:none;">
+    <div class="portal-glass">
+      <div class="portal-badge">
+        <span>&#127891; ЛГП</span>
+        <span>&bull;</span>
+        <span>Выбор семестра</span>
+      </div>
 
-      <div class="units-grid">
-        <!-- ЛГП 1 семестр: Open -->
-        <a
-          href="lgp1.html"
-          class="unit-btn clickable"
-          onclick="showOpeningScreen('ЛГП • 1 семестр', this.href);"
-        >
-          <div class="unit-left">
-            <div class="unit-icon">&#128216;</div>
-            <div>
-              <div class="unit-name">1 семестр</div>
-              <div class="unit-desc">Правила, словарь коллокаций и тренажёр предлогов</div>
-            </div>
-          </div>
-          <span class="unit-status-pill">Open &rarr;</span>
-        </a>
+      <div class="units-grid">
+        <!-- ЛГП 1 семестр: Open -->
+        <a
+          href="lgp1.html"
+          class="unit-btn clickable"
+          onclick="showOpeningScreen('ЛГП • 1 семестр', this.href);"
+        >
+          <div class="unit-left">
+            <div class="unit-icon">&#128216;</div>
+            <div>
+              <div class="unit-name">1 семестр</div>
+              <div class="unit-desc">Правила, словарь коллокаций и тренажёр предлогов</div>
+            </div>
+          </div>
+          <span class="unit-status-pill">Open &rarr;</span>
+        </a>
 
-        <!-- ЛГП 2 семестр: In development -->
-        <button type="button" class="unit-btn locked" disabled aria-disabled="true">
-          <div class="unit-left">
-            <div class="unit-icon">&#128274;</div>
-            <div>
-              <div class="unit-name">2 семестр</div>
-              <div class="unit-desc">Module content locked</div>
-            </div>
-          </div>
-          <span class="unit-status-pill">In development</span>
-        </button>
-      </div>
+        <!-- ЛГП 2 семестр: In development -->
+        <button type="button" class="unit-btn locked" disabled aria-disabled="true">
+          <div class="unit-left">
+            <div class="unit-icon">&#128274;</div>
+            <div>
+              <div class="unit-name">2 семестр</div>
+              <div class="unit-desc">Module content locked</div>
+            </div>
+          </div>
+          <span class="unit-status-pill">In development</span>
+        </button>
+      </div>
 
-      <button type="button" class="portal-back-link" onclick="openUnitsScreen()">&larr; Назад к выбору модулей</button>
-    </div>
-  </div>
+      <button type="button" class="portal-back-link" onclick="openUnitsScreen()">&larr; Назад к выбору модулей</button>
+    </div>
+  </div>
 
-  <div id="opening-screen" class="portal-screen" style="display:none;">
-    <div class="portal-glass">
-      <div class="portal-badge">
+  <div id="opening-screen" class="portal-screen" style="display:none;">
+    <div class="portal-glass">
+      <div class="portal-badge">
 
-        <span>&#10024; Tree Hollow</span>
-        <span>&bull;</span>
-        <span>Loading module</span>
-      </div>
-      <div class="loader-ring"></div>
-      <h2 id="opening-unit-title" class="greeting-heading" style="font-size:28px; margin-bottom:8px;">Открывается модуль...</h2>
-      <p class="greeting-sub" style="margin-bottom:16px;">Переходим на страницу модуля</p>
-      <div>
-        <a id="opening-fallback-link" href="index.html" class="direct-open-link">
-          Перейти вручную &rarr;
-        </a>
-      </div>
-      <button type="button" class="portal-back-link" onclick="openUnitsScreen()">&larr; Вернуться назад</button>
-    </div>
-  </div>
+        <span>&#10024; Tree Hollow</span>
+        <span>&bull;</span>
+        <span>Loading module</span>
+      </div>
+      <div class="loader-ring"></div>
+      <h2 id="opening-unit-title" class="greeting-heading" style="font-size:28px; margin-bottom:8px;">Открывается модуль...</h2>
+      <p class="greeting-sub" style="margin-bottom:16px;">Переходим на страницу модуля</p>
+      <div>
+        <a id="opening-fallback-link" href="index.html" class="direct-open-link">
+          Перейти вручную &rarr;
+        </a>
+      </div>
+      <button type="button" class="portal-back-link" onclick="openUnitsScreen()">&larr; Вернуться назад</button>
+    </div>
+  </div>
 
-  <script>
-    const tg = window.Telegram && window.Telegram.WebApp;
-    let currentScreen = 'welcome';
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp;
+    let currentScreen = 'welcome';
 
-    if (tg) {
-      try {
-        tg.ready();
-        tg.expand();
-        if (tg.BackButton) {
-          tg.BackButton.onClick(() => {
-            if (currentScreen === 'lgp' || currentScreen === 'opening') {
-              openUnitsScreen();
-            } else if (currentScreen === 'units') {
-              backToWelcome();
-            }
-          });
-        }
-      } catch (e) {}
-    }
+    if (tg) {
+      try {
+        tg.ready();
+        tg.expand();
+        if (tg.BackButton) {
+          tg.BackButton.onClick(() => {
+            if (currentScreen === 'lgp' || currentScreen === 'opening') {
+              openUnitsScreen();
+            } else if (currentScreen === 'units') {
+              backToWelcome();
+            }
+          });
+        }
+      } catch (e) {}
+    }
 
-    function syncTelegramBackButton() {
-      if (!tg || !tg.BackButton) return;
-      try {
-        if (currentScreen === 'welcome') {
-          tg.BackButton.hide();
-        } else {
-          tg.BackButton.show();
-        }
-      } catch (e) {}
-    }
+    function syncTelegramBackButton() {
+      if (!tg || !tg.BackButton) return;
+      try {
+        if (currentScreen === 'welcome') {
+          tg.BackButton.hide();
+        } else {
+          tg.BackButton.show();
+        }
+      } catch (e) {}
+    }
 
-    const FLOATING_WORDS = [
-      'Serendipity', 'Eloquence', 'Ephemeral', 'Luminous', 'Resilience',
-      'Wanderlust', 'Ethereal', 'Solitude', 'Harmony', 'Mellifluous',
-      'Ineffable', 'Horizon', 'Equilibrium', 'Reverie', 'Halcyon',
-      'Aesthetic', 'Radiance', 'Inspire', 'Serene', 'Odyssey',
-      'Sublime', 'Clarity', 'Beyond', 'Momentum', 'Vivid', 'Grace'
-    ];
+    const FLOATING_WORDS = [
+      'Serendipity', 'Eloquence', 'Ephemeral', 'Luminous', 'Resilience',
+      'Wanderlust', 'Ethereal', 'Solitude', 'Harmony', 'Mellifluous',
+      'Ineffable', 'Horizon', 'Equilibrium', 'Reverie', 'Halcyon',
+      'Aesthetic', 'Radiance', 'Inspire', 'Serene', 'Odyssey',
+      'Sublime', 'Clarity', 'Beyond', 'Momentum', 'Vivid', 'Grace'
+    ];
 
-    const SPAWN_ZONES = [
-      { left: [4, 22], top: [6, 22] },
-      { left: [72, 88], top: [7, 24] },
-      { left: [3, 18], top: [36, 56] },
-      { left: [76, 90], top: [38, 58] },
-      { left: [5, 24], top: [72, 88] },
-      { left: [70, 88], top: [72, 88] },
-      { left: [34, 62], top: [4, 14] },
-      { left: [34, 62], top: [84, 92] }
-    ];
+    const SPAWN_ZONES = [
+      { left: [4, 22], top: [6, 22] },
+      { left: [72, 88], top: [7, 24] },
+      { left: [3, 18], top: [36, 56] },
+      { left: [76, 90], top: [38, 58] },
+      { left: [5, 24], top: [72, 88] },
+      { left: [70, 88], top: [72, 88] },
+      { left: [34, 62], top: [4, 14] },
+      { left: [34, 62], top: [84, 92] }
+    ];
 
-    let zoneCursor = 0;
-    let wordCursor = 0;
+    let zoneCursor = 0;
+    let wordCursor = 0;
 
-    function spawnFloatingWord() {
-      const container = document.getElementById('floating-words-bg');
-      if (!container) return;
+    function spawnFloatingWord() {
+      const container = document.getElementById('floating-words-bg');
+      if (!container) return;
 
-      const word = FLOATING_WORDS[wordCursor % FLOATING_WORDS.length];
-      wordCursor++;
+      const word = FLOATING_WORDS[wordCursor % FLOATING_WORDS.length];
+      wordCursor++;
 
-      const zone = SPAWN_ZONES[zoneCursor % SPAWN_ZONES.length];
-      zoneCursor++;
+      const zone = SPAWN_ZONES[zoneCursor % SPAWN_ZONES.length];
+      zoneCursor++;
 
-      const leftPct = zone.left[0] + Math.random() * (zone.left[1] - zone.left[0]);
-      const topPct = zone.top[0] + Math.random() * (zone.top[1] - zone.top[0]);
-      const fontSize = Math.round(14 + Math.random() * 11);
-      const duration = (7 + Math.random() * 3.5).toFixed(1);
-      const maxOpacity = (0.18 + Math.random() * 0.14).toFixed(2);
+      const leftPct = zone.left[0] + Math.random() * (zone.left[1] - zone.left[0]);
+      const topPct = zone.top[0] + Math.random() * (zone.top[1] - zone.top[0]);
+      const fontSize = Math.round(14 + Math.random() * 11);
+      const duration = (7 + Math.random() * 3.5).toFixed(1);
+      const maxOpacity = (0.18 + Math.random() * 0.14).toFixed(2);
 
-      const el = document.createElement('span');
-      el.className = 'floating-word';
-      el.textContent = word;
-      el.style.left = leftPct.toFixed(1) + '%';
-      el.style.top = topPct.toFixed(1) + '%';
-      el.style.fontSize = fontSize + 'px';
-      el.style.setProperty('--dur', duration + 's');
-      el.style.setProperty('--max-op', maxOpacity);
+      const el = document.createElement('span');
+      el.className = 'floating-word';
+      el.textContent = word;
+      el.style.left = leftPct.toFixed(1) + '%';
+      el.style.top = topPct.toFixed(1) + '%';
+      el.style.fontSize = fontSize + 'px';
+      el.style.setProperty('--dur', duration + 's');
+      el.style.setProperty('--max-op', maxOpacity);
 
-      el.addEventListener('animationend', () => {
-        el.remove();
-      });
+      el.addEventListener('animationend', () => {
+        el.remove();
+      });
 
-      container.appendChild(el);
-    }
+      container.appendChild(el);
+    }
 
-    function initFloatingWords() {
-      for (let i = 0; i < 6; i++) {
-        setTimeout(spawnFloatingWord, i * 450);
-      }
-      setInterval(spawnFloatingWord, 1300);
-    }
+    function initFloatingWords() {
+      for (let i = 0; i < 6; i++) {
+        setTimeout(spawnFloatingWord, i * 450);
+      }
+      setInterval(spawnFloatingWord, 1300);
+    }
 
-    function getTimeGreetingInfo() {
-      const now = new Date();
-      const hour = now.getHours();
-      const mins = String(now.getMinutes()).padStart(2, '0');
-      const hrs = String(hour).padStart(2, '0');
-      let greeting = 'Good evening';
-      let emoji = '\uD83C\uDF19';
-      if (hour >= 5 && hour < 12) { greeting = 'Good morning'; emoji = '\uD83C\uDF05'; }
-      else if (hour === 12) { greeting = 'Good noon'; emoji = '\u2600\uFE0F'; }
-      else if (hour >= 13 && hour < 18) { greeting = 'Good afternoon'; emoji = '\uD83C\uDF24\uFE0F'; }
-      return { greeting, emoji, timeStr: `${hrs}:${mins}` };
-    }
+    function getTimeGreetingInfo() {
+      const now = new Date();
+      const hour = now.getHours();
+      const mins = String(now.getMinutes()).padStart(2, '0');
+      const hrs = String(hour).padStart(2, '0');
+      let greeting = 'Good evening';
+      let emoji = '\uD83C\uDF19';
+      if (hour >= 5 && hour < 12) { greeting = 'Good morning'; emoji = '\uD83C\uDF05'; }
+      else if (hour === 12) { greeting = 'Good noon'; emoji = '\u2600\uFE0F'; }
+      else if (hour >= 13 && hour < 18) { greeting = 'Good afternoon'; emoji = '\uD83C\uDF24\uFE0F'; }
+      return { greeting, emoji, timeStr: `${hrs}:${mins}` };
+    }
 
-    function updateTimeGreeting() {
-      const info = getTimeGreetingInfo();
-      const greetEl = document.getElementById('time-greeting-text');
-      const emojiEl = document.getElementById('greeting-emoji');
-      const clockEl = document.getElementById('live-clock-badge');
-      const unitsGreetEl = document.getElementById('units-greeting-small');
-      if (greetEl) greetEl.textContent = info.greeting;
-      if (emojiEl) emojiEl.textContent = info.emoji;
-      if (clockEl) clockEl.textContent = info.timeStr;
-      if (unitsGreetEl) unitsGreetEl.textContent = info.greeting;
-    }
+    function updateTimeGreeting() {
+      const info = getTimeGreetingInfo();
+      const greetEl = document.getElementById('time-greeting-text');
+      const emojiEl = document.getElementById('greeting-emoji');
+      const clockEl = document.getElementById('live-clock-badge');
+      const unitsGreetEl = document.getElementById('units-greeting-small');
+      if (greetEl) greetEl.textContent = info.greeting;
+      if (emojiEl) emojiEl.textContent = info.emoji;
+      if (clockEl) clockEl.textContent = info.timeStr;
+      if (unitsGreetEl) unitsGreetEl.textContent = info.greeting;
+    }
 
-    function hideAllScreens() {
-      document.getElementById('welcome-screen').style.display = 'none';
-      document.getElementById('units-screen').style.display = 'none';
-      document.getElementById('lgp-screen').style.display = 'none';
-      document.getElementById('opening-screen').style.display = 'none';
-    }
+    function hideAllScreens() {
+      document.getElementById('welcome-screen').style.display = 'none';
+      document.getElementById('units-screen').style.display = 'none';
+      document.getElementById('lgp-screen').style.display = 'none';
+      document.getElementById('opening-screen').style.display = 'none';
+    }
 
-    function backToWelcome() {
-      currentScreen = 'welcome';
-      updateTimeGreeting();
-      hideAllScreens();
-      document.getElementById('welcome-screen').style.display = 'flex';
-      if (window.location.hash === '#units' && window.history && window.history.replaceState) {
-        window.history.replaceState(null, '', window.location.pathname + window.location.search);
-      }
-      syncTelegramBackButton();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+    function backToWelcome() {
+      currentScreen = 'welcome';
+      updateTimeGreeting();
+      hideAllScreens();
+      document.getElementById('welcome-screen').style.display = 'flex';
+      if (window.location.hash === '#units' && window.history && window.history.replaceState) {
+        window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
+      syncTelegramBackButton();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
 
-    function openUnitsScreen() {
-      currentScreen = 'units';
-      updateTimeGreeting();
-      hideAllScreens();
-      document.getElementById('units-screen').style.display = 'flex';
-      syncTelegramBackButton();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+    function openUnitsScreen() {
+      currentScreen = 'units';
+      updateTimeGreeting();
+      hideAllScreens();
+      document.getElementById('units-screen').style.display = 'flex';
+      syncTelegramBackButton();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
 
-    function openLgpScreen() {
-      currentScreen = 'lgp';
-      hideAllScreens();
-      document.getElementById('lgp-screen').style.display = 'flex';
-      syncTelegramBackButton();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+    function openLgpScreen() {
+      currentScreen = 'lgp';
+      hideAllScreens();
+      document.getElementById('lgp-screen').style.display = 'flex';
+      syncTelegramBackButton();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
 
-    function showOpeningScreen(unitLabel, url) {
-      currentScreen = 'opening';
-      hideAllScreens();
-      document.getElementById('opening-unit-title').textContent = 'Открывается ' + unitLabel + '...';
-      const fallbackLink = document.getElementById('opening-fallback-link');
-      if (fallbackLink && url) fallbackLink.href = url;
-      document.getElementById('opening-screen').style.display = 'flex';
-      syncTelegramBackButton();
-    }
+    function showOpeningScreen(unitLabel, url) {
+      currentScreen = 'opening';
+      hideAllScreens();
+      document.getElementById('opening-unit-title').textContent = 'Открывается ' + unitLabel + '...';
+      const fallbackLink = document.getElementById('opening-fallback-link');
+      if (fallbackLink && url) fallbackLink.href = url;
+      document.getElementById('opening-screen').style.display = 'flex';
+      syncTelegramBackButton();
+    }
 
-    window.addEventListener('pageshow', (event) => {
-      document.getElementById('opening-screen').style.display = 'none';
-      if (event.persisted || window.location.hash === '#units') {
-        openUnitsScreen();
-      } else {
-        backToWelcome();
-      }
-    });
+    window.addEventListener('pageshow', (event) => {
+      document.getElementById('opening-screen').style.display = 'none';
+      if (event.persisted || window.location.hash === '#units') {
+        openUnitsScreen();
+      } else {
+        backToWelcome();
+      }
+    });
 
-    initFloatingWords();
-    updateTimeGreeting();
-    if (window.location.hash === '#units') {
-      openUnitsScreen();
-    } else {
-      syncTelegramBackButton();
-    }
-    setInterval(updateTimeGreeting, 15000);
-  </script>
+    initFloatingWords();
+    updateTimeGreeting();
+    if (window.location.hash === '#units') {
+      openUnitsScreen();
+    } else {
+      syncTelegramBackButton();
+    }
+    setInterval(updateTimeGreeting, 15000);
+  </script>
 </body>
 </html>
