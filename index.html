@@ -1,305 +1,886 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
-
-  <title>Tree Hollow — Выбор модуля</title>
+  <title>Tree Hollow — Interactive Vocabulary</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      --bg-base: #030303;
+      --bg-footer: #050505;
+      --surface-glass: rgba(10, 10, 10, 0.72);
+      --surface-card: rgba(255, 255, 255, 0.025);
+      --surface-card-hover: rgba(255, 255, 255, 0.045);
+      --border-subtle: rgba(255, 255, 255, 0.06);
+      --border-glass: rgba(255, 255, 255, 0.1);
+      --border-violet: rgba(139, 92, 246, 0.42);
+      --border-cyan: rgba(6, 182, 212, 0.42);
+      --text-primary: #ffffff;
+      --text-secondary: #a3a3a3;
+      --text-muted: #737373;
+      --violet: #8b5cf6;
+      --violet-soft: #a78bfa;
+      --cyan: #06b6d4;
+      --cyan-soft: #22d3ee;
+      --emerald: #10b981;
+      --font-serif: "Instrument Serif", "Cormorant Garamond", Georgia, serif;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+      --ease-snappy: cubic-bezier(0.23, 1, 0.32, 1);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
       -webkit-tap-highlight-color: transparent;
     }
 
-    html { scroll-behavior: smooth; }
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg-base);
+      color: var(--text-primary);
+    }
 
     body {
       font-family: var(--font-sans);
+      background: var(--bg-base);
+      color: var(--text-primary);
       line-height: 1.5;
       min-height: 100vh;
+      min-height: 100dvh;
       overflow-x: hidden;
-      background: #0f172a;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
 
-    .portal-screen {
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: calc(24px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom));
-      position: relative;
-      background: linear-gradient(130deg, #0f172a, #1e1b4b, #4c1d95, #0f766e, #1d4ed8, #701a75);
-      background-size: 360% 360%;
-      animation: iridescentShift 12s ease infinite;
-    }
-
-    #opening-screen {
+    /* Ambient Vantablack Backdrop & Floating Orbs */
+    .ambient-bg {
       position: fixed;
       inset: 0;
-      z-index: 999;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 68% 42% at 50% -4%, rgba(139, 92, 246, 0.32), transparent 72%),
+        radial-gradient(ellipse 52% 38% at 10% 42%, rgba(6, 182, 212, 0.1), transparent 70%),
+        var(--bg-base);
     }
 
-    @keyframes iridescentShift {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
+    .ambient-grid {
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 28px 28px;
+      mask-image: radial-gradient(ellipse 75% 70% at 50% 35%, #000 35%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 35%, #000 35%, transparent 100%);
     }
 
+    .ambient-orb {
+      position: absolute;
+      border-radius: 9999px;
+      will-change: transform;
+    }
+
+    .ambient-orb-violet {
+      top: -120px;
+      left: 50%;
+      width: 460px;
+      height: 360px;
+      margin-left: -230px;
+      background: rgba(139, 92, 246, 0.36);
+      filter: blur(95px);
+      animation: floatOrbA 12s ease-in-out infinite alternate;
+    }
+
+    .ambient-orb-cyan {
+      top: 32%;
+      left: -140px;
+      width: 340px;
+      height: 340px;
+      background: rgba(6, 182, 212, 0.24);
+      filter: blur(100px);
+      animation: floatOrbB 15s ease-in-out infinite alternate;
+    }
+
+    .ambient-orb-deep {
+      bottom: -140px;
+      right: -120px;
+      width: 380px;
+      height: 380px;
+      background: rgba(139, 92, 246, 0.22);
+      filter: blur(110px);
+      animation: floatOrbC 9s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatOrbA {
+      0% { transform: translateY(0) scale(1); }
+      100% { transform: translateY(-20px) scale(1.05); }
+    }
+
+    @keyframes floatOrbB {
+      0% { transform: translateY(0) translateX(0) scale(1); }
+      100% { transform: translateY(-22px) translateX(18px) scale(1.06); }
+    }
+
+    @keyframes floatOrbC {
+      0% { transform: translateY(0) scale(1); }
+      100% { transform: translateY(-18px) scale(1.05); }
+    }
+
+    /* Floating Words (edge-safe positioning) */
     .floating-words-bg {
       position: fixed;
       inset: 0;
       z-index: 1;
       pointer-events: none;
       overflow: hidden;
+      mask-image: radial-gradient(ellipse 90% 82% at 50% 50%, #000 58%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 90% 82% at 50% 50%, #000 58%, transparent 100%);
     }
 
     .floating-word {
       position: absolute;
-      font-family: var(--font-sans);
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      color: rgba(255, 255, 255, 0.25);
-      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 400;
+      letter-spacing: 0.01em;
+      color: rgba(255, 255, 255, 0.2);
       user-select: none;
       white-space: nowrap;
       opacity: 0;
-      animation: floatWordLife var(--dur, 8s) ease-in-out forwards;
+      animation: floatWordLife var(--dur, 9s) ease-in-out forwards;
     }
 
     @keyframes floatWordLife {
-      0% {
-        opacity: 0;
-        transform: translateY(16px) scale(0.94);
-      }
-      22% {
-        opacity: var(--max-op, 0.28);
-      }
-      78% {
-        opacity: var(--max-op, 0.28);
-      }
-      100% {
-        opacity: 0;
-        transform: translateY(-28px) scale(1.03);
-      }
+      0% { opacity: 0; transform: translateY(14px) scale(0.96); }
+      22% { opacity: var(--max-op, 0.14); }
+      78% { opacity: var(--max-op, 0.14); }
+      100% { opacity: 0; transform: translateY(-22px) scale(1.03); }
     }
 
-    .portal-glass {
+    /* Fixed Floating Glass Navigation Pill */
+    .nav-pill {
+      position: fixed;
+      top: calc(16px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(94%, 672px);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 7px 8px 7px 16px;
+      border-radius: 9999px;
+      background: var(--surface-glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-glass);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .nav-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      background: none;
+      border: none;
+      color: var(--text-primary);
+      cursor: pointer;
+      padding: 2px 0;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+
+    .nav-brand-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, var(--violet), var(--cyan));
+      box-shadow: 0 0 10px rgba(139, 92, 246, 0.85), 0 0 16px rgba(6, 182, 212, 0.5);
+      flex-shrink: 0;
+    }
+
+    .nav-brand-text {
+      font-family: var(--font-serif);
+      font-size: 22px;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .nav-link {
+      background: none;
+      border: none;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--text-secondary);
+      cursor: pointer;
+      padding: 6px 4px;
+      transition: color 0.22s var(--ease-snappy);
+      white-space: nowrap;
+    }
+
+    .nav-link:hover,
+    .nav-link.is-active {
+      color: var(--text-primary);
+    }
+
+    .nav-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: 9999px;
+      border: none;
+      background: #ffffff;
+      color: #030303;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.22s var(--ease-snappy), background-color 0.22s var(--ease-snappy);
+    }
+
+    .nav-cta:hover {
+      background: #e5e5e5;
+      transform: translateY(-1px);
+    }
+
+    .nav-cta:active {
+      transform: scale(0.96);
+    }
+
+    @media (max-width: 460px) {
+      .nav-links { gap: 10px; }
+      .nav-link { font-size: 10px; letter-spacing: 0.1em; }
+      .nav-brand-text { font-size: 20px; }
+      .nav-cta { padding: 7px 13px; font-size: 11.5px; }
+    }
+
+    @media (max-width: 360px) {
+      .nav-links { display: none; }
+    }
+
+    /* Portal Screen Container */
+    .portal-screen {
       position: relative;
       z-index: 2;
-      max-width: 540px;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .portal-screen[hidden] {
+      display: none !important;
+    }
+
+    .screen-main {
+      flex: 1;
       width: 100%;
-      padding: 40px 32px;
-      border-radius: 28px;
-      background: rgba(15, 23, 42, 0.38);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      box-shadow: 0 26px 65px rgba(0, 0, 0, 0.36);
-      color: #ffffff;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: calc(96px + var(--safe-top)) 20px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    /* Hero Screen */
+    .hero-block {
       text-align: center;
-      animation: cardFadeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 28px 0 36px;
     }
 
-    @keyframes cardFadeIn {
-      from { opacity: 0; transform: translateY(14px) scale(0.98); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    .portal-badge {
+    .eyebrow-pill {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.26);
-      font-size: 13px;
-      font-weight: 600;
-      color: rgba(255, 255, 255, 0.94);
-      margin-bottom: 20px;
+      padding: 7px 14px;
+      border-radius: 9999px;
+      background: rgba(10, 10, 10, 0.65);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-glass);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--text-secondary);
+      margin-bottom: 26px;
     }
 
-    .greeting-emoji {
-
-      font-size: 32px;
-      line-height: 1;
-
-      margin-bottom: 12px;
-      display: inline-block;
-      animation: floatIcon 3s ease-in-out infinite;
+    .eyebrow-icon {
+      width: 14px;
+      height: 14px;
+      color: var(--cyan-soft);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
 
-    @keyframes floatIcon {
-      0%, 100% { transform: translateY(0); }
-
-      50% { transform: translateY(-3px); }
+    .eyebrow-icon svg {
+      width: 14px;
+      height: 14px;
+      display: block;
     }
 
-    .greeting-heading {
-      font-size: 36px;
-      font-weight: 800;
+    .eyebrow-sep {
+      width: 3px;
+      height: 3px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .hero-title {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(58px, 14vw, 118px);
+      line-height: 0.92;
+      letter-spacing: -0.04em;
+      color: var(--text-primary);
+      margin-bottom: 22px;
+      text-wrap: balance;
+    }
+
+    .section-title {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(42px, 8vw, 68px);
+      line-height: 0.96;
       letter-spacing: -0.03em;
-      line-height: 1.15;
-      margin-bottom: 10px;
-      color: #ffffff;
+      color: var(--text-primary);
+      margin-bottom: 12px;
     }
 
-    @media (max-width: 480px) {
-      .greeting-heading { font-size: 29px; }
-      .portal-glass { padding: 32px 22px; }
+    .shimmer-text {
+      display: inline-block;
+      font-style: italic;
+      background: linear-gradient(90deg, #a78bfa 0%, #ffffff 36%, #ffffff 62%, #22d3ee 100%);
+      background-size: 200% auto;
+      color: transparent;
+      -webkit-background-clip: text;
+      background-clip: text;
+      animation: textShimmer 5.5s linear infinite;
+      padding-right: 0.08em;
     }
 
-    .greeting-sub {
-      font-size: 15px;
-      color: rgba(255, 255, 255, 0.85);
-      margin-bottom: 30px;
+    @keyframes textShimmer {
+      0% { background-position: 0% center; }
+      100% { background-position: 200% center; }
     }
 
-    .start-learning-btn {
+    .hero-sub {
+      max-width: 520px;
+      font-family: var(--font-sans);
+      font-weight: 300;
+      font-size: clamp(15px, 2.5vw, 18px);
+      line-height: 1.6;
+      color: var(--text-secondary);
+      margin-bottom: 34px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    /* Shiny Border Button (Synapse Conic Neon Edge) */
+    .shiny-btn-wrap {
+      position: relative;
+      display: inline-flex;
+      padding: 1px;
+      border-radius: 9999px;
+      overflow: hidden;
+      isolation: isolate;
+      box-shadow: 0 0 28px -10px rgba(139, 92, 246, 0.55), 0 0 18px -12px rgba(6, 182, 212, 0.45);
+      transition: transform 0.28s var(--ease-snappy), box-shadow 0.28s var(--ease-snappy);
+    }
+
+    .shiny-btn-wrap::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 240%;
+      aspect-ratio: 1 / 1;
+      background: conic-gradient(from 0deg, transparent 0%, #8b5cf6 38%, #06b6d4 50%, transparent 62%);
+      transform: translate(-50%, -50%) rotate(0deg);
+      animation: spinConic 4s linear infinite;
+      z-index: -1;
+    }
+
+    .shiny-btn-wrap:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 34px -8px rgba(139, 92, 246, 0.72), 0 0 22px -10px rgba(6, 182, 212, 0.6);
+    }
+
+    .shiny-btn-wrap:active {
+      transform: scale(0.97);
+    }
+
+    @keyframes spinConic {
+      to { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+
+    .shiny-btn {
+      position: relative;
+      z-index: 1;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 10px;
-      padding: 15px 34px;
-      border-radius: 16px;
-      border: 1px solid rgba(255, 255, 255, 0.4);
-      background: #ffffff;
-      color: #1e1b4b;
-      font-family: inherit;
-      font-size: 16px;
-      font-weight: 800;
-      letter-spacing: -0.01em;
+      padding: 15px 40px;
+      border-radius: 9999px;
+      border: none;
+      background: #0a0a0a;
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
       cursor: pointer;
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.25);
-      transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+      transition: background-color 0.25s var(--ease-snappy);
     }
 
-    .start-learning-btn:hover {
-      transform: translateY(-2px) scale(1.02);
-      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.32);
-      background: #f8fafc;
+    .shiny-btn:hover {
+      background: #111114;
     }
 
-    .start-learning-btn:active { transform: scale(0.98); }
+    .shiny-btn svg {
+      width: 16px;
+      height: 16px;
+      transition: transform 0.25s var(--ease-snappy);
+    }
 
-    .units-grid {
+    .shiny-btn:hover svg {
+      transform: translateX(3px);
+    }
+
+    .secondary-link-btn {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      cursor: pointer;
+      padding: 6px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: color 0.22s var(--ease-snappy);
+    }
+
+    .secondary-link-btn:hover {
+      color: var(--text-primary);
+    }
+
+    /* Full-Width Metrics Ticker */
+    .ticker-bar {
+      width: 100%;
+      height: 54px;
+      overflow: hidden;
+      background: rgba(0, 0, 0, 0.45);
+      border-top: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      user-select: none;
+    }
+
+    .ticker-track {
+      display: flex;
+      align-items: center;
+      width: max-content;
+      animation: tickerLoop 40s linear infinite;
+    }
+
+    @media (hover: hover) {
+      .ticker-bar:hover .ticker-track {
+        animation-play-state: paused;
+      }
+    }
+
+    @keyframes tickerLoop {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .ticker-group {
+      display: flex;
+      align-items: center;
+      gap: 36px;
+      padding-right: 36px;
+    }
+
+    .ticker-item {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 10px;
+      white-space: nowrap;
+    }
+
+    .ticker-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: var(--text-muted);
+    }
+
+    .ticker-value {
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .ticker-value.violet { color: var(--violet-soft); }
+    .ticker-value.cyan { color: var(--cyan-soft); }
+    .ticker-value.emerald { color: var(--emerald); }
+
+    /* Modules & LGP Header */
+    .screen-header {
+      text-align: center;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      margin-top: 6px;
-      text-align: left;
+      align-items: center;
+      margin-bottom: 30px;
     }
 
-    .unit-btn {
+    .screen-sub {
+      max-width: 480px;
+      font-size: 14.5px;
+      font-weight: 300;
+      color: var(--text-secondary);
+    }
+
+    /* Interactive Feature Cards Grid */
+    .modules-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
       width: 100%;
+    }
+
+    @media (min-width: 720px) {
+      .modules-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+      }
+
+      .modules-grid.two-col {
+        grid-template-columns: repeat(2, 1fr);
+        max-width: 720px;
+        margin: 0 auto;
+      }
+
+      .module-card.featured {
+        grid-column: 1 / -1;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+      }
+
+      .module-card.featured .card-body {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+      }
+
+      .module-card.featured .card-top {
+        margin-bottom: 0;
+      }
+
+      .module-card.featured .card-footer {
+        border-top: none;
+        margin-top: 0;
+        padding-top: 0;
+        flex-shrink: 0;
+        gap: 20px;
+      }
+    }
+
+    .module-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      width: 100%;
+      padding: 24px 22px;
+      border-radius: 24px;
+      background: var(--surface-card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      text-decoration: none;
+      text-align: left;
+      font-family: inherit;
+      cursor: pointer;
+      transition:
+        transform 0.34s var(--ease-snappy),
+        border-color 0.34s var(--ease-snappy),
+        background-color 0.34s var(--ease-snappy),
+        box-shadow 0.34s var(--ease-snappy);
+    }
+
+    @media (min-width: 720px) {
+      .module-card {
+        padding: 32px 28px;
+      }
+    }
+
+    .module-card:not(.locked):hover {
+      transform: translateY(-8px);
+      border-color: var(--border-violet);
+      background: var(--surface-card-hover);
+      box-shadow: 0 0 24px -10px rgba(139, 92, 246, 0.45);
+    }
+
+    .module-card.cyan-accent:not(.locked):hover {
+      border-color: var(--border-cyan);
+      box-shadow: 0 0 24px -10px rgba(6, 182, 212, 0.45);
+    }
+
+    .module-card:not(.locked):active {
+      transform: scale(0.985);
+    }
+
+    .module-card.locked {
+      opacity: 0.48;
+      cursor: not-allowed;
+      background: rgba(255, 255, 255, 0.015);
+    }
+
+    .card-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
-      padding: 18px 20px;
-      border-radius: 18px;
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      background: rgba(255, 255, 255, 0.12);
-      color: #ffffff;
-      font-family: inherit;
-      text-decoration: none;
-      text-align: left;
-      transition: all 0.2s ease;
+      gap: 12px;
+      margin-bottom: 20px;
     }
 
-    .unit-btn.locked {
-      opacity: 0.58;
-      cursor: not-allowed;
-      background: rgba(15, 23, 42, 0.35);
-      border-color: rgba(255, 255, 255, 0.14);
-    }
-
-    .unit-btn.clickable {
-      cursor: pointer;
-      background: rgba(255, 255, 255, 0.95);
-      color: #0f172a;
-      border-color: #ffffff;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.24);
-    }
-
-    .unit-btn.clickable:hover {
-      transform: translateY(-2px) scale(1.01);
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.32);
-    }
-
-    .unit-btn.clickable:active { transform: scale(0.99); }
-
-    .unit-left {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .unit-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 13px;
+    .card-icon-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 20px;
+      background: rgba(139, 92, 246, 0.12);
+      border: 1px solid rgba(139, 92, 246, 0.24);
+      color: var(--violet-soft);
+      flex-shrink: 0;
+      transition: transform 0.34s var(--ease-snappy), border-color 0.34s var(--ease-snappy);
+    }
+
+    .module-card.cyan-accent .card-icon-box {
+      background: rgba(6, 182, 212, 0.12);
+      border-color: rgba(6, 182, 212, 0.24);
+      color: var(--cyan-soft);
+    }
+
+    .module-card.locked .card-icon-box {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: var(--border-subtle);
+      color: var(--text-muted);
+    }
+
+    .module-card:not(.locked):hover .card-icon-box {
+      transform: scale(1.1) rotate(-4deg);
+    }
+
+    .card-icon-box svg {
+      width: 22px;
+      height: 22px;
+      display: block;
+    }
+
+    .card-chevron {
+      width: 30px;
+      height: 30px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      border: 1px solid transparent;
+      transition:
+        transform 0.3s var(--ease-snappy),
+        color 0.3s var(--ease-snappy),
+        border-color 0.3s var(--ease-snappy),
+        background-color 0.3s var(--ease-snappy);
       flex-shrink: 0;
     }
 
-    .unit-btn.locked .unit-icon { background: rgba(255, 255, 255, 0.12); }
-    .unit-btn.clickable .unit-icon { background: rgba(79, 70, 229, 0.12); color: #4f46e5; }
-    .unit-name { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
-    .unit-desc { font-size: 12.5px; opacity: 0.78; margin-top: 2px; }
-
-    .unit-status-pill {
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      flex-shrink: 0;
+    .module-card:not(.locked):hover .card-chevron {
+      transform: translateX(3px);
+      color: var(--text-primary);
+      border-color: var(--border-glass);
+      background: rgba(255, 255, 255, 0.05);
     }
 
-    .unit-btn.locked .unit-status-pill {
-      background: rgba(255, 255, 255, 0.14);
-      color: rgba(255, 255, 255, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.26);
+    .card-chevron svg {
+      width: 16px;
+      height: 16px;
+      display: block;
     }
 
-    .unit-btn.clickable .unit-status-pill { background: #4f46e5; color: #ffffff; }
+    .card-title {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: 32px;
+      line-height: 1.04;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
 
-    .portal-back-link {
+    .card-desc {
+      font-size: 13.5px;
+      font-weight: 300;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .card-footer {
       margin-top: 20px;
-      background: none;
-      border: none;
-      color: rgba(255, 255, 255, 0.78);
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      padding: 6px 12px;
-      border-radius: 8px;
-      transition: color 0.15s ease, background 0.15s ease;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
-    .portal-back-link:hover { color: #ffffff; background: rgba(255, 255, 255, 0.12); }
+    .meta-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--text-muted);
+    }
+
+    .review-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      padding: 4px 9px;
+      border-radius: 9999px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      color: var(--emerald);
+      white-space: nowrap;
+    }
+
+    .locked-chip {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      padding: 4px 9px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-glass);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .card-mobile-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .card-featured-chevron {
+      display: none;
+    }
+
+    @media (min-width: 720px) {
+      .module-card.featured .card-top .card-chevron {
+        display: none;
+      }
+      .module-card.featured .card-featured-chevron {
+        display: flex;
+      }
+    }
+
+    /* Web-only subtle back row (hidden inside Telegram native BackButton mode) */
+    .web-back-row {
+      display: flex;
+      justify-content: center;
+      margin-top: 26px;
+    }
+
+    body.is-tma .web-back-row {
+      display: none;
+    }
+
+    /* Opening / Transition Overlay */
+    .opening-card {
+      max-width: 440px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 36px 28px;
+      border-radius: 28px;
+      background: var(--surface-glass);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--border-glass);
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    }
 
     .loader-ring {
       width: 44px;
       height: 44px;
-      margin: 0 auto 18px;
-      border-radius: 50%;
-      border: 3.5px solid rgba(255, 255, 255, 0.25);
-      border-top-color: #ffffff;
+      margin: 4px auto 22px;
+      border-radius: 9999px;
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      border-top-color: var(--violet-soft);
+      border-right-color: var(--cyan-soft);
       animation: spinLoader 0.85s linear infinite;
     }
 
@@ -307,180 +888,534 @@
       to { transform: rotate(360deg); }
     }
 
-    .direct-open-link {
-      display: inline-block;
-      margin-top: 10px;
-      color: #ffffff;
-      font-size: 14px;
-      font-weight: 700;
-      text-decoration: underline;
-      opacity: 0.94;
+    .opening-title {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: 36px;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      margin-bottom: 10px;
     }
 
-    .direct-open-link:hover { opacity: 1; }
+    .opening-sub {
+      font-size: 14px;
+      font-weight: 300;
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+    }
+
+    .opening-fallback {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--cyan-soft);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 9999px;
+      border: 1px solid rgba(6, 182, 212, 0.28);
+      background: rgba(6, 182, 212, 0.08);
+      transition: background-color 0.2s var(--ease-snappy);
+    }
+
+    .opening-fallback:hover {
+      background: rgba(6, 182, 212, 0.16);
+    }
+
+    /* Footer */
+    .portal-footer {
+      background: var(--bg-footer);
+      border-top: 1px solid var(--border-subtle);
+      padding: 18px 20px calc(18px + var(--safe-bottom));
+    }
+
+    .footer-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .footer-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .footer-brand {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      line-height: 1;
+      color: var(--text-primary);
+    }
+
+    .footer-copy {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--text-muted);
+    }
+
+    .footer-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--text-secondary);
+    }
+
+    .status-dot {
+      position: relative;
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background: var(--emerald);
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.75);
+      flex-shrink: 0;
+    }
+
+    .status-dot::after {
+      content: "";
+      position: absolute;
+      inset: -3px;
+      border-radius: 9999px;
+      border: 1px solid rgba(16, 185, 129, 0.55);
+      animation: statusPulse 2.4s ease-out infinite;
+    }
+
+    @keyframes statusPulse {
+      0% { transform: scale(0.7); opacity: 0.9; }
+      100% { transform: scale(1.9); opacity: 0; }
+    }
+
+    /* Staggered Entrances */
+    .stagger-in {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+
+    .is-active .stagger-in {
+      animation: staggerReveal 0.65s var(--ease-snappy) forwards;
+      animation-delay: var(--delay, 0s);
+    }
+
+    @keyframes staggerReveal {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ambient-orb,
+      .shiny-btn-wrap::before,
+      .ticker-track,
+      .shimmer-text,
+      .status-dot::after,
+      .floating-word {
+        animation: none !important;
+      }
+      .stagger-in {
+        opacity: 1 !important;
+        transform: none !important;
+        animation: none !important;
+      }
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--cyan-soft);
+      outline-offset: 2px;
+    }
   </style>
 </head>
 <body>
 
+  <!-- Ambient Background & Orbs -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-grid"></div>
+    <div class="ambient-orb ambient-orb-violet"></div>
+    <div class="ambient-orb ambient-orb-cyan"></div>
+    <div class="ambient-orb ambient-orb-deep"></div>
+  </div>
+
+  <!-- Edge-Safe Floating Vocabulary Words -->
   <div id="floating-words-bg" class="floating-words-bg" aria-hidden="true"></div>
 
-  <div id="welcome-screen" class="portal-screen">
-    <div class="portal-glass">
-      <div class="portal-badge">
+  <!-- Fixed Floating Glass Navigation Pill -->
+  <nav class="nav-pill" aria-label="Primary navigation">
+    <button type="button" class="nav-brand" onclick="backToWelcome()" aria-label="Tree Hollow Home">
+      <span class="nav-brand-dot" aria-hidden="true"></span>
+      <span class="nav-brand-text">Tree Hollow</span>
+    </button>
 
-        <span>&#10024; Tree Hollow</span>
-        <span>&bull;</span>
-        <span id="live-clock-badge">--:--</span>
-      </div>
-      <div id="greeting-emoji" class="greeting-emoji">&#9728;&#65039;</div>
-      <h1 id="time-greeting-text" class="greeting-heading">Good afternoon</h1>
-      <p class="greeting-sub">Interactive English vocabulary &amp; context practice</p>
-      <button type="button" class="start-learning-btn" onclick="openUnitsScreen()">
-
-        <span>Enter</span>
-        <span>&rarr;</span>
-      </button>
+    <div class="nav-links">
+      <button type="button" id="nav-link-modules" class="nav-link" onclick="openUnitsScreen()">Modules</button>
+      <button type="button" id="nav-link-lgp" class="nav-link" onclick="openLgpScreen()">ЛГП</button>
     </div>
-  </div>
 
-  <div id="units-screen" class="portal-screen" style="display:none;">
-    <div class="portal-glass">
-      <div class="portal-badge">
-        <span id="units-greeting-small">Welcome</span>
-        <span>&bull;</span>
-        <span>Select a module</span>
+    <button type="button" id="nav-cta-btn" class="nav-cta" onclick="handleNavCta()">Enter</button>
+  </nav>
+
+  <!-- SCREEN 1: Welcome / Hero -->
+  <section id="welcome-screen" class="portal-screen is-active">
+    <main class="screen-main">
+      <div class="hero-block">
+        <div class="eyebrow-pill stagger-in" style="--delay: 0.05s;">
+          <span id="greeting-session-icon" class="eyebrow-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+            </svg>
+          </span>
+          <span>Tree Hollow</span>
+          <span class="eyebrow-sep" aria-hidden="true"></span>
+          <span id="greeting-session-label">Evening session</span>
+        </div>
+
+        <h1 class="hero-title stagger-in" style="--delay: 0.18s;">
+          <span id="time-greeting-first">Good</span>
+          <span id="time-greeting-last" class="shimmer-text">evening</span>
+        </h1>
+
+        <p class="hero-sub stagger-in" style="--delay: 0.34s;">
+          Interactive English vocabulary, IPA transcription &amp; context practice crafted for focused daily sessions.</p>
+
+        <div class="hero-actions stagger-in" style="--delay: 0.54s;">
+          <div class="shiny-btn-wrap">
+            <button type="button" class="shiny-btn" onclick="openUnitsScreen()">
+              <span>Enter</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14"></path>
+                <path d="m12 5 7 7-7 7"></path>
+              </svg>
+            </button>
+          </div>
+
+          <button type="button" class="secondary-link-btn" onclick="openLgpScreen()">
+            <span>Jump to ЛГП Practicum</span>
+            <span aria-hidden="true">&rarr;</span>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Full-Width Metrics Ticker -->
+    <div class="ticker-bar" aria-label="Curriculum metrics">
+      <div class="ticker-track">
+        <div class="ticker-group">
+          <div class="ticker-item"><span class="ticker-label">Vocabulary Bank</span><span class="ticker-value violet">824</span></div>
+          <div class="ticker-item"><span class="ticker-label">Unit 1</span><span class="ticker-value">283</span></div>
+          <div class="ticker-item"><span class="ticker-label">Unit 2</span><span class="ticker-value">269</span></div>
+          <div class="ticker-item"><span class="ticker-label">Unit 3</span><span class="ticker-value">272</span></div>
+          <div class="ticker-item"><span class="ticker-label">ЛГП Grammar</span><span class="ticker-value cyan">13 TOPICS</span></div>
+          <div class="ticker-item"><span class="ticker-label">Practice Tasks</span><span class="ticker-value cyan">108</span></div>
+          <div class="ticker-item"><span class="ticker-label">Mode</span><span class="ticker-value emerald">OFFLINE-READY</span></div>
+        </div>
+        <div class="ticker-group" aria-hidden="true">
+          <div class="ticker-item"><span class="ticker-label">Vocabulary Bank</span><span class="ticker-value violet">824</span></div>
+          <div class="ticker-item"><span class="ticker-label">Unit 1</span><span class="ticker-value">283</span></div>
+          <div class="ticker-item"><span class="ticker-label">Unit 2</span><span class="ticker-value">269</span></div>
+          <div class="ticker-item"><span class="ticker-label">Unit 3</span><span class="ticker-value">272</span></div>
+          <div class="ticker-item"><span class="ticker-label">ЛГП Grammar</span><span class="ticker-value cyan">13 TOPICS</span></div>
+          <div class="ticker-item"><span class="ticker-label">Practice Tasks</span><span class="ticker-value cyan">108</span></div>
+          <div class="ticker-item"><span class="ticker-label">Mode</span><span class="ticker-value emerald">OFFLINE-READY</span></div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="portal-footer">
+      <div class="footer-inner">
+        <div class="footer-left">
+          <span class="footer-brand">Tree Hollow</span>
+          <span class="footer-copy">824 Entries &middot; Telegram Mini App</span>
+        </div>
+        <div class="footer-status">
+          <span id="live-clock-badge">--:--</span>
+          <span class="eyebrow-sep" aria-hidden="true"></span>
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>All Systems Operational</span>
+        </div>
+      </div>
+    </footer>
+  </section>
+
+  <!-- SCREEN 2: Modules Selection -->
+  <section id="units-screen" class="portal-screen" hidden>
+    <main class="screen-main">
+      <div class="screen-header">
+        <div class="eyebrow-pill stagger-in" style="--delay: 0.04s;">
+          <span id="units-greeting-small">Welcome</span>
+          <span class="eyebrow-sep" aria-hidden="true"></span>
+          <span>4 Modules</span>
+        </div>
+        <h2 class="section-title stagger-in" style="--delay: 0.14s;">
+          Select a <span class="shimmer-text">module</span>
+        </h2>
+        <p class="screen-sub stagger-in" style="--delay: 0.24s;">
+          Choose a vocabulary unit or open the lexico-grammatical practicum.</p>
       </div>
 
-      <div class="units-grid">
-
-        <!-- Unit 1: Open -->
-        <a
-          href="unit1.html"
-          class="unit-btn clickable"
-          onclick="showOpeningScreen('Unit 1', this.href);"
-        >
-          <div class="unit-left">
-            <div class="unit-icon">&#128214;</div>
-            <div>
-              <div class="unit-name">Unit 1</div>
-
-              <div class="unit-desc">283 words &amp; expressions &bull; Context training</div>
+      <div class="modules-grid">
+        <!-- Unit 1 -->
+        <a href="unit1.html" class="module-card stagger-in" style="--delay: 0.16s;" onclick="showOpeningScreen('Unit 1', this.href);">
+          <div>
+            <div class="card-top">
+              <div class="card-icon-box" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                  <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                </svg>
+              </div>
+              <span class="card-chevron" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m9 18 6-6-6-6"></path>
+                </svg>
+              </span>
             </div>
+            <h3 class="card-title">Unit 1</h3>
+            <p class="card-desc">Core vocabulary, IPA &amp; contextual recall drills.</p>
           </div>
-          <span class="unit-status-pill">Open &rarr;</span>
+          <div class="card-footer">
+            <span class="meta-tag">283 Words</span>
+            <span id="u1-review-badge" class="review-chip" hidden></span>
+          </div>
         </a>
 
-        <!-- Unit 2: Open -->
-        <a
-          href="unit2.html"
-          class="unit-btn clickable"
-          onclick="showOpeningScreen('Unit 2', this.href);"
-        >
-          <div class="unit-left">
-            <div class="unit-icon">&#128214;</div>
-            <div>
-              <div class="unit-name">Unit 2</div>
-              <div class="unit-desc">269 words &amp; expressions &bull; Context training</div>
+        <!-- Unit 2 -->
+        <a href="unit2.html" class="module-card stagger-in" style="--delay: 0.26s;" onclick="showOpeningScreen('Unit 2', this.href);">
+          <div>
+            <div class="card-top">
+              <div class="card-icon-box" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path>
+                </svg>
+              </div>
+              <span class="card-chevron" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m9 18 6-6-6-6"></path>
+                </svg>
+              </span>
             </div>
+            <h3 class="card-title">Unit 2</h3>
+            <p class="card-desc">Expressions, nuances &amp; guided gap-fill training.</p>
           </div>
-          <span class="unit-status-pill">Open &rarr;</span>
+          <div class="card-footer">
+            <span class="meta-tag">269 Words</span>
+            <span id="u2-review-badge" class="review-chip" hidden></span>
+          </div>
         </a>
 
-        <!-- Unit 3: Open -->
-        <a
-          href="unit3.html"
-          class="unit-btn clickable"
-          onclick="showOpeningScreen('Unit 3', this.href);"
-        >
-          <div class="unit-left">
-            <div class="unit-icon">&#128214;</div>
-            <div>
-              <div class="unit-name">Unit 3</div>
-
-              <div class="unit-desc">272 words &amp; expressions &bull; Context training</div>
+        <!-- Unit 3 -->
+        <a href="unit3.html" class="module-card stagger-in" style="--delay: 0.36s;" onclick="showOpeningScreen('Unit 3', this.href);">
+          <div>
+            <div class="card-top">
+              <div class="card-icon-box" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 6.5v13"></path>
+                  <path d="M3 17a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1z"></path>
+                  <path d="M7 10h2"></path>
+                  <path d="M15 10h2"></path>
+                </svg>
+              </div>
+              <span class="card-chevron" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m9 18 6-6-6-6"></path>
+                </svg>
+              </span>
             </div>
+            <h3 class="card-title">Unit 3</h3>
+            <p class="card-desc">Extended lexicon, collocations &amp; active review queue.</p>
           </div>
-          <span class="unit-status-pill">Open &rarr;</span>
+          <div class="card-footer">
+            <span class="meta-tag">272 Words</span>
+            <span id="u3-review-badge" class="review-chip" hidden></span>
+          </div>
         </a>
 
-        <!-- ЛГП: Open (opens semester selection) -->
-        <button type="button" class="unit-btn clickable" onclick="openLgpScreen()">
-          <div class="unit-left">
-            <div class="unit-icon">&#127891;</div>
+        <!-- ЛГП Featured Card -->
+        <button type="button" class="module-card cyan-accent featured stagger-in" style="--delay: 0.44s;" onclick="openLgpScreen()">
+          <div class="card-body">
+            <div class="card-top">
+              <div class="card-icon-box" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 10v6"></path>
+                  <path d="M2 10l10-5 10 5-10 5z"></path>
+                  <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+                </svg>
+              </div>
+              <span class="card-chevron" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m9 18 6-6-6-6"></path>
+                </svg>
+              </span>
+            </div>
             <div>
-              <div class="unit-name">ЛГП</div>
-              <div class="unit-desc">Лексико-грамматический практикум &bull; 1 и 2 семестры</div>
+              <h3 class="card-title">ЛГП</h3>
+              <p class="card-desc">Lexico-Grammatical Practicum &mdash; grammar rules, collocations &amp; prepositions trainer.</p>
             </div>
           </div>
-          <span class="unit-status-pill">Open &rarr;</span>
+          <div class="card-footer">
+            <span class="meta-tag">Sem 1 Active &middot; 13 Topics &middot; 108 Tasks</span>
+            <span class="card-chevron card-featured-chevron" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m9 18 6-6-6-6"></path>
+              </svg>
+            </span>
+          </div>
         </button>
       </div>
 
-      <button type="button" class="portal-back-link" onclick="backToWelcome()">&larr; Back to start screen</button>
-    </div>
-  </div>
+      <div class="web-back-row stagger-in" style="--delay: 0.5s;">
+        <button type="button" class="secondary-link-btn" onclick="backToWelcome()">
+          <span aria-hidden="true">&larr;</span>
+          <span>Back to start screen</span>
+        </button>
+      </div>
+    </main>
 
-  <div id="lgp-screen" class="portal-screen" style="display:none;">
-    <div class="portal-glass">
-      <div class="portal-badge">
-        <span>&#127891; ЛГП</span>
-        <span>&bull;</span>
-        <span>Выбор семестра</span>
+    <footer class="portal-footer">
+      <div class="footer-inner">
+        <div class="footer-left">
+          <span class="footer-brand">Tree Hollow</span>
+          <span class="footer-copy">Curriculum Hub</span>
+        </div>
+        <div class="footer-status">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>All Systems Operational</span>
+        </div>
+      </div>
+    </footer>
+  </section>
+
+  <!-- SCREEN 3: ЛГП Semester Selection -->
+  <section id="lgp-screen" class="portal-screen" hidden>
+    <main class="screen-main">
+      <div class="screen-header">
+        <div class="eyebrow-pill stagger-in" style="--delay: 0.04s;">
+          <span class="eyebrow-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 10v6"></path>
+              <path d="M2 10l10-5 10 5-10 5z"></path>
+              <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+            </svg>
+          </span>
+          <span>ЛГП</span>
+          <span class="eyebrow-sep" aria-hidden="true"></span>
+          <span>Select Semester</span>
+        </div>
+        <h2 class="section-title stagger-in" style="--delay: 0.14s;">
+          ЛГП <span class="shimmer-text">practicum</span>
+        </h2>
+        <p class="screen-sub stagger-in" style="--delay: 0.24s;">
+          Structured grammar references and interactive context drills by semester.</p>
       </div>
 
-      <div class="units-grid">
-        <!-- ЛГП 1 семестр: Open -->
-        <a
-          href="lgp1.html"
-          class="unit-btn clickable"
-          onclick="showOpeningScreen('ЛГП • 1 семестр', this.href);"
-        >
-          <div class="unit-left">
-            <div class="unit-icon">&#128216;</div>
-            <div>
-              <div class="unit-name">1 семестр</div>
-              <div class="unit-desc">Правила, словарь коллокаций и тренажёр предлогов</div>
+      <div class="modules-grid two-col">
+        <!-- Semester 1: Active -->
+        <a href="lgp1.html" class="module-card cyan-accent stagger-in" style="--delay: 0.2s;" onclick="showOpeningScreen('ЛГП • Semester 1', this.href);">
+          <div>
+            <div class="card-top">
+              <div class="card-icon-box" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <path d="M14 2v6h6"></path>
+                  <path d="M8 13h8"></path>
+                  <path d="M8 17h5"></path>
+                </svg>
+              </div>
+              <span class="card-chevron" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m9 18 6-6-6-6"></path>
+                </svg>
+              </span>
             </div>
+            <h3 class="card-title">Semester 1</h3>
+            <p class="card-desc">13 rule topics, collocation glossary &amp; preposition trainer.</p>
           </div>
-          <span class="unit-status-pill">Open &rarr;</span>
+          <div class="card-footer">
+            <span class="meta-tag">108 Interactive Tasks</span>
+            <span class="review-chip">Active</span>
+          </div>
         </a>
 
-        <!-- ЛГП 2 семестр: In development -->
-        <button type="button" class="unit-btn locked" disabled aria-disabled="true">
-          <div class="unit-left">
-            <div class="unit-icon">&#128274;</div>
-            <div>
-              <div class="unit-name">2 семестр</div>
-              <div class="unit-desc">Module content locked</div>
+        <!-- Semester 2: Locked -->
+        <button type="button" class="module-card locked stagger-in" style="--delay: 0.3s;" disabled aria-disabled="true">
+          <div>
+            <div class="card-top">
+              <div class="card-icon-box" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                  <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+              </div>
             </div>
+            <h3 class="card-title">Semester 2</h3>
+            <p class="card-desc">Materials and exercises will unlock when ready.</p>
           </div>
-          <span class="unit-status-pill">In development</span>
+          <div class="card-footer">
+            <span class="meta-tag">Coming Soon</span>
+            <span class="locked-chip">In Development</span>
+          </div>
         </button>
       </div>
 
-      <button type="button" class="portal-back-link" onclick="openUnitsScreen()">&larr; Назад к выбору модулей</button>
-    </div>
-  </div>
-
-  <div id="opening-screen" class="portal-screen" style="display:none;">
-    <div class="portal-glass">
-      <div class="portal-badge">
-
-        <span>&#10024; Tree Hollow</span>
-        <span>&bull;</span>
-        <span>Loading module</span>
+      <div class="web-back-row stagger-in" style="--delay: 0.4s;">
+        <button type="button" class="secondary-link-btn" onclick="openUnitsScreen()">
+          <span aria-hidden="true">&larr;</span>
+          <span>Back to modules</span>
+        </button>
       </div>
-      <div class="loader-ring"></div>
-      <h2 id="opening-unit-title" class="greeting-heading" style="font-size:28px; margin-bottom:8px;">Открывается модуль...</h2>
-      <p class="greeting-sub" style="margin-bottom:16px;">Переходим на страницу модуля</p>
-      <div>
-        <a id="opening-fallback-link" href="index.html" class="direct-open-link">
-          Перейти вручную &rarr;
-        </a>
+    </main>
+
+    <footer class="portal-footer">
+      <div class="footer-inner">
+        <div class="footer-left">
+          <span class="footer-brand">Tree Hollow</span>
+          <span class="footer-copy">ЛГП Practicum</span>
+        </div>
+        <div class="footer-status">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>All Systems Operational</span>
+        </div>
       </div>
-      <button type="button" class="portal-back-link" onclick="openUnitsScreen()">&larr; Вернуться назад</button>
-    </div>
-  </div>
+    </footer>
+  </section>
+
+  <!-- SCREEN 4: Loading / Module Transition -->
+  <section id="opening-screen" class="portal-screen" hidden>
+    <main class="screen-main">
+      <div class="opening-card stagger-in" style="--delay: 0.05s;">
+        <div class="eyebrow-pill" style="margin-bottom: 18px;">
+          <span>Tree Hollow</span>
+          <span class="eyebrow-sep" aria-hidden="true"></span>
+          <span>Loading Module</span>
+        </div>
+        <div class="loader-ring" aria-hidden="true"></div>
+        <h2 id="opening-unit-title" class="opening-title">Opening module&hellip;</h2>
+        <p class="opening-sub">Transitioning to the selected practice workspace.</p>
+        <div>
+          <a id="opening-fallback-link" href="index.html#units" class="opening-fallback">
+            <span>Open manually</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
+        <div style="margin-top: 18px;">
+          <button type="button" class="secondary-link-btn" onclick="openUnitsScreen()">
+            <span aria-hidden="true">&larr;</span>
+            <span>Cancel</span>
+          </button>
+        </div>
+      </div>
+    </main>
+  </section>
 
   <script>
     const tg = window.Telegram && window.Telegram.WebApp;
@@ -490,6 +1425,9 @@
       try {
         tg.ready();
         tg.expand();
+        if (tg.initData && tg.BackButton) {
+          document.body.classList.add('is-tma');
+        }
         if (tg.BackButton) {
           tg.BackButton.onClick(() => {
             if (currentScreen === 'lgp' || currentScreen === 'opening') {
@@ -500,6 +1438,43 @@
           });
         }
       } catch (e) {}
+    }
+
+    function safeStorageGet(key, fallback) {
+      try {
+        const val = window.localStorage.getItem(key);
+        return val !== null ? val : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function syncReviewBadges() {
+      const mapping = [
+        { key: 'lexicon_u1_review_ids', id: 'u1-review-badge' },
+        { key: 'lexicon_u2_review_ids', id: 'u2-review-badge' },
+        { key: 'lexicon_u3_review_ids', id: 'u3-review-badge' }
+      ];
+      mapping.forEach(({ key, id }) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const raw = safeStorageGet(key, '');
+        if (!raw) {
+          el.hidden = true;
+          return;
+        }
+        try {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            el.textContent = parsed.length + ' to review';
+            el.hidden = false;
+          } else {
+            el.hidden = true;
+          }
+        } catch (e) {
+          el.hidden = true;
+        }
+      });
     }
 
     function syncTelegramBackButton() {
@@ -513,23 +1488,41 @@
       } catch (e) {}
     }
 
+    function syncNavState() {
+      const cta = document.getElementById('nav-cta-btn');
+      const linkModules = document.getElementById('nav-link-modules');
+      const linkLgp = document.getElementById('nav-link-lgp');
+      if (linkModules) linkModules.classList.toggle('is-active', currentScreen === 'units');
+      if (linkLgp) linkLgp.classList.toggle('is-active', currentScreen === 'lgp');
+      if (cta) {
+        cta.textContent = currentScreen === 'welcome' ? 'Enter' : 'Home';
+      }
+    }
+
+    function handleNavCta() {
+      if (currentScreen === 'welcome') {
+        openUnitsScreen();
+      } else {
+        backToWelcome();
+      }
+    }
+
     const FLOATING_WORDS = [
       'Serendipity', 'Eloquence', 'Ephemeral', 'Luminous', 'Resilience',
       'Wanderlust', 'Ethereal', 'Solitude', 'Harmony', 'Mellifluous',
       'Ineffable', 'Horizon', 'Equilibrium', 'Reverie', 'Halcyon',
-      'Aesthetic', 'Radiance', 'Inspire', 'Serene', 'Odyssey',
-      'Sublime', 'Clarity', 'Beyond', 'Momentum', 'Vivid', 'Grace'
+      'Aesthetic', 'Radiance', 'Serene', 'Odyssey', 'Sublime',
+      'Clarity', 'Momentum', 'Vivid', 'Grace'
     ];
 
+    /* Edge-safe zones using left or right anchoring so words never clip horizontally */
     const SPAWN_ZONES = [
-      { left: [4, 22], top: [6, 22] },
-      { left: [72, 88], top: [7, 24] },
-      { left: [3, 18], top: [36, 56] },
-      { left: [76, 90], top: [38, 58] },
-      { left: [5, 24], top: [72, 88] },
-      { left: [70, 88], top: [72, 88] },
-      { left: [34, 62], top: [4, 14] },
-      { left: [34, 62], top: [84, 92] }
+      { side: 'left', offset: [5, 16], top: [14, 24] },
+      { side: 'right', offset: [5, 16], top: [14, 25] },
+      { side: 'left', offset: [4, 14], top: [42, 58] },
+      { side: 'right', offset: [4, 14], top: [42, 58] },
+      { side: 'left', offset: [6, 18], top: [72, 82] },
+      { side: 'right', offset: [6, 18], top: [72, 82] }
     ];
 
     let zoneCursor = 0;
@@ -545,108 +1538,157 @@
       const zone = SPAWN_ZONES[zoneCursor % SPAWN_ZONES.length];
       zoneCursor++;
 
-      const leftPct = zone.left[0] + Math.random() * (zone.left[1] - zone.left[0]);
+      const offsetPct = zone.offset[0] + Math.random() * (zone.offset[1] - zone.offset[0]);
       const topPct = zone.top[0] + Math.random() * (zone.top[1] - zone.top[0]);
-      const fontSize = Math.round(14 + Math.random() * 11);
-      const duration = (7 + Math.random() * 3.5).toFixed(1);
-      const maxOpacity = (0.18 + Math.random() * 0.14).toFixed(2);
+      const fontSize = Math.round(16 + Math.random() * 12);
+      const duration = (8 + Math.random() * 3.5).toFixed(1);
+      const maxOpacity = (0.09 + Math.random() * 0.09).toFixed(2);
 
       const el = document.createElement('span');
       el.className = 'floating-word';
       el.textContent = word;
-      el.style.left = leftPct.toFixed(1) + '%';
+      el.style[zone.side] = offsetPct.toFixed(1) + '%';
       el.style.top = topPct.toFixed(1) + '%';
       el.style.fontSize = fontSize + 'px';
       el.style.setProperty('--dur', duration + 's');
       el.style.setProperty('--max-op', maxOpacity);
 
-      el.addEventListener('animationend', () => {
-        el.remove();
-      });
-
+      el.addEventListener('animationend', () => el.remove());
       container.appendChild(el);
     }
 
     function initFloatingWords() {
-      for (let i = 0; i < 6; i++) {
-        setTimeout(spawnFloatingWord, i * 450);
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        return;
       }
-      setInterval(spawnFloatingWord, 1300);
+      for (let i = 0; i < 4; i++) {
+        setTimeout(spawnFloatingWord, i * 650);
+      }
+      setInterval(spawnFloatingWord, 2000);
     }
+
+    const SESSION_ICONS = {
+      night: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>',
+      morning: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="M20 12h2"></path><path d="m19.07 4.93-1.41 1.41"></path><path d="M2 12h2"></path><path d="M12 18a6 6 0 0 0 0-12"></path><path d="M2 18h20"></path></svg>',
+      day: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg>',
+      evening: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path><path d="M19 3v4"></path><path d="M21 5h-4"></path></svg>'
+    };
 
     function getTimeGreetingInfo() {
       const now = new Date();
       const hour = now.getHours();
       const mins = String(now.getMinutes()).padStart(2, '0');
       const hrs = String(hour).padStart(2, '0');
-      let greeting = 'Good evening';
-      let emoji = '\uD83C\uDF19';
-      if (hour >= 5 && hour < 12) { greeting = 'Good morning'; emoji = '\uD83C\uDF05'; }
-      else if (hour === 12) { greeting = 'Good noon'; emoji = '\u2600\uFE0F'; }
-      else if (hour >= 13 && hour < 18) { greeting = 'Good afternoon'; emoji = '\uD83C\uDF24\uFE0F'; }
-      return { greeting, emoji, timeStr: `${hrs}:${mins}` };
+
+      let first = 'Good';
+      let last = 'evening';
+      let session = 'Evening session';
+      let icon = SESSION_ICONS.evening;
+
+      if (hour >= 0 && hour < 5) {
+        last = 'night';
+        session = 'Night session';
+        icon = SESSION_ICONS.night;
+      } else if (hour >= 5 && hour < 12) {
+        last = 'morning';
+        session = 'Morning session';
+        icon = SESSION_ICONS.morning;
+      } else if (hour === 12) {
+        last = 'noon';
+        session = 'Midday session';
+        icon = SESSION_ICONS.day;
+      } else if (hour >= 13 && hour < 18) {
+        last = 'afternoon';
+        session = 'Afternoon session';
+        icon = SESSION_ICONS.day;
+      }
+
+      return {
+        first,
+        last,
+        full: first + ' ' + last,
+        session,
+        icon,
+        timeStr: hrs + ':' + mins
+      };
     }
 
     function updateTimeGreeting() {
       const info = getTimeGreetingInfo();
-      const greetEl = document.getElementById('time-greeting-text');
-      const emojiEl = document.getElementById('greeting-emoji');
+      const firstEl = document.getElementById('time-greeting-first');
+      const lastEl = document.getElementById('time-greeting-last');
+      const sessionEl = document.getElementById('greeting-session-label');
+      const iconEl = document.getElementById('greeting-session-icon');
       const clockEl = document.getElementById('live-clock-badge');
       const unitsGreetEl = document.getElementById('units-greeting-small');
-      if (greetEl) greetEl.textContent = info.greeting;
-      if (emojiEl) emojiEl.textContent = info.emoji;
+
+      if (firstEl) firstEl.textContent = info.first;
+      if (lastEl) lastEl.textContent = info.last;
+      if (sessionEl) sessionEl.textContent = info.session;
+      if (iconEl) iconEl.innerHTML = info.icon;
       if (clockEl) clockEl.textContent = info.timeStr;
-      if (unitsGreetEl) unitsGreetEl.textContent = info.greeting;
+      if (unitsGreetEl) unitsGreetEl.textContent = info.full;
     }
 
-    function hideAllScreens() {
-      document.getElementById('welcome-screen').style.display = 'none';
-      document.getElementById('units-screen').style.display = 'none';
-      document.getElementById('lgp-screen').style.display = 'none';
-      document.getElementById('opening-screen').style.display = 'none';
+    function activateScreen(id) {
+      const ids = ['welcome-screen', 'units-screen', 'lgp-screen', 'opening-screen'];
+      ids.forEach((screenId) => {
+        const el = document.getElementById(screenId);
+        if (!el) return;
+        if (screenId === id) {
+          el.hidden = false;
+          el.classList.remove('is-active');
+          void el.offsetWidth;
+          el.classList.add('is-active');
+        } else {
+          el.hidden = true;
+          el.classList.remove('is-active');
+        }
+      });
     }
 
     function backToWelcome() {
       currentScreen = 'welcome';
       updateTimeGreeting();
-      hideAllScreens();
-      document.getElementById('welcome-screen').style.display = 'flex';
+      activateScreen('welcome-screen');
       if (window.location.hash === '#units' && window.history && window.history.replaceState) {
         window.history.replaceState(null, '', window.location.pathname + window.location.search);
       }
       syncTelegramBackButton();
+      syncNavState();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function openUnitsScreen() {
       currentScreen = 'units';
       updateTimeGreeting();
-      hideAllScreens();
-      document.getElementById('units-screen').style.display = 'flex';
+      syncReviewBadges();
+      activateScreen('units-screen');
       syncTelegramBackButton();
+      syncNavState();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function openLgpScreen() {
       currentScreen = 'lgp';
-      hideAllScreens();
-      document.getElementById('lgp-screen').style.display = 'flex';
+      activateScreen('lgp-screen');
       syncTelegramBackButton();
+      syncNavState();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function showOpeningScreen(unitLabel, url) {
       currentScreen = 'opening';
-      hideAllScreens();
-      document.getElementById('opening-unit-title').textContent = 'Открывается ' + unitLabel + '...';
+      const titleEl = document.getElementById('opening-unit-title');
+      if (titleEl) titleEl.textContent = 'Opening ' + unitLabel + '\u2026';
       const fallbackLink = document.getElementById('opening-fallback-link');
       if (fallbackLink && url) fallbackLink.href = url;
-      document.getElementById('opening-screen').style.display = 'flex';
+      activateScreen('opening-screen');
       syncTelegramBackButton();
+      syncNavState();
     }
 
     window.addEventListener('pageshow', (event) => {
-      document.getElementById('opening-screen').style.display = 'none';
       if (event.persisted || window.location.hash === '#units') {
         openUnitsScreen();
       } else {
@@ -656,11 +1698,15 @@
 
     initFloatingWords();
     updateTimeGreeting();
+    syncReviewBadges();
+
     if (window.location.hash === '#units') {
       openUnitsScreen();
     } else {
       syncTelegramBackButton();
+      syncNavState();
     }
+
     setInterval(updateTimeGreeting, 15000);
   </script>
 </body>
