@@ -1,0 +1,2252 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <title>Lexicon — Unit 2 • Словарь и контекст</title>
+
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --bg-card: rgba(255, 255, 255, 0.94);
+      --bg-subtle: #f1f5f9;
+      --bg-pill: #e2e8f0;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.28);
+      --border-strong: rgba(148, 163, 184, 0.48);
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: rgba(79, 70, 229, 0.1);
+      --accent-text: #4338ca;
+      --success: #059669;
+      --success-soft: rgba(16, 185, 129, 0.12);
+      --danger: #e11d48;
+      --danger-soft: rgba(244, 63, 94, 0.12);
+      --warn: #d97706;
+      --warn-soft: rgba(245, 158, 11, 0.14);
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.08);
+      --shadow-float: 0 12px 30px rgba(15, 23, 42, 0.18);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    html.dark {
+      --bg: #09090b;
+      --bg-card: rgba(24, 24, 27, 0.92);
+      --bg-subtle: #18181b;
+      --bg-pill: #27272a;
+      --text: #f4f4f5;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --border: rgba(63, 63, 70, 0.65);
+      --border-strong: rgba(82, 82, 91, 0.9);
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --accent-soft: rgba(99, 102, 241, 0.16);
+      --accent-text: #a5b4fc;
+      --success: #34d399;
+      --success-soft: rgba(52, 211, 153, 0.14);
+      --danger: #fb7185;
+      --danger-soft: rgba(251, 113, 133, 0.14);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.16);
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.45);
+      --shadow-float: 0 14px 34px rgba(0, 0, 0, 0.6);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
+    }
+
+    /* Ambient background glow */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .ambient-orb-1 {
+      position: absolute;
+      top: -120px;
+      left: -100px;
+      width: 380px;
+      height: 380px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.14), transparent 70%);
+    }
+    .ambient-orb-2 {
+      position: absolute;
+      bottom: -140px;
+      right: -100px;
+      width: 420px;
+      height: 420px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.1), transparent 70%);
+    }
+
+    /* =====================================================================
+       MAIN LAYOUT & HEADER
+       ===================================================================== */
+    .container {
+      max-width: 940px;
+      margin: 0 auto;
+
+      padding: 24px 18px calc(96px + env(safe-area-inset-bottom));
+    }
+
+    header.app-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 20px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .brand-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-title {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .badge-unit {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .badge-count {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+
+    .brand-subtitle {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.18s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+      color: #ffffff;
+    }
+
+    .btn-icon {
+      padding: 9px 11px;
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 6px;
+      border-radius: 16px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .nav-tab {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 16px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nav-tab.active {
+      background: var(--bg-card);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tab-pill {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    /* =====================================================================
+       DICTIONARY SECTION CONTROLS & CARDS
+       ===================================================================== */
+    .toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .search-box {
+      position: relative;
+      width: 100%;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+      font-size: 15px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 12px 40px 12px 40px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: var(--bg-pill);
+      color: var(--text-secondary);
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      font-size: 13px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .search-clear.visible {
+      display: flex;
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-pill {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .filter-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .word-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .word-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-md);
+    }
+
+    .word-card.needs-review {
+      border-left: 3px solid var(--warn);
+    }
+
+    .word-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.85fr) minmax(0, 1.45fr);
+      align-items: center;
+      gap: 14px;
+      padding: 15px 18px;
+    }
+
+    @media (max-width: 760px) {
+      .word-row {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        padding: 14px 16px;
+      }
+    }
+
+    .col-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .word-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      padding-top: 4px;
+      flex-shrink: 0;
+    }
+
+    .word-title-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .word-text {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .pos-tag {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 1px 7px;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .flag-btn {
+      background: none;
+      border: none;
+      font-size: 15px;
+      cursor: pointer;
+      color: var(--text-muted);
+      padding: 2px 4px;
+      border-radius: 6px;
+      transition: transform 0.15s ease, color 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .flag-btn:hover {
+      transform: scale(1.15);
+      color: var(--warn);
+    }
+
+    .flag-btn.flagged {
+      color: var(--warn);
+    }
+
+    .col-center {
+      display: flex;
+      justify-content: center;
+    }
+
+    @media (max-width: 760px) {
+      .col-center {
+        justify-content: flex-start;
+        padding-left: 28px;
+      }
+    }
+
+    .ipa-badge {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      max-width: 100%;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .col-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    @media (max-width: 760px) {
+      .col-right {
+        justify-content: space-between;
+        padding-left: 28px;
+        flex-wrap: wrap;
+      }
+    }
+
+    .right-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .translation-text {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+      text-align: right;
+      transition: filter 0.25s ease, opacity 0.25s ease;
+    }
+
+    @media (max-width: 760px) {
+      .translation-text {
+        text-align: left;
+      }
+    }
+
+    .translation-text.blurred {
+      filter: blur(6.5px);
+      opacity: 0.42;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .translation-text.peeked-active {
+      cursor: pointer;
+    }
+
+    /* Single-word one-time peek button */
+    .peek-once-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 6px 9px;
+      border-radius: 9px;
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.18s ease;
+    }
+
+    .peek-once-btn:hover:not(:disabled) {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .peek-once-btn:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .peek-once-btn:disabled,
+    .peek-once-btn.used {
+      border-color: var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      opacity: 0.62;
+      cursor: not-allowed;
+    }
+
+    .example-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.18s ease;
+    }
+
+    .example-btn:hover,
+    .example-btn.open {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .example-drawer {
+      display: none;
+      padding: 13px 18px 15px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-subtle);
+    }
+
+    .example-drawer.open {
+      display: block;
+    }
+
+    .example-en {
+      font-size: 14px;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .example-highlight {
+      font-weight: 700;
+      color: var(--accent-text);
+      text-decoration: underline;
+      text-decoration-color: rgba(99, 102, 241, 0.45);
+      text-underline-offset: 3px;
+    }
+
+    .example-ru {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      transition: filter 0.25s ease, opacity 0.25s ease;
+    }
+
+    .example-ru.blurred {
+      filter: blur(5.5px);
+      opacity: 0.42;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    /* =====================================================================
+       CONTEXT PRACTICE SECTION
+       ===================================================================== */
+    .practice-setup-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+    }
+
+    .setup-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 680px) {
+      .setup-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .setup-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .option-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .choice-chip {
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .choice-chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .quiz-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .quiz-top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .quiz-counter {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .quiz-stats-inline {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .stat-ok { color: var(--success); }
+    .stat-err { color: var(--danger); }
+
+    .quiz-progress-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+
+    .quiz-progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .context-ru-box {
+      padding: 12px 15px;
+      border-radius: 12px;
+      background: var(--bg-subtle);
+      border-left: 3px solid var(--accent);
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+    }
+
+    .context-sentence {
+      font-size: 19px;
+      font-weight: 600;
+      line-height: 1.6;
+      color: var(--text);
+      margin-bottom: 22px;
+    }
+
+    .blank-slot {
+      display: inline-block;
+      min-width: 130px;
+      padding: 1px 10px;
+      margin: 0 3px;
+      border-bottom: 2.5px dashed var(--accent);
+      color: var(--accent-text);
+      font-weight: 700;
+      text-align: center;
+      background: var(--accent-soft);
+      border-radius: 6px 6px 0 0;
+    }
+
+    .blank-slot.solved-ok {
+      border-bottom: 2.5px solid var(--success);
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .blank-slot.solved-err {
+      border-bottom: 2.5px solid var(--danger);
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .mc-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 620px) {
+      .mc-options {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .mc-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 13px 15px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .mc-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .mc-btn:disabled {
+      cursor: default;
+    }
+
+    .mc-btn.correct {
+      border-color: var(--success);
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .mc-btn.wrong {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .mc-key {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .type-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .type-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .type-input {
+      flex: 1;
+      min-width: 220px;
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .type-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .hint-banner {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--accent-text);
+      background: var(--accent-soft);
+      padding: 8px 12px;
+      border-radius: 9px;
+      display: none;
+    }
+
+    .hint-banner.visible {
+      display: block;
+    }
+
+    .feedback-panel {
+      margin-top: 20px;
+      padding: 16px 18px;
+      border-radius: 14px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .feedback-panel.visible {
+      display: flex;
+    }
+
+    .feedback-panel.ok {
+      background: var(--success-soft);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .feedback-panel.err {
+      background: var(--danger-soft);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+    }
+
+    .feedback-header {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .feedback-panel.ok .feedback-header { color: var(--success); }
+    .feedback-panel.err .feedback-header { color: var(--danger); }
+
+    .feedback-detail {
+      font-size: 13.5px;
+      color: var(--text);
+    }
+
+    .summary-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .summary-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 18px 0 24px;
+    }
+
+    @media (max-width: 540px) {
+      .summary-stats {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stat-box {
+      padding: 16px;
+      border-radius: 14px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 26px;
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+
+    .stat-lbl {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .review-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 14px 0 22px;
+    }
+
+    .review-item {
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-left: 3.5px solid var(--danger);
+    }
+
+    .review-item-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .review-word {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .review-trans {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--accent-text);
+    }
+
+    .review-context {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    /* =====================================================================
+       ALWAYS-VISIBLE FLOATING TRANSLATION TOGGLE & SCROLL-TO-TOP
+       ===================================================================== */
+    #floating-blur-btn {
+      position: fixed;
+      left: 20px;
+
+      bottom: calc(22px + env(safe-area-inset-bottom));
+      z-index: 60;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 16px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      box-shadow: var(--shadow-float);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    #floating-blur-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent-text);
+      transform: translateY(-2px);
+    }
+
+    #floating-blur-btn.active-hidden {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    #floating-blur-btn:active {
+      transform: scale(0.96);
+    }
+
+    #scroll-top-btn {
+      position: fixed;
+      right: 20px;
+
+      bottom: calc(22px + env(safe-area-inset-bottom));
+      z-index: 60;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 700;
+      box-shadow: var(--shadow-float);
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    #scroll-top-btn.visible {
+      display: flex;
+    }
+
+    #scroll-top-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+  </style>
+</head>
+<body>
+  <div id="main-app-screen">
+    <div class="ambient-bg">
+      <div class="ambient-orb-1"></div>
+      <div class="ambient-orb-2"></div>
+    </div>
+
+    <div class="container">
+      <!-- HEADER -->
+      <header class="app-header">
+        <div class="brand">
+          <div class="brand-top">
+            <h1 class="brand-title">Lexicon</h1>
+            <span class="badge-unit">Unit 2</span>
+            <span class="badge-count" id="header-total-badge">0 слов</span>
+          </div>
+          <div class="brand-subtitle">Полный словарь Unit 2 с примерами и тренировкой в контексте</div>
+        </div>
+
+        <div class="header-actions">
+
+          <a href="index.html#units" class="btn" title="Вернуться к выбору юнитов">
+            <span>← Units</span>
+          </a>
+          <button type="button" class="btn" id="quiz-blur-btn" onclick="toggleBlurMode()">
+            <span id="blur-icon">👁️</span>
+            <span id="blur-label">Скрыть перевод</span>
+          </button>
+          <button type="button" class="btn btn-icon" onclick="toggleTheme()" title="Сменить тему" aria-label="Сменить тему">
+            <span id="theme-icon">🌙</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- NAVIGATION TABS -->
+      <nav class="nav-tabs" role="tablist">
+        <button type="button" class="nav-tab active" id="tab-dict" onclick="switchTab('dict')">
+          <span>📖 Словарь</span>
+        </button>
+        <button type="button" class="nav-tab" id="tab-practice" onclick="switchTab('practice')">
+          <span>🎯 Тренировка в контексте</span>
+          <span class="tab-pill" id="review-tab-badge" style="display:none;">0</span>
+        </button>
+      </nav>
+
+      <!-- SECTION 1: DICTIONARY LIST -->
+      <section id="section-dict" class="view-section active">
+        <div class="toolbar">
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="search-input" class="search-input" placeholder="Поиск по слову, транскрипции, переводу или примеру..." oninput="onSearchInput(this.value)" />
+            <button type="button" id="search-clear" class="search-clear" onclick="clearSearch()">×</button>
+          </div>
+
+          <div class="filter-row">
+            <div class="filter-pills">
+              <button type="button" class="filter-pill active" id="filter-all" onclick="setDictFilter('all')">
+                Все слова (<span id="count-all">0</span>)
+              </button>
+              <button type="button" class="filter-pill" id="filter-review" onclick="setDictFilter('review')">
+                🔁 На повторение (<span id="count-review">0</span>)
+              </button>
+            </div>
+            <span style="font-size:12px; color:var(--text-muted);" id="showing-label">Показано: 0</span>
+          </div>
+        </div>
+
+        <div id="cards-list" class="cards-list"></div>
+      </section>
+
+      <!-- SECTION 2: CONTEXT PRACTICE -->
+      <section id="section-practice" class="view-section">
+        <div class="practice-setup-card" id="practice-setup">
+          <div class="setup-grid">
+            <div>
+              <span class="setup-label">Какие слова тренировать</span>
+              <div class="option-group">
+                <button type="button" class="choice-chip active" data-scope="all" onclick="selectScope('all')" id="scope-all-btn">Все слова (0)</button>
+                <button type="button" class="choice-chip" data-scope="20" onclick="selectScope('20')">20 случайных</button>
+                <button type="button" class="choice-chip" data-scope="50" onclick="selectScope('50')">50 случайных</button>
+                <button type="button" class="choice-chip" data-scope="review" onclick="selectScope('review')" id="scope-review-btn">
+                  На повторение (<span id="setup-review-count">0</span>)
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <span class="setup-label">Формат ответа в контексте</span>
+              <div class="option-group">
+                <button type="button" class="choice-chip active" data-mode="choice" onclick="selectAnswerMode('choice')">
+                  Выбрать вариант
+                </button>
+                <button type="button" class="choice-chip" data-mode="type" onclick="selectAnswerMode('type')">
+                  Вписать слово
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+            <label style="display:inline-flex; align-items:center; gap:8px; font-size:13px; color:var(--text-secondary); cursor:pointer;">
+              <input type="checkbox" id="shuffle-checkbox" checked style="accent-color:var(--accent); width:16px; height:16px;" />
+              <span>Перемешать порядок карточек</span>
+            </label>
+
+            <button type="button" class="btn btn-primary" onclick="startPracticeSession()">
+              🚀 Начать тренировку
+            </button>
+          </div>
+        </div>
+
+        <div id="quiz-active-area" style="display:none;">
+          <div class="quiz-card">
+            <div class="quiz-top-bar">
+              <span class="quiz-counter" id="quiz-progress-text">Карточка 1 из 0</span>
+              <div class="quiz-stats-inline">
+                <span class="stat-ok">✓ <span id="live-correct">0</span></span>
+                <span class="stat-err">✕ <span id="live-wrong">0</span></span>
+                <button type="button" class="btn" style="padding:5px 10px; font-size:12px;" onclick="finishPracticeEarly()">
+                  Завершить и итоги
+                </button>
+              </div>
+            </div>
+
+            <div class="quiz-progress-track">
+              <div class="quiz-progress-fill" id="quiz-progress-fill" style="width:0%;"></div>
+            </div>
+
+            <div class="context-ru-box" id="quiz-ru-hint"></div>
+            <div class="context-sentence" id="quiz-en-sentence"></div>
+
+            <div id="quiz-mc-container" class="mc-options"></div>
+
+            <div id="quiz-type-container" class="type-form" style="display:none;">
+              <div class="type-row">
+                <input type="text" id="quiz-type-input" class="type-input" placeholder="Впишите английское слово или фразу..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" onkeydown="handleTypeKeydown(event)" />
+                <button type="button" class="btn btn-primary" id="quiz-check-btn" onclick="checkTypedAnswer()">Проверить</button>
+                <button type="button" class="btn" id="quiz-hint-btn" onclick="showTypeHint()">💡 Подсказка</button>
+              </div>
+              <div id="quiz-hint-banner" class="hint-banner"></div>
+            </div>
+
+            <div id="quiz-feedback" class="feedback-panel">
+              <div class="feedback-header" id="feedback-title"></div>
+              <div class="feedback-detail" id="feedback-body"></div>
+              <div style="margin-top:6px;">
+                <button type="button" class="btn btn-primary" id="quiz-next-btn" onclick="nextQuestion()">Следующее слово →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="quiz-summary-area" style="display:none;"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ALWAYS-VISIBLE FLOATING SHOW/HIDE TRANSLATION BUTTON -->
+  <button type="button" id="floating-blur-btn" onclick="toggleBlurMode()">
+    <span id="float-blur-icon">👁️</span>
+    <span id="float-blur-label">Скрыть перевод</span>
+  </button>
+
+  <button type="button" id="scroll-top-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Наверх">↑</button>
+
+  <script>
+    const VOCABULARY = [
+      { id: 1, word: "urban", pos: "adj", ipa: "/ˈɜːbən/", translation: "городской", exampleEn: "More than half of the world's population now lives in {urban} areas.", exampleRu: "Более половины населения мира сейчас живёт в городских районах.", contextTarget: "urban" },
+      { id: 2, word: "rural", pos: "adj", ipa: "/ˈrʊərəl/", translation: "сельский", exampleEn: "Many young people leave {rural} villages in search of university education.", exampleRu: "Многие молодые люди уезжают из сельских деревень в поисках высшего образования.", contextTarget: "rural" },
+      { id: 3, word: "suburban", pos: "adj", ipa: "/səˈbɜːbən/", translation: "пригородный", exampleEn: "They bought a quiet house in a {suburban} neighbourhood twenty minutes from the centre.", exampleRu: "Они купили тихий дом в пригородном районе в двадцати минутах от центра.", contextTarget: "suburban" },
+      { id: 4, word: "residential", pos: "adj", ipa: "/ˌrezɪˈdenʃl/", translation: "жилой", exampleEn: "Heavy lorries are banned from driving through this {residential} street at night.", exampleRu: "Тяжёлым грузовикам запрещено ездить по этой жилой улице ночью.", contextTarget: "residential" },
+      { id: 5, word: "traditional", pos: "adj", ipa: "/trəˈdɪʃənl/", translation: "традиционный", exampleEn: "The old town is famous for its {traditional} wooden cottages and stone bridges.", exampleRu: "Старый город славится своими традиционными деревянными домиками и каменными мостами.", contextTarget: "traditional" },
+      { id: 6, word: "smart", pos: "adj", ipa: "/smɑːt/", translation: "элегантный / умный", exampleEn: "She moved into a {smart} new apartment overlooking the river.", exampleRu: "Она переехала в элегантную новую квартиру с видом на реку.", contextTarget: "smart" },
+      { id: 7, word: "inner-city", pos: "adj", ipa: "/ˌɪnə ˈsɪti/", translation: "расположенный в центральной части города", exampleEn: "The council launched a project to renovate old {inner-city} housing.", exampleRu: "Городской совет запустил проект по обновлению старого жилья в центральной части города.", contextTarget: "inner-city" },
+      { id: 8, word: "coastal", pos: "adj", ipa: "/ˈkəʊstl/", translation: "прибрежный", exampleEn: "Rising sea levels pose a serious threat to low-lying {coastal} towns.", exampleRu: "Повышение уровня моря представляет серьёзную угрозу для низменных прибрежных городов.", contextTarget: "coastal" },
+      { id: 9, word: "up-and-coming", pos: "adj", ipa: "/ˌʌp ən ˈkʌmɪŋ/", translation: "перспективный", exampleEn: "The former docklands have become an {up-and-coming} district full of studios and cafés.", exampleRu: "Бывшие портовые доки превратились в перспективный район, полный студий и кафе.", contextTarget: "up-and-coming" },
+      { id: 10, word: "long-established", pos: "adj", ipa: "/ˌlɒŋ ɪˈstæblɪʃt/", translation: "давно сложившийся / давно основанный", exampleEn: "It is a {long-established} community where neighbours have known each other for decades.", exampleRu: "Это давно сложившееся сообщество, где соседи знают друг друга десятилетиями.", contextTarget: "long-established" },
+      { id: 11, word: "recently developed", pos: "adj", ipa: "/ˈriːsntli dɪˈveləpt/", translation: "недавно застроенный / недавно развитый", exampleEn: "The {recently developed} business park already attracts international tech companies.", exampleRu: "Недавно застроенный бизнес-парк уже привлекает международные технологические компании.", contextTarget: "recently developed" },
+      { id: 12, word: "detached house", pos: "noun", ipa: "/dɪˌtætʃt ˈhaʊs/", translation: "отдельный дом / частный дом", exampleEn: "They dream of owning a {detached house} with a large garden of their own.", exampleRu: "Они мечтают о собственном отдельном доме с большим садом.", contextTarget: "detached house" },
+      { id: 13, word: "rush hour", pos: "noun", ipa: "/ˈrʌʃ aʊə/", translation: "час пик", exampleEn: "Trains into the capital are packed with commuters during the morning {rush hour}.", exampleRu: "Поезда в столицу переполнены пассажирами в утренний час пик.", contextTarget: "rush hour" },
+      { id: 14, word: "desirable area", pos: "noun", ipa: "/dɪˈzaɪərəbl ˈeəriə/", translation: "желаемый район / привлекательный район", exampleEn: "Property prices are high because the flat is located in a very {desirable area}.", exampleRu: "Цены на недвижимость высокие, потому что квартира расположена в очень привлекательном районе.", contextTarget: "desirable area" },
+      { id: 15, word: "noise pollution", pos: "noun", ipa: "/ˈnɔɪz pəˌluːʃn/", translation: "шумовое загрязнение", exampleEn: "Soundproof windows help reduce {noise pollution} from the nearby motorway.", exampleRu: "Звукоизоляционные окна помогают снизить шумовое загрязнение от близлежащей автомагистрали.", contextTarget: "noise pollution" },
+      { id: 16, word: "natural environment", pos: "noun", ipa: "/ˌnætʃrəl ɪnˈvaɪrənmənt/", translation: "природная среда", exampleEn: "Ecotourism aims to let visitors enjoy the {natural environment} without damaging it.", exampleRu: "Экотуризм позволяет туристам наслаждаться природной средой, не нанося ей вреда.", contextTarget: "natural environment" },
+      { id: 17, word: "wind farm", pos: "noun", ipa: "/ˈwɪnd fɑːm/", translation: "ветряная электростанция / ветропарк", exampleEn: "A new offshore {wind farm} will supply clean electricity to thousands of homes.", exampleRu: "Новая морская ветряная электростанция обеспечит чистой электроэнергией тысячи домов.", contextTarget: "wind farm" },
+      { id: 18, word: "cultural activities", pos: "noun", ipa: "/ˈkʌltʃərəl ækˈtɪvətiz/", translation: "культурные мероприятия", exampleEn: "Living in a big city gives you easy access to concerts, exhibitions, and other {cultural activities}.", exampleRu: "Жизнь в большом городе даёт лёгкий доступ к концертам, выставкам и другим культурным мероприятиям.", contextTarget: "cultural activities" },
+      { id: 19, word: "cosmopolitan atmosphere", pos: "noun", ipa: "/ˌkɒzməˈpɒlɪtən ˈætməsfɪə/", translation: "космополитичная атмосфера", exampleEn: "Students love London for its vibrant {cosmopolitan atmosphere} and diverse cuisine.", exampleRu: "Студенты любят Лондон за его живую космополитичную атмосферу и разнообразную кухню.", contextTarget: "cosmopolitan atmosphere" },
+      { id: 20, word: "crime rate", pos: "noun", ipa: "/ˈkraɪm reɪt/", translation: "уровень преступности", exampleEn: "Better street lighting helped lower the local {crime rate} over two years.", exampleRu: "Улучшение уличного освещения помогло снизить местный уровень преступности за два года.", contextTarget: "crime rate" },
+      { id: 21, word: "recycling points", pos: "noun", ipa: "/ˌriːˈsaɪklɪŋ pɔɪnts/", translation: "пункты переработки / пункты сбора вторсырья", exampleEn: "The municipality installed extra {recycling points} for glass, paper, and batteries.", exampleRu: "Муниципалитет установил дополнительные пункты сбора вторсырья для стекла, бумаги и батареек.", contextTarget: "recycling points" },
+      { id: 22, word: "friendly neighbourhood", pos: "noun", ipa: "/ˈfrendli ˈneɪbəhʊd/", translation: "дружелюбный район", exampleEn: "We felt welcome right away because we moved into such a {friendly neighbourhood}.", exampleRu: "Мы сразу почувствовали себя как дома, потому что переехали в такой дружелюбный район.", contextTarget: "friendly neighbourhood" },
+      { id: 23, word: "open spaces", pos: "noun", ipa: "/ˌəʊpən ˈspeɪsɪz/", translation: "открытые пространства", exampleEn: "Parks and green {open spaces} are essential for residents' mental and physical health.", exampleRu: "Парки и зелёные открытые пространства крайне важны для психического и физического здоровья жителей.", contextTarget: "open spaces" },
+      { id: 24, word: "transport connections", pos: "noun", ipa: "/ˈtrænspɔːt kəˌnekʃnz/", translation: "транспортные связи / транспортное сообщение", exampleEn: "The suburb is popular because it has fast {transport connections} to the airport and downtown.", exampleRu: "Пригород популярен благодаря быстрому транспортному сообщению с аэропортом и центром города.", contextTarget: "transport connections" },
+      { id: 25, word: "mindless vandalism", pos: "noun", ipa: "/ˈmaɪndləs ˈvændəlɪzəm/", translation: "бессмысленный вандализм", exampleEn: "Broken benches and graffiti in the park are examples of {mindless vandalism}.", exampleRu: "Сломанные скамейки и граффити в парке — примеры бессмысленного вандализма.", contextTarget: "mindless vandalism" },
+      { id: 26, word: "traffic congestion", pos: "noun", ipa: "/ˈtræfɪk kənˌdʒestʃən/", translation: "заторы на дорогах / пробки", exampleEn: "Expanding cycle lanes is one way to ease severe {traffic congestion} in the city centre.", exampleRu: "Расширение велодорожек — один из способов уменьшить сильные заторы на дорогах в центре города.", contextTarget: "traffic congestion" },
+      { id: 27, word: "renewable energy", pos: "noun", ipa: "/rɪˌnjuːəbl ˈenədʒi/", translation: "возобновляемая энергия", exampleEn: "Solar and wind power are the fastest-growing sources of {renewable energy}.", exampleRu: "Солнечная и ветровая энергия — самые быстрорастущие источники возобновляемой энергии.", contextTarget: "renewable energy" },
+      { id: 28, word: "environmental issue", pos: "noun", ipa: "/ɪnˌvaɪrənˈmentl ˈɪʃuː/", translation: "экологическая проблема", exampleEn: "Plastic waste in the oceans has become a pressing global {environmental issue}.", exampleRu: "Пластиковые отходы в океанах стали острой глобальной экологической проблемой.", contextTarget: "environmental issue" },
+      { id: 29, word: "urban cars", pos: "noun", ipa: "/ˈɜːbən kɑːz/", translation: "городской транспорт / городские автомобили", exampleEn: "Compact electric {urban cars} take up less parking space and produce zero tailpipe emissions.", exampleRu: "Компактные электрические городские автомобили занимают меньше парковочного места и не дают выхлопов.", contextTarget: "urban cars" },
+      { id: 30, word: "apartment block", pos: "noun", ipa: "/əˈpɑːtmənt blɒk/", translation: "многоквартирный дом", exampleEn: "A twenty-storey {apartment block} is being built on the site of the old factory.", exampleRu: "На месте старой фабрики строится двадцатиэтажный многоквартирный дом.", contextTarget: "apartment block" },
+      { id: 31, word: "urban environment", pos: "noun", ipa: "/ˈɜːbən ɪnˈvaɪrənmənt/", translation: "городская среда", exampleEn: "Planting trees along main avenues makes the {urban environment} cooler in summer.", exampleRu: "Посадка деревьев вдоль главных проспектов делает городскую среду прохладнее летом.", contextTarget: "urban environment" },
+      { id: 32, word: "resources", pos: "noun", ipa: "/rɪˈzɔːsɪz/", translation: "ресурсы", exampleEn: "We must manage water and mineral {resources} wisely so future generations can thrive.", exampleRu: "Мы должны разумно распоряжаться водными и минеральными ресурсами, чтобы будущие поколения могли процветать.", contextTarget: "resources" },
+      { id: 33, word: "emission", pos: "noun", ipa: "/ɪˈmɪʃn/", translation: "выброс (газа)", exampleEn: "Stricter laws aim to cut the {emission} of carbon dioxide from heavy industry.", exampleRu: "Более строгие законы направлены на сокращение выброса углекислого газа тяжёлой промышленностью.", contextTarget: "emission" },
+      { id: 34, word: "destruction", pos: "noun", ipa: "/dɪˈstrʌkʃn/", translation: "разрушение / уничтожение", exampleEn: "Illegal mining has led to the widespread {destruction} of river valleys.", exampleRu: "Незаконная добыча полезных ископаемых привела к масштабному разрушению речных долин.", contextTarget: "destruction" },
+      { id: 35, word: "ecology", pos: "noun", ipa: "/iˈkɒlədʒi/", translation: "экология", exampleEn: "She decided to study marine {ecology} to help protect coral reefs.", exampleRu: "Она решила изучать морскую экологию, чтобы помогать защищать коралловые рифы.", contextTarget: "ecology" },
+      { id: 36, word: "environment", pos: "noun", ipa: "/ɪnˈvaɪrənmənt/", translation: "окружающая среда", exampleEn: "Small daily habits, like carrying a reusable cup, help protect the {environment}.", exampleRu: "Небольшие ежедневные привычки, например использование многоразовой кружки, помогают защищать окружающую среду.", contextTarget: "environment" },
+      { id: 37, word: "habitats", pos: "noun", ipa: "/ˈhæbɪtæts/", translation: "естественные среды обитания", exampleEn: "Expanding farmland often destroys the natural {habitats} of wild birds and mammals.", exampleRu: "Расширение сельскохозяйственных угодий часто разрушает естественные среды обитания диких птиц и млекопитающих.", contextTarget: "habitats" },
+      { id: 38, word: "acid rain", pos: "noun", ipa: "/ˌæsɪd ˈreɪn/", translation: "кислотный дождь", exampleEn: "Sulphur dioxide from coal plants reacts with water vapour to form {acid rain}.", exampleRu: "Диоксид серы с угольных электростанций вступает в реакцию с водяным паром, образуя кислотный дождь.", contextTarget: "acid rain" },
+      { id: 39, word: "changes in climate", pos: "noun", ipa: "/ˈtʃeɪndʒɪz ɪn ˈklaɪmət/", translation: "изменения климата", exampleEn: "Farmers are adapting their crops to cope with rapid {changes in climate}.", exampleRu: "Фермеры адаптируют свои культуры, чтобы справиться с быстрыми изменениями климата.", contextTarget: "changes in climate" },
+      { id: 40, word: "fossil fuels", pos: "noun", ipa: "/ˈfɒsl fjuːəlz/", translation: "ископаемое топливо", exampleEn: "Burning {fossil fuels} such as coal and oil releases large amounts of greenhouse gases.", exampleRu: "Сжигание ископаемого топлива, такого как уголь и нефть, высвобождает большое количество парниковых газов.", contextTarget: "fossil fuels" },
+      { id: 41, word: "gases", pos: "noun", ipa: "/ˈɡæsɪz/", translation: "газы", exampleEn: "Methane and carbon dioxide are heat-trapping {gases} that warm the atmosphere.", exampleRu: "Метан и углекислый газ — это удерживающие тепло газы, которые нагревают атмосферу.", contextTarget: "gases" },
+      { id: 42, word: "greenhouse effect", pos: "noun", ipa: "/ˈɡriːnhaʊs ɪˌfekt/", translation: "парниковый эффект", exampleEn: "Excess carbon in the air intensifies the {greenhouse effect} and raises global temperatures.", exampleRu: "Избыток углерода в воздухе усиливает парниковый эффект и повышает глобальную температуру.", contextTarget: "greenhouse effect" },
+      { id: 43, word: "pollution", pos: "noun", ipa: "/pəˈluːʃn/", translation: "загрязнение", exampleEn: "Air {pollution} in industrial cities can trigger asthma and other respiratory illnesses.", exampleRu: "Загрязнение воздуха в промышленных городах может провоцировать астму и другие респираторные заболевания.", contextTarget: "pollution" },
+      { id: 44, word: "ozone layer", pos: "noun", ipa: "/ˈəʊzəʊn ˌleɪə/", translation: "озоновый слой", exampleEn: "The {ozone layer} shields life on Earth from harmful ultraviolet radiation.", exampleRu: "Озоновый слой защищает жизнь на Земле от вредного ультрафиолетового излучения.", contextTarget: "ozone layer" },
+      { id: 45, word: "toxic waste", pos: "noun", ipa: "/ˈtɒksɪk weɪst/", translation: "токсичные отходы", exampleEn: "Factories face heavy fines if they dump {toxic waste} into local waterways.", exampleRu: "Фабрикам грозят крупные штрафы, если они сбрасывают токсичные отходы в местные водоёмы.", contextTarget: "toxic waste" },
+      { id: 46, word: "leach", pos: "verb", ipa: "/liːtʃ/", translation: "вымывать / просачиваться", exampleEn: "Harmful chemicals from unlined landfills can {leach} into groundwater after heavy rain.", exampleRu: "Вредные химикаты с необорудованных свалок могут просачиваться в грунтовые воды после сильных дождей.", contextTarget: "leach" },
+      { id: 47, word: "deforestation", pos: "noun", ipa: "/ˌdiːˌfɒrɪˈsteɪʃn/", translation: "вырубка лесов / обезлесение", exampleEn: "Rapid {deforestation} in the Amazon reduces the planet's ability to absorb carbon.", exampleRu: "Стремительная вырубка лесов в Амазонии снижает способность планеты поглощать углерод.", contextTarget: "deforestation" },
+      { id: 48, word: "wildlife", pos: "noun", ipa: "/ˈwaɪldlaɪf/", translation: "дикая природа", exampleEn: "The national park was created to protect native {wildlife} from poaching and logging.", exampleRu: "Национальный парк был создан для защиты местной дикой природы от браконьерства и вырубки лесов.", contextTarget: "wildlife" },
+      { id: 49, word: "ecosystems", pos: "noun", ipa: "/ˈiːkəʊˌsɪstəmz/", translation: "экосистемы", exampleEn: "Coral reefs are among the most diverse and fragile marine {ecosystems} on Earth.", exampleRu: "Коралловые рифы относятся к числу самых разнообразных и хрупких морских экосистем на Земле.", contextTarget: "ecosystems" },
+      { id: 50, word: "endangered species", pos: "noun", ipa: "/ɪnˈdeɪndʒəd ˈspiːʃiːz/", translation: "виды, находящиеся под угрозой исчезновения", exampleEn: "International treaties ban the trade of ivory and other products from {endangered species}.", exampleRu: "Международные договоры запрещают торговлю слоновой костью и другими товарами из видов, находящихся под угрозой исчезновения.", contextTarget: "endangered species" },
+      { id: 51, word: "extinction", pos: "noun", ipa: "/ɪkˈstɪŋkʃn/", translation: "вымирание", exampleEn: "Conservationists are working around the clock to save the snow leopard from {extinction}.", exampleRu: "Защитники природы работают круглосуточно, чтобы спасти снежного барса от вымирания.", contextTarget: "extinction" },
+      { id: 52, word: "genetic engineering", pos: "noun", ipa: "/dʒəˈnetɪk ˌendʒɪˈnɪərɪŋ/", translation: "генная инженерия", exampleEn: "Scientists use {genetic engineering} to develop crops that can survive severe droughts.", exampleRu: "Учёные используют генную инженерию для выведения культур, способных пережить сильную засуху.", contextTarget: "genetic engineering" },
+      { id: 53, word: "living organisms", pos: "noun", ipa: "/ˈlɪvɪŋ ˈɔːɡənɪzəmz/", translation: "живые организмы", exampleEn: "Every drop of healthy seawater is teeming with microscopic {living organisms}.", exampleRu: "Каждая капля здоровой морской воды кишит микроскопическими живыми организмами.", contextTarget: "living organisms" },
+      { id: 54, word: "dying out", pos: "phr. v.", ipa: "/ˌdaɪɪŋ ˈaʊt/", translation: "вымирание / вымирающий", exampleEn: "Several rare amphibian species are {dying out} due to habitat loss and disease.", exampleRu: "Несколько редких видов амфибий вымирают из-за утраты среды обитания и болезней.", contextTarget: "dying out" },
+      { id: 55, word: "wetlands", pos: "noun", ipa: "/ˈwetləndz/", translation: "водно-болотные угодья", exampleEn: "Coastal {wetlands} act as natural sponges that absorb storm surges and prevent flooding.", exampleRu: "Прибрежные водно-болотные угодья действуют как природные губки, поглощающие штормовые нагоны и предотвращающие наводнения.", contextTarget: "wetlands" },
+      { id: 56, word: "strains", pos: "noun", ipa: "/streɪnz/", translation: "штаммы / разновидности", exampleEn: "Researchers bred new {strains} of wheat resistant to fungal infections.", exampleRu: "Исследователи вывели новые разновидности пшеницы, устойчивые к грибковым инфекциям.", contextTarget: "strains" },
+      { id: 57, word: "alternative sources", pos: "noun", ipa: "/ɔːlˈtɜːnətɪv ˈsɔːsɪz/", translation: "альтернативные источники", exampleEn: "Countries are investing heavily in {alternative sources} of energy to reduce oil dependence.", exampleRu: "Страны активно инвестируют в альтернативные источники энергии, чтобы снизить зависимость от нефти.", contextTarget: "alternative sources" },
+      { id: 58, word: "nuclear waste", pos: "noun", ipa: "/ˈnjuːkliə weɪst/", translation: "радиоактивные отходы", exampleEn: "Safely storing {nuclear waste} for thousands of years remains a major engineering challenge.", exampleRu: "Безопасное хранение радиоактивных отходов на протяжении тысячелетий остаётся серьёзной инженерной задачей.", contextTarget: "nuclear waste" },
+      { id: 59, word: "research", pos: "noun/verb", ipa: "/rɪˈsɜːtʃ/", translation: "исследование / проводить исследования", exampleEn: "Universities receive grants to conduct {research} into clean battery technology.", exampleRu: "Университеты получают гранты на проведение исследований в области экологичных аккумуляторных технологий.", contextTarget: "research" },
+      { id: 60, word: "cut down on", pos: "phr. v.", ipa: "/kʌt ˈdaʊn ɒn/", translation: "сокращать / снижать потребление", exampleEn: "Our household is trying to {cut down on} single-use packaging by buying in bulk.", exampleRu: "Наша семья старается сократить использование одноразовой упаковки, покупая продукты на развес.", contextTarget: "cut down on" },
+      { id: 61, word: "pesticides", pos: "noun", ipa: "/ˈpestɪsaɪdz/", translation: "пестициды", exampleEn: "Excessive use of chemical {pesticides} harms bees and other vital pollinators.", exampleRu: "Чрезмерное использование химических пестицидов вредит пчёлам и другим важным опылителям.", contextTarget: "pesticides" },
+      { id: 62, word: "rush hour", pos: "noun", ipa: "/ˈrʌʃ aʊə/", translation: "час пик", exampleEn: "Leaving the office half an hour earlier helps me avoid the worst of the evening {rush hour}.", exampleRu: "Уход из офиса на полчаса раньше помогает мне избежать самого пика вечерних пробок.", contextTarget: "rush hour" },
+      { id: 63, word: "dramatic increase", pos: "noun", ipa: "/drəˈmætɪk ˈɪŋkriːs/", translation: "резкий рост / существенное увеличение", exampleEn: "The city recorded a {dramatic increase} in bicycle commuters after building protected lanes.", exampleRu: "В городе зафиксировали резкий рост числа велосипедистов после строительства защищённых велодорожек.", contextTarget: "dramatic increase" },
+      { id: 64, word: "polluting", pos: "adj", ipa: "/pəˈluːtɪŋ/", translation: "загрязняющий", exampleEn: "Older diesel engines are far more {polluting} than modern hybrid vehicles.", exampleRu: "Старые дизельные двигатели гораздо сильнее загрязняют среду, чем современные гибридные автомобили.", contextTarget: "polluting" },
+      { id: 65, word: "subsidized fares", pos: "noun", ipa: "/ˈsʌbsɪdaɪzd feəz/", translation: "субсидируемые тарифы / льготный проезд", exampleEn: "Students and pensioners enjoy {subsidized fares} on all local buses and trams.", exampleRu: "Студенты и пенсионеры пользуются льготным проездом на всех местных автобусах и трамваях.", contextTarget: "subsidized fares" },
+      { id: 66, word: "exhaust fumes", pos: "noun", ipa: "/ɪɡˈzɔːst fjuːmz/", translation: "выхлопные газы", exampleEn: "Standing next to idling traffic exposes pedestrians to toxic {exhaust fumes}.", exampleRu: "Нахождение рядом с машинами, стоящими в пробке с работающим двигателем, подвергает пешеходов воздействию токсичных выхлопных газов.", contextTarget: "exhaust fumes" },
+      { id: 67, word: "public transport", pos: "noun", ipa: "/ˌpʌblɪk ˈtrænspɔːt/", translation: "общественный транспорт", exampleEn: "Reliable and affordable {public transport} encourages people to leave their cars at home.", exampleRu: "Надёжный и доступный общественный транспорт побуждает людей оставлять машины дома.", contextTarget: "public transport" },
+      { id: 68, word: "switch to", pos: "phr. v.", ipa: "/swɪtʃ tuː/", translation: "переключаться на / переходить на", exampleEn: "Many households have decided to {switch to} green electricity tariffs this year.", exampleRu: "Многие домохозяйства решили перейти на «зелёные» тарифы на электроэнергию в этом году.", contextTarget: "switch to" },
+      { id: 69, word: "food chain", pos: "noun", ipa: "/ˈfuːd tʃeɪn/", translation: "пищевая цепь", exampleEn: "When top predators disappear, the entire {food chain} can become unstable.", exampleRu: "Когда исчезают высшие хищники, вся пищевая цепь может потерять устойчивость.", contextTarget: "food chain" },
+      { id: 70, word: "quality of life", pos: "noun", ipa: "/ˌkwɒləti əv ˈlaɪf/", translation: "качество жизни", exampleEn: "Clean air, safe parks, and short commutes greatly improve residents' {quality of life}.", exampleRu: "Чистый воздух, безопасные парки и короткая дорога на работу значительно повышают качество жизни горожан.", contextTarget: "quality of life" },
+      { id: 71, word: "traffic jams", pos: "noun", ipa: "/ˈtræfɪk dʒæmz/", translation: "дорожные пробки", exampleEn: "Roadworks on the main bridge caused massive {traffic jams} throughout the morning.", exampleRu: "Дорожные работы на главном мосту вызвали огромные дорожные пробки на протяжении всего утра.", contextTarget: "traffic jams" },
+      { id: 72, word: "staggered", pos: "adj", ipa: "/ˈstæɡəd/", translation: "ошеломлённый / расположенный в шахматном (уступчатом) порядке / распределённый по времени", exampleEn: "Companies introduced {staggered} working hours so not everyone travels at 9 a.m.", exampleRu: "Компании ввели распределённый по времени рабочий график, чтобы не все ехали на работу к 9 утра.", contextTarget: "staggered" },
+      { id: 73, word: "pristine", pos: "adj", ipa: "/ˈprɪstiːn/", translation: "чистый, нетронутый, безупречный", exampleEn: "Volunteers worked all weekend to restore the {pristine} beauty of the sandy beach.", exampleRu: "Волонтёры работали все выходные, чтобы вернуть песчаному пляжу его первозданную чистоту.", contextTarget: "pristine" },
+      { id: 74, word: "dumped", pos: "verb/adj", ipa: "/dʌmpt/", translation: "выброшенный, сброшенный", exampleEn: "Tonnes of plastic rubbish are illegally {dumped} into rivers every single day.", exampleRu: "Тонны пластикового мусора ежедневно незаконно сбрасываются в реки.", contextTarget: "dumped" },
+      { id: 75, word: "flecks", pos: "noun", ipa: "/fleks/", translation: "частички, крапинки, пятнышки", exampleEn: "Tiny coloured {flecks} of microplastic were visible in the sand under a magnifying glass.", exampleRu: "Крошечные цветные частички микропластика были видны в песке под увеличительным стеклом.", contextTarget: "flecks" },
+      { id: 76, word: "soiling", pos: "noun/verb", ipa: "/ˈsɔɪlɪŋ/", translation: "загрязнение, пачканье", exampleEn: "Oil leaks from passing ships are {soiling} the coastline and harming seabirds.", exampleRu: "Утечки нефти с проходящих судов загрязняют береговую линию и вредят морским птицам.", contextTarget: "soiling" },
+      { id: 77, word: "clogging", pos: "verb/adj", ipa: "/ˈklɒɡɪŋ/", translation: "засорение, закупоривание", exampleEn: "Discarded plastic bags were {clogging} the city drains during the heavy storm.", exampleRu: "Выброшенные пластиковые пакеты засоряли городские водостоки во время сильного ливня.", contextTarget: "clogging" },
+      { id: 78, word: "swamped", pos: "adj/verb", ipa: "/swɒmpt/", translation: "затопленный, заваленный (работой/делами)", exampleEn: "Low-lying coastal villages were {swamped} by seawater after the hurricane hit.", exampleRu: "Низменные прибрежные деревни были затоплены морской водой после удара урагана.", contextTarget: "swamped" },
+      { id: 79, word: "swirling", pos: "adj", ipa: "/ˈswɜːlɪŋ/", translation: "кружащийся, крутящийся, вихревой", exampleEn: "Huge patches of floating debris get trapped in {swirling} ocean gyres.", exampleRu: "Огромные скопления плавающего мусора попадают в вихревые океанические течения.", contextTarget: "swirling" },
+      { id: 80, word: "gobbled", pos: "verb", ipa: "/ˈɡɒbld/", translation: "сожранный, быстро проглоченный", exampleEn: "Sea turtles often mistake floating bags for jellyfish, and the plastic is quickly {gobbled} up.", exampleRu: "Морские черепахи часто принимают плавающие пакеты за медуз, и пластик быстро оказывается проглоченным.", contextTarget: "gobbled" },
+      { id: 81, word: "impose", pos: "verb", ipa: "/ɪmˈpəʊz/", translation: "налагать, навязывать, облагать (налогом)", exampleEn: "The government decided to {impose} a tax on non-recyclable plastic packaging.", exampleRu: "Правительство решило ввести налог на неперерабатываемую пластиковую упаковку.", contextTarget: "impose" },
+      { id: 82, word: "lethal", pos: "adj", ipa: "/ˈliːθl/", translation: "летальный", exampleEn: "Swallowing sharp fragments of plastic can prove {lethal} to marine mammals.", exampleRu: "Проглатывание острых осколков пластика может оказаться летальным для морских млекопитающих.", contextTarget: "lethal" },
+      { id: 83, word: "turquoise sea", pos: "noun", ipa: "/ˈtɜːkwɔɪz siː/", translation: "бирюзовое море", exampleEn: "Tourists flocked to the island to swim in the crystal-clear {turquoise sea}.", exampleRu: "Туристы съезжались на остров, чтобы поплавать в кристально чистом бирюзовом море.", contextTarget: "turquoise sea" },
+      { id: 84, word: "infinite number", pos: "noun", ipa: "/ˈɪnfɪnət ˈnʌmbə/", translation: "бесконечное количество", exampleEn: "Looking at the night sky, there seems to be an {infinite number} of stars.", exampleRu: "Глядя на ночное небо, кажется, что там бесконечное количество звёзд.", contextTarget: "infinite number" },
+      { id: 85, word: "grains of sand", pos: "noun", ipa: "/ˌɡreɪnz əv ˈsænd/", translation: "песчинки", exampleEn: "Microplastic pellets are now almost as common on some shores as {grains of sand}.", exampleRu: "Гранулы микропластика на некоторых берегах теперь встречаются почти так же часто, как песчинки.", contextTarget: "grains of sand" },
+      { id: 86, word: "food chain", pos: "noun", ipa: "/ˈfuːd tʃeɪn/", translation: "пищевая цепь", exampleEn: "Toxins absorbed by tiny plankton eventually move up the {food chain} to larger fish.", exampleRu: "Токсины, поглощённые крошечным планктоном, в конечном итоге поднимаются по пищевой цепи к более крупной рыбе.", contextTarget: "food chain" },
+      { id: 87, word: "mountain of rubbish", pos: "noun", ipa: "/ˈmaʊntɪn əv ˈrʌbɪʃ/", translation: "гора мусора", exampleEn: "Every music festival leaves behind a {mountain of rubbish} unless strict recycling is enforced.", exampleRu: "После каждого музыкального фестиваля остаётся гора мусора, если не организована строгая переработка.", contextTarget: "mountain of rubbish" },
+      { id: 88, word: "sea currents", pos: "noun", ipa: "/ˈsiː ˌkʌrənts/", translation: "морские течения", exampleEn: "Strong {sea currents} carry floating plastic thousands of miles from where it was discarded.", exampleRu: "Сильные морские течения уносят плавающий пластик за тысячи миль от места, где его выбросили.", contextTarget: "sea currents" },
+      { id: 89, word: "single-use water bottles", pos: "noun", ipa: "/ˌsɪŋɡl ˈjuːz ˈwɔːtə ˌbɒtlz/", translation: "одноразовые пластиковые бутылки", exampleEn: "Installing public refill stations helps cut down on {single-use water bottles}.", exampleRu: "Установка общественных станций для набора воды помогает сократить использование одноразовых пластиковых бутылок.", contextTarget: "single-use water bottles" },
+      { id: 90, word: "throwaway society", pos: "noun", ipa: "/ˈθrəʊəweɪ səˌsaɪəti/", translation: "общество расточителей / потребителей", exampleEn: "Repair cafés challenge our {throwaway society} by teaching people how to fix broken appliances.", exampleRu: "Ремонтные кафе бросают вызов обществу потребителей, обучая людей чинить сломанную технику.", contextTarget: "throwaway society" },
+      { id: 91, word: "glacier", pos: "noun", ipa: "/ˈɡlæsiə/", translation: "ледник", exampleEn: "Scientists measured how fast the alpine {glacier} has shrunk over the past twenty years.", exampleRu: "Учёные измерили, насколько быстро альпийский ледник уменьшился за последние двадцать лет.", contextTarget: "glacier" },
+      { id: 92, word: "drought", pos: "noun", ipa: "/draʊt/", translation: "засуха", exampleEn: "A prolonged summer {drought} left reservoirs half empty and ruined the wheat harvest.", exampleRu: "Продолжительная летняя засуха оставила водохранилища полупустыми и погубила урожай пшеницы.", contextTarget: "drought" },
+      { id: 93, word: "soil erosion", pos: "noun", ipa: "/ˈsɔɪl ɪˌrəʊʒn/", translation: "разрушение почвы (эрозия из-за засухи)", exampleEn: "Tree roots hold the earth together and prevent {soil erosion} on steep hillsides.", exampleRu: "Корни деревьев удерживают землю и предотвращают эрозию почвы на крутых склонах.", contextTarget: "soil erosion" },
+      { id: 94, word: "alter", pos: "verb", ipa: "/ˈɔːltə/", translation: "менять / модифицировать", exampleEn: "Human activity continues to {alter} landscapes and weather patterns around the globe.", exampleRu: "Деятельность человека продолжает менять ландшафты и погодные условия по всему миру.", contextTarget: "alter" },
+      { id: 95, word: "famine", pos: "noun", ipa: "/ˈfæmɪn/", translation: "голод", exampleEn: "Repeated crop failures caused by extreme weather can trigger widespread {famine}.", exampleRu: "Повторяющиеся неурожаи, вызванные экстремальной погодой, могут спровоцировать массовый голод.", contextTarget: "famine" },
+      { id: 96, word: "nurdle", pos: "noun", ipa: "/ˈnɜːdl/", translation: "гранула первичного пластика", exampleEn: "Each tiny {nurdle} washed up on the beach is raw industrial resin used to make plastic goods.", exampleRu: "Каждая крошечная гранула первичного пластика, выброшенная на пляж, — это промышленное сырьё для производства пластиковых изделий.", contextTarget: "nurdle" },
+      { id: 97, word: "retreat", pos: "verb", ipa: "/rɪˈtriːt/", translation: "отступать (о берегах, ледниках)", exampleEn: "Warmer temperatures have caused mountain glaciers to {retreat} higher up the valleys.", exampleRu: "Потепление привело к тому, что горные ледники начали отступать выше в долины.", contextTarget: "retreat" },
+      { id: 98, word: "possibly", pos: "adv", ipa: "/ˈpɒsəbli/", translation: "возможно / может быть", exampleEn: "This summer could {possibly} be the hottest on record in southern Europe.", exampleRu: "Это лето, возможно, станет самым жарким за всю историю наблюдений в Южной Европе.", contextTarget: "possibly" },
+      { id: 99, word: "thoughtfully", pos: "adv", ipa: "/ˈθɔːtfəli/", translation: "задумчиво / вдумчиво (медленно и осторожно)", exampleEn: "The architect designed the eco-village {thoughtfully} so every home receives natural sunlight.", exampleRu: "Архитектор вдумчиво спроектировал экопосёлок так, чтобы каждый дом получал естественный солнечный свет.", contextTarget: "thoughtfully" },
+      { id: 100, word: "generally", pos: "adv", ipa: "/ˈdʒenrəli/", translation: "в основном", exampleEn: "Public support for renewable energy is {generally} strong across all age groups.", exampleRu: "Общественная поддержка возобновляемой энергетики в основном высока среди всех возрастных групп.", contextTarget: "generally" },
+      { id: 101, word: "mostly", pos: "adv", ipa: "/ˈməʊstli/", translation: "в основном / главным образом", exampleEn: "The island's electricity is generated {mostly} from geothermal and hydroelectric stations.", exampleRu: "Электроэнергия на острове вырабатывается в основном геотермальными и гидроэлектростанциями.", contextTarget: "mostly" },
+      { id: 102, word: "comparatively", pos: "adv", ipa: "/kəmˈpærətɪvli/", translation: "сравнительно / относительно", exampleEn: "Cycling is a {comparatively} cheap and clean way to commute in flat cities.", exampleRu: "Езда на велосипеде — сравнительно дешёвый и экологичный способ добираться на работу в равнинных городах.", contextTarget: "comparatively" },
+      { id: 103, word: "intentionally", pos: "adv", ipa: "/ɪnˈtenʃənəli/", translation: "намеренно (с какой-то целью)", exampleEn: "Part of the meadow was {intentionally} left unmown to provide shelter for butterflies.", exampleRu: "Часть луга намеренно оставили нескошенной, чтобы обеспечить укрытие для бабочек.", contextTarget: "intentionally" },
+      { id: 104, word: "deliberately", pos: "adv", ipa: "/dɪˈlɪbərətli/", translation: "умышленно (обдуманно, со скрупулёзным подходом)", exampleEn: "The company was fined for {deliberately} hiding the true level of its factory emissions.", exampleRu: "Компанию оштрафовали за то, что она умышленно скрывала реальный уровень выбросов своего завода.", contextTarget: "deliberately" },
+      { id: 105, word: "mainly", pos: "adv", ipa: "/ˈmeɪnli/", translation: "главным образом / в основном", exampleEn: "Smog in the valley is caused {mainly} by winter heating and heavy road traffic.", exampleRu: "Смог в долине вызван главным образом зимним отоплением и интенсивным дорожным движением.", contextTarget: "mainly" },
+      { id: 106, word: "normally", pos: "adv", ipa: "/ˈnɔːməli/", translation: "обычно / нормально", exampleEn: "Migratory birds {normally} arrive at the lake in early April, though warm weather brings them sooner.", exampleRu: "Перелётные птицы обычно прилетают на озеро в начале апреля, хотя тёплая погода приводит их раньше.", contextTarget: "normally" },
+      { id: 107, word: "perhaps", pos: "adv", ipa: "/pəˈhæps/", translation: "возможно / пожалуй", exampleEn: "Reforestation is {perhaps} the simplest natural tool we have for capturing carbon.", exampleRu: "Восстановление лесов — пожалуй, самый простой природный инструмент улавливания углерода.", contextTarget: "perhaps" },
+      { id: 108, word: "relatively", pos: "adv", ipa: "/ˈrelətɪvli/", translation: "относительно / сравнительно", exampleEn: "Installing roof insulation is a {relatively} inexpensive way to lower winter heating bills.", exampleRu: "Утепление крыши — относительно недорогой способ снизить зимние счета за отопление.", contextTarget: "relatively" },
+      { id: 109, word: "slowly and carefully", pos: "adv. phr.", ipa: "/ˈsləʊli ənd ˈkeəfəli/", translation: "медленно и осторожно", exampleEn: "The biologist approached the nesting birds {slowly and carefully} so as not to startle them.", exampleRu: "Биолог приближался к гнездящимся птицам медленно и осторожно, чтобы не спугнуть их.", contextTarget: "slowly and carefully" },
+      { id: 110, word: "devastating", pos: "adj", ipa: "/ˈdevəsteɪtɪŋ/", translation: "опустошительный / разрушительный", exampleEn: "Wildfires had a {devastating} impact on the region's forests and wildlife.", exampleRu: "Лесные пожары оказали опустошительное воздействие на леса и дикую природу региона.", contextTarget: "devastating" },
+      { id: 111, word: "algae", pos: "noun", ipa: "/ˈælɡiː/", translation: "водоросли", exampleEn: "Warm water and agricultural runoff can trigger toxic blooms of {algae} in lakes.", exampleRu: "Тёплая вода и сельскохозяйственные стоки могут вызывать токсичное цветение водорослей в озёрах.", contextTarget: "algae" },
+      { id: 112, word: "ice caps", pos: "noun", ipa: "/ˈaɪs kæps/", translation: "ледниковые шапки / ледниковые покровы", exampleEn: "Melting polar {ice caps} reflect less sunlight back into space, accelerating global warming.", exampleRu: "Тающие полярные ледниковые шапки отражают меньше солнечного света обратно в космос, ускоряя глобальное потепление.", contextTarget: "ice caps" },
+      { id: 113, word: "ice sheets", pos: "noun", ipa: "/ˈaɪs ʃiːts/", translation: "ледяные щиты / покровные ледники", exampleEn: "The Greenland and Antarctic {ice sheets} hold the vast majority of Earth's fresh water.", exampleRu: "Гренландский и Антарктический ледяные щиты содержат подавляющую часть пресной воды Земли.", contextTarget: "ice sheets" },
+      { id: 114, word: "reservoir", pos: "noun", ipa: "/ˈrezəvwɑː/", translation: "водохранилище / резервуар / скопление", exampleEn: "Geologists detected a vast underground {reservoir} of magma beneath the volcanic caldera.", exampleRu: "Геологи обнаружили огромный подземный резервуар магмы под вулканической кальдерой.", contextTarget: "reservoir" },
+      { id: 115, word: "molten", pos: "adj", ipa: "/ˈməʊltən/", translation: "расплавленный", exampleEn: "During an eruption, {molten} rock rises from deep inside the Earth to the surface.", exampleRu: "Во время извержения расплавленная порода поднимается из глубин Земли на поверхность.", contextTarget: "molten" },
+      { id: 116, word: "superplume", pos: "noun", ipa: "/ˈsuːpəpluːm/", translation: "суперплюм (гигантский магматический плюм)", exampleEn: "A massive mantle {superplume} feeds heat toward the crust beneath Yellowstone.", exampleRu: "Гигантский мантийный суперплюм подаёт тепло к земной коре под Йеллоустоуном.", contextTarget: "superplume" },
+      { id: 117, word: "beneath", pos: "prep", ipa: "/bɪˈniːθ/", translation: "под / ниже", exampleEn: "Tectonic plates shift slowly deep {beneath} the ocean floor.", exampleRu: "Тектонические плиты медленно движутся глубоко под дном океана.", contextTarget: "beneath" },
+      { id: 118, word: "chamber", pos: "noun", ipa: "/ˈtʃeɪmbə/", translation: "камера / очаг (например, магматический)", exampleEn: "Pressure builds up inside the magma {chamber} before a volcano erupts.", exampleRu: "Давление нарастает внутри магматического очага перед извержением вулкана.", contextTarget: "chamber" },
+      { id: 119, word: "roughly", pos: "adv", ipa: "/ˈrʌfli/", translation: "приблизительно / примерно", exampleEn: "The underground magma body is {roughly} fifty miles long and twenty miles wide.", exampleRu: "Подземное магматическое тело составляет примерно пятьдесят миль в длину и двадцать миль в ширину.", contextTarget: "roughly" },
+      { id: 120, word: "dimensions", pos: "noun", ipa: "/daɪˈmenʃnz/", translation: "размеры / габариты / измерения", exampleEn: "Seismic imaging helped scientists map the exact {dimensions} of the hidden cavern.", exampleRu: "Сейсмическая съёмка помогла учёным определить точные размеры скрытой полости.", contextTarget: "dimensions" },
+      { id: 121, word: "to exert", pos: "verb", ipa: "/tʊ ɪɡˈzɜːt/", translation: "оказывать (давление, влияние) / прилагать (усилия)", exampleEn: "Rising magma continues {to exert} upward pressure on the overlying rock layers.", exampleRu: "Поднимающаяся магма продолжает оказывать давление снизу вверх на вышележащие слои породы.", contextTarget: "to exert" },
+      { id: 122, word: "crust", pos: "noun", ipa: "/krʌst/", translation: "земная кора / корка", exampleEn: "Earthquakes usually occur along fault lines where the Earth's {crust} fractures.", exampleRu: "Землетрясения обычно происходят вдоль линий разломов, где трескается земная кора.", contextTarget: "crust" },
+      { id: 123, word: "headquarter", pos: "noun/verb", ipa: "/ˌhedˈkwɔːtə/", translation: "штаб-квартира / размещать штаб-квартиру", exampleEn: "The environmental agency chose to {headquarter} its research team near the national park.", exampleRu: "Природоохранное агентство решило разместить штаб-квартиру своей исследовательской группы рядом с национальным парком.", contextTarget: "headquarter" },
+      { id: 124, word: "shrug", pos: "noun/verb", ipa: "/ʃrʌɡ/", translation: "пожатие плечами / пожать плечами", exampleEn: "When asked when the next eruption might happen, the geologist gave a cautious {shrug}.", exampleRu: "Когда геолога спросили, когда может произойти следующее извержение, он осторожно пожал плечами.", contextTarget: "shrug" },
+      { id: 125, word: "swarm", pos: "noun", ipa: "/swɔːm/", translation: "рой / стая / рой землетрясений (сейсмический рой)", exampleEn: "Sensors recorded a {swarm} of hundreds of minor earthquakes over a single week.", exampleRu: "Датчики зафиксировали сейсмический рой из сотен слабых землетрясений всего за одну неделю.", contextTarget: "swarm" },
+      { id: 126, word: "steam vents", pos: "noun", ipa: "/ˈstiːm vents/", translation: "паровые венты / выходы пара / фумаролы", exampleEn: "Clouds of white vapour rose steadily from {steam vents} across the geothermal field.", exampleRu: "Клубы белого пара непрерывно поднимались из выходов пара по всему геотермальному полю.", contextTarget: "steam vents" },
+      { id: 127, word: "precursor", pos: "noun", ipa: "/priːˈkɜːsə/", translation: "предвестник / предшественник", exampleEn: "Sudden ground swelling can be an early {precursor} of volcanic activity.", exampleRu: "Внезапное поднятие грунта может быть ранним предвестником вулканической активности.", contextTarget: "precursor" },
+      { id: 128, word: "narrow", pos: "adj/verb", ipa: "/ˈnærəʊ/", translation: "узкий / сужать", exampleEn: "New satellite data helped geologists {narrow} down the exact location of the fault.", exampleRu: "Новые спутниковые данные помогли геологам сузить точное местоположение разлома.", contextTarget: "narrow" },
+      { id: 129, word: "constraints", pos: "noun", ipa: "/kənˈstreɪnts/", translation: "ограничения / рамки", exampleEn: "Strict planning {constraints} prevent developers from building inside protected wildlife zones.", exampleRu: "Жёсткие градостроительные ограничения не позволяют застройщикам вести строительство внутри охраняемых природных зон.", contextTarget: "constraints" },
+      { id: 130, word: "onshore", pos: "adj/adv", ipa: "/ˈɒnʃɔː/", translation: "сухопутный / на суше / прибрежный", exampleEn: "Building {onshore} wind turbines is generally cheaper than installing them out at sea.", exampleRu: "Строительство сухопутных ветротурбин, как правило, обходится дешевле, чем их установка в море.", contextTarget: "onshore" },
+      { id: 131, word: "eyesores", pos: "noun", ipa: "/ˈaɪsɔːz/", translation: "уродливые объекты / то, что мозолит глаза", exampleEn: "Some local residents complained that giant pylons on the hillside would be {eyesores}.", exampleRu: "Некоторые местные жители жаловались, что гигантские опоры на склоне холма будут портить вид.", contextTarget: "eyesores" },
+      { id: 132, word: "continent", pos: "noun", ipa: "/ˈkɒntɪnənt/", translation: "континент / материк", exampleEn: "Antarctica is the coldest, driest, and windiest {continent} on Earth.", exampleRu: "Антарктида — самый холодный, сухой и ветреный континент на Земле.", contextTarget: "continent" },
+      { id: 133, word: "factors", pos: "noun", ipa: "/ˈfæktəz/", translation: "факторы / условия", exampleEn: "Temperature, rainfall, and soil quality are key {factors} determining where forests grow.", exampleRu: "Температура, количество осадков и качество почвы — ключевые факторы, определяющие, где растут леса.", contextTarget: "factors" },
+      { id: 134, word: "widespread", pos: "adj", ipa: "/ˈwaɪdspred/", translation: "широко распространённый / повсеместный", exampleEn: "There is {widespread} agreement among scientists that urgent action is needed on climate change.", exampleRu: "Среди учёных существует широко распространённое согласие в том, что необходимы срочные меры по борьбе с изменением климата.", contextTarget: "widespread" },
+      { id: 135, word: "forestry", pos: "noun", ipa: "/ˈfɒrɪstri/", translation: "лесное хозяйство / лесоводство", exampleEn: "Sustainable {forestry} ensures that new trees are planted whenever mature timber is harvested.", exampleRu: "Устойчивое лесное хозяйство гарантирует посадку новых деревьев всякий раз при заготовке спелой древесины.", contextTarget: "forestry" },
+      { id: 136, word: "ignoring", pos: "verb", ipa: "/ɪɡˈnɔːrɪŋ/", translation: "игнорирование / игнорируя", exampleEn: "Companies risk severe environmental damage by {ignoring} safety regulations.", exampleRu: "Компании рискуют нанести серьёзный ущерб окружающей среде, игнорируя правила безопасности.", contextTarget: "ignoring" },
+      { id: 137, word: "timber", pos: "noun", ipa: "/ˈtɪmbə/", translation: "древесина / лесоматериалы", exampleEn: "Certified {timber} comes from responsibly managed forests rather than illegal logging.", exampleRu: "Сертифицированная древесина поступает из ответственно управляемых лесов, а не от незаконных рубок.", contextTarget: "timber" },
+      { id: 138, word: "ecological balance", pos: "noun", ipa: "/ˌiːkəˈlɒdʒɪkl ˈbæləns/", translation: "экологический баланс / экологическое равновесие", exampleEn: "Introducing non-native predators can easily upset the delicate {ecological balance} of an island.", exampleRu: "Завоз чужеродных хищников может легко нарушить хрупкий экологический баланс острова.", contextTarget: "ecological balance" },
+      { id: 139, word: "substantial", pos: "adj", ipa: "/səbˈstænʃl/", translation: "существенный / значительный", exampleEn: "The city made a {substantial} investment in electric buses and solar-powered stations.", exampleRu: "Город вложил существенные средства в электробусы и станции на солнечных батареях.", contextTarget: "substantial" },
+      { id: 140, word: "safeguards", pos: "noun", ipa: "/ˈseɪfɡɑːdz/", translation: "меры предосторожности / гарантии безопасности / защитные меры", exampleEn: "Environmental {safeguards} must be in place before any drilling begins near the coast.", exampleRu: "Защитные меры должны быть приняты до начала любого бурения вблизи побережья.", contextTarget: "safeguards" },
+      { id: 141, word: "condemned", pos: "verb/adj", ipa: "/kənˈdemd/", translation: "осуждённый / приговорённый / признанный непригодным", exampleEn: "Environmental groups strongly {condemned} the decision to allow logging in the reserve.", exampleRu: "Природоохранные организации резко осудили решение разрешить вырубку леса в заповеднике.", contextTarget: "condemned" },
+      { id: 142, word: "commitments", pos: "noun", ipa: "/kəˈmɪtmənts/", translation: "обязательства / приверженность", exampleEn: "World leaders signed formal {commitments} to cut carbon emissions by half within a decade.", exampleRu: "Мировые лидеры подписали официальные обязательства сократить выбросы углерода вдвое в течение десятилетия.", contextTarget: "commitments" },
+      { id: 143, word: "put forward", pos: "phr. v.", ipa: "/pʊt ˈfɔːwəd/", translation: "выдвинутый / предложенный (о предложении, идее)", exampleEn: "Scientists {put forward} an ambitious plan to restore half a million hectares of peatland.", exampleRu: "Учёные выдвинули амбициозный план по восстановлению полумиллиона гектаров торфяников.", contextTarget: "put forward" },
+      { id: 144, word: "experts", pos: "noun", ipa: "/ˈekspɜːts/", translation: "эксперты / специалисты", exampleEn: "Climate {experts} warn that heatwaves will become more frequent if emissions keep rising.", exampleRu: "Климатические эксперты предупреждают, что волны жары станут более частыми, если выбросы продолжат расти.", contextTarget: "experts" },
+      { id: 145, word: "reductions", pos: "noun", ipa: "/rɪˈdʌkʃnz/", translation: "сокращения / уменьшения / снижения", exampleEn: "Achieving deep {reductions} in industrial waste requires redesigning manufacturing processes.", exampleRu: "Достижение существенного сокращения промышленных отходов требует перестройки производственных процессов.", contextTarget: "reductions" },
+      { id: 146, word: "discoloration", pos: "noun", ipa: "/dɪsˌkʌləˈreɪʃn/", translation: "обесцвечивание / изменение цвета / потемнение", exampleEn: "Pollution in the river caused noticeable {discoloration} of the water near the factory.", exampleRu: "Загрязнение реки вызвало заметное изменение цвета воды рядом с фабрикой.", contextTarget: "discoloration" },
+      { id: 147, word: "wide-ranging", pos: "adj", ipa: "/ˌwaɪd ˈreɪndʒɪŋ/", translation: "широкого охвата / обширный / разнообразный", exampleEn: "The report proposed {wide-ranging} reforms covering transport, energy, and agriculture.", exampleRu: "В докладе были предложены масштабные реформы, охватывающие транспорт, энергетику и сельское хозяйство.", contextTarget: "wide-ranging" },
+      { id: 148, word: "responded", pos: "verb", ipa: "/rɪˈspɒndɪd/", translation: "ответил / отреагировал", exampleEn: "Local residents {responded} enthusiastically to the free tree-planting campaign.", exampleRu: "Местные жители с энтузиазмом откликнулись на бесплатную кампанию по посадке деревьев.", contextTarget: "responded" },
+      { id: 149, word: "backyard", pos: "noun", ipa: "/ˌbækˈjɑːd/", translation: "задний двор", exampleEn: "They set up a compost bin and bird feeders in their {backyard}.", exampleRu: "Они установили компостный ящик и кормушки для птиц на своём заднем дворе.", contextTarget: "backyard" },
+      { id: 150, word: "woodland", pos: "noun", ipa: "/ˈwʊdlənd/", translation: "лесистая местность / лес", exampleEn: "Ancient {woodland} is home to hundreds of species of fungi, insects, and birds.", exampleRu: "Древняя лесистая местность является домом для сотен видов грибов, насекомых и птиц.", contextTarget: "woodland" },
+      { id: 151, word: "vicious", pos: "adj", ipa: "/ˈvɪʃəs/", translation: "свирепый / жестокий / злобный", exampleEn: "Contrary to old myths, gorillas are peaceful animals rather than {vicious} monsters.", exampleRu: "Вопреки старым мифам, гориллы — миролюбивые животные, а не свирепые чудовища.", contextTarget: "vicious" },
+      { id: 152, word: "savage", pos: "adj", ipa: "/ˈsævɪdʒ/", translation: "дикий / жестокий / свирепый", exampleEn: "Early explorers mistakenly described the mountain apes as {savage} beasts.", exampleRu: "Первые исследователи ошибочно описывали горных обезьян как свирепых зверей.", contextTarget: "savage" },
+      { id: 153, word: "square miles", pos: "noun", ipa: "/ˌskweə ˈmaɪlz/", translation: "квадратные мили", exampleEn: "The protected forest reserve covers more than three hundred {square miles}.", exampleRu: "Охраняемый лесной заповедник занимает более трёхсот квадратных миль.", contextTarget: "square miles" },
+      { id: 154, word: "inhabit", pos: "verb", ipa: "/ɪnˈhæbɪt/", translation: "населять / жить (на какой-то территории)", exampleEn: "Mountain gorillas {inhabit} the misty cloud forests of central Africa.", exampleRu: "Горные гориллы населяют туманные горные леса Центральной Африки.", contextTarget: "inhabit" },
+      { id: 155, word: "slopes", pos: "noun", ipa: "/sləʊps/", translation: "склоны (гор или холмов)", exampleEn: "Dense bamboo forests grow along the steep {slopes} of the volcanic mountains.", exampleRu: "Густые бамбуковые леса растут вдоль крутых склонов вулканических гор.", contextTarget: "slopes" },
+      { id: 156, word: "volcanoes", pos: "noun", ipa: "/vɒlˈkeɪnəʊz/", translation: "вулканы", exampleEn: "The Virunga Mountains consist of a chain of dormant and active {volcanoes}.", exampleRu: "Горы Вирунга представляют собой цепь спящих и действующих вулканов.", contextTarget: "volcanoes" },
+      { id: 157, word: "area", pos: "noun", ipa: "/ˈeəriə/", translation: "область / зона / площадь / территория", exampleEn: "Rangers patrol the {area} daily to remove snares set by poachers.", exampleRu: "Егеря ежедневно патрулируют территорию, чтобы убирать силки, расставленные браконьерами.", contextTarget: "area" },
+      { id: 158, word: "view", pos: "noun", ipa: "/vjuː/", translation: "вид / точка зрения / пейзаж", exampleEn: "From the ridge, hikers enjoyed a breathtaking {view} across the misty valley.", exampleRu: "С горного хребта туристам открывался захватывающий вид на туманную долину.", contextTarget: "view" },
+      { id: 159, word: "fierce", pos: "adj", ipa: "/fɪəs/", translation: "свирепый / яростный / лютый", exampleEn: "A silverback male may put on a {fierce} display to protect his family group.", exampleRu: "Самец-вожак может устроить грозную демонстрацию силы, чтобы защитить свою семейную группу.", contextTarget: "fierce" },
+      { id: 160, word: "approach", pos: "verb/noun", ipa: "/əˈprəʊtʃ/", translation: "приближаться / подход", exampleEn: "Visitors are instructed never to {approach} wild gorillas closer than seven metres.", exampleRu: "Посетителям строго запрещено приближаться к диким гориллам ближе чем на семь метров.", contextTarget: "approach" },
+      { id: 161, word: "gentleness", pos: "noun", ipa: "/ˈdʒentlnəs/", translation: "мягкость / доброта / кротость", exampleEn: "Researchers were amazed by the {gentleness} giant silverbacks show toward tiny infants.", exampleRu: "Исследователи были поражены тем, какую мягкость огромные самцы проявляют по отношению к малышам.", contextTarget: "gentleness" },
+      { id: 162, word: "intelligence", pos: "noun", ipa: "/ɪnˈtelɪdʒəns/", translation: "интеллект / ум / смышлёность", exampleEn: "Great apes display remarkable {intelligence} when solving problems and using tools.", exampleRu: "Человекообразные обезьяны проявляют поразительный интеллект при решении задач и использовании орудий.", contextTarget: "intelligence" },
+      { id: 163, word: "embarrassed", pos: "adj", ipa: "/ɪmˈbærəst/", translation: "смущённый / растерянный", exampleEn: "When a young gorilla slips while climbing, it often looks almost {embarrassed}.", exampleRu: "Когда молодой детёныш гориллы поскальзывается во время лазания, он часто выглядит почти смущённым.", contextTarget: "embarrassed" },
+      { id: 164, word: "bamboo shoots", pos: "noun", ipa: "/ˌbæmˈbuː ʃuːts/", translation: "побеги бамбука", exampleEn: "Tender {bamboo shoots} form a major part of the mountain gorilla's seasonal diet.", exampleRu: "Нежные побеги бамбука составляют значительную часть сезонного рациона горных горилл.", contextTarget: "bamboo shoots" },
+      { id: 165, word: "thoughtfully", pos: "adv", ipa: "/ˈθɔːtfəli/", translation: "задумчиво / вдумчиво", exampleEn: "The gorilla sat quietly chewing a stem and staring {thoughtfully} into the forest.", exampleRu: "Горилла сидела, спокойно жуя стебель и задумчиво глядя вглубь леса.", contextTarget: "thoughtfully" },
+      { id: 166, word: "thistles", pos: "noun", ipa: "/ˈθɪslz/", translation: "чертополох / репейник (колючие растения)", exampleEn: "Gorillas skillfully strip the prickly leaves off wild {thistles} before eating the stems.", exampleRu: "Гориллы искусно обдирают колючие листья с дикого чертополоха, прежде чем съесть стебли.", contextTarget: "thistles" },
+      { id: 167, word: "observers", pos: "noun", ipa: "/əbˈzɜːvəz/", translation: "наблюдатели", exampleEn: "Silent {observers} took detailed notes on how the gorilla family communicated.", exampleRu: "Молчаливые наблюдатели вели подробные записи о том, как общается семья горилл.", contextTarget: "observers" },
+      { id: 168, word: "suffer", pos: "verb", ipa: "/ˈsʌfə/", translation: "страдать / испытывать (боль, трудности)", exampleEn: "Wild primates can {suffer} from human respiratory illnesses if tourists come too close.", exampleRu: "Дикие приматы могут страдать от человеческих респираторных заболеваний, если туристы подходят слишком близко.", contextTarget: "suffer" },
+      { id: 169, word: "encourage", pos: "verb", ipa: "/ɪnˈkʌrɪdʒ/", translation: "поощрять / поддерживать / ободрять", exampleEn: "Conservation programs {encourage} local communities to take part in wildlife protection.", exampleRu: "Природоохранные программы поощряют участие местных сообществ в защите дикой природы.", contextTarget: "encourage" },
+      { id: 170, word: "break out", pos: "phr. v.", ipa: "/breɪk ˈaʊt/", translation: "разразиться / вспыхнуть / вырваться", exampleEn: "Whenever conflict threatens to {break out} in the region, park rangers work to protect the animals.", exampleRu: "Всякий раз, когда в регионе грозит вспыхнуть конфликт, егеря парка делают всё для защиты животных.", contextTarget: "break out" },
+      { id: 171, word: "force", pos: "noun/verb", ipa: "/fɔːs/", translation: "сила / принуждение / заставлять", exampleEn: "Loss of forest can {force} wild animals to enter farmland in search of food.", exampleRu: "Утрата леса может заставить диких животных выходить на сельскохозяйственные угодья в поисках пищи.", contextTarget: "force" },
+      { id: 172, word: "staff", pos: "noun", ipa: "/stɑːf/", translation: "персонал / сотрудники / штат", exampleEn: "Dedicated park {staff} monitor the health of every gorilla family throughout the year.", exampleRu: "Преданные своему делу сотрудники парка круглый год следят за здоровьем каждой семьи горилл.", contextTarget: "staff" },
+      { id: 173, word: "awareness", pos: "noun", ipa: "/əˈweənəs/", translation: "осведомлённость / осознанность", exampleEn: "Documentaries have raised global {awareness} about the plight of endangered primates.", exampleRu: "Документальные фильмы повысили мировую осведомлённость о бедственном положении вымирающих приматов.", contextTarget: "awareness" },
+      { id: 174, word: "endangered", pos: "adj", ipa: "/ɪnˈdeɪndʒəd/", translation: "находящийся под угрозой (вымирания)", exampleEn: "Thanks to strict protection, numbers of this {endangered} species are slowly recovering.", exampleRu: "Благодаря строгой охране численность этого вида, находящегося под угрозой вымирания, медленно восстанавливается.", contextTarget: "endangered" },
+      { id: 175, word: "train", pos: "verb/noun", ipa: "/treɪn/", translation: "тренировать / обучать / поезд", exampleEn: "Conservation charities {train} former poachers to work as paid wildlife trackers.", exampleRu: "Природоохранные организации обучают бывших браконьеров работе оплачиваемых следопытов.", contextTarget: "train" },
+      { id: 176, word: "existence", pos: "noun", ipa: "/ɪɡˈzɪstəns/", translation: "существование / бытие", exampleEn: "Habitat destruction threatens the very {existence} of thousands of forest species.", exampleRu: "Разрушение среды обитания ставит под угрозу само существование тысяч лесных видов.", contextTarget: "existence" },
+      { id: 177, word: "reinvest", pos: "verb", ipa: "/ˌriːɪnˈvest/", translation: "реинвестировать (вкладывать прибыль заново)", exampleEn: "Eco-lodges {reinvest} tourism revenue into local schools, clinics, and anti-poaching patrols.", exampleRu: "Эко-отели реинвестируют доходы от туризма в местные школы, клиники и патрули по борьбе с браконьерством.", contextTarget: "reinvest" },
+      { id: 178, word: "survival", pos: "noun", ipa: "/səˈvaɪvl/", translation: "выживание", exampleEn: "Preserving intact mountain forests is essential for the long-term {survival} of gorillas.", exampleRu: "Сохранение нетронутых горных лесов необходимо для долгосрочного выживания горилл.", contextTarget: "survival" },
+      { id: 179, word: "desperately", pos: "adv", ipa: "/ˈdespərətli/", translation: "отчаянно / безнадёжно / крайне сильно", exampleEn: "Many island ecosystems {desperately} need funding to remove invasive species.", exampleRu: "Многие островные экосистемы отчаянно нуждаются в финансировании для борьбы с инвазивными видами.", contextTarget: "desperately" },
+      { id: 180, word: "remove", pos: "verb", ipa: "/rɪˈmuːv/", translation: "удалять / убирать / устранять", exampleEn: "Patrol teams walk miles each day to find and {remove} illegal wire traps.", exampleRu: "Патрульные группы проходят милю за милей каждый день, чтобы находить и убирать незаконные проволочные ловушки.", contextTarget: "remove" },
+      { id: 181, word: "tribes", pos: "noun", ipa: "/traɪbz/", translation: "племена", exampleEn: "Indigenous {tribes} have lived in harmony with the rainforest for countless generations.", exampleRu: "Коренные племена жили в гармонии с тропическим лесом на протяжении бесчисленных поколений.", contextTarget: "tribes" },
+      { id: 182, word: "in a sense", pos: "phrase", ipa: "/ɪn ə ˈsens/", translation: "в некотором смысле / в известном смысле", exampleEn: "Responsible tourists become, {in a sense}, ambassadors for wildlife conservation when they return home.", exampleRu: "Ответственные туристы становятся, в некотором смысле, послами охраны природы, когда возвращаются домой.", contextTarget: "in a sense" },
+      { id: 183, word: "clownish", pos: "adj", ipa: "/ˈklaʊnɪʃ/", translation: "дурачащийся / шутовской / клоунский", exampleEn: "Young gorillas love tumbling down slopes in playful, {clownish} games.", exampleRu: "Молодые гориллы обожают кувыркаться со склонов в весёлых, шутовских играх.", contextTarget: "clownish" },
+      { id: 184, word: "conservation group", pos: "noun", ipa: "/ˌkɒnsəˈveɪʃn ɡruːp/", translation: "природоохранная группа", exampleEn: "The {conservation group} raised enough money to buy and protect 10,000 acres of rainforest.", exampleRu: "Природоохранная группа собрала достаточно средств, чтобы выкупить и взять под охрану 10 000 акров тропического леса.", contextTarget: "conservation group" },
+      { id: 185, word: "high spirits", pos: "noun", ipa: "/ˌhaɪ ˈspɪrɪts/", translation: "приподнятое настроение", exampleEn: "Despite the muddy hike, the volunteers arrived at the summit in {high spirits}.", exampleRu: "Несмотря на грязный подъём, волонтёры добрались до вершины в приподнятом настроении.", contextTarget: "high spirits" },
+      { id: 186, word: "at close quarters", pos: "phrase", ipa: "/ət ˌkləʊs ˈkwɔːtəz/", translation: "на близком расстоянии", exampleEn: "Watching a wild gorilla family feed {at close quarters} is an unforgettable experience.", exampleRu: "Наблюдать за кормлением дикой семьи горилл на близком расстоянии — незабываемый опыт.", contextTarget: "at close quarters" },
+      { id: 187, word: "work like a dog", pos: "idiom", ipa: "/ˌwɜːk laɪk ə ˈdɒɡ/", translation: "работать как лошадь / вкалывать", exampleEn: "The field researchers {work like a dog} from dawn until dusk during the tracking season.", exampleRu: "Полевые исследователи вкалывают с рассвета до заката в сезон отслеживания животных.", contextTarget: "work like a dog" },
+      { id: 188, word: "kill two birds with one stone", pos: "idiom", ipa: "/ˌkɪl tuː ˌbɜːdz wɪð wʌn ˈstəʊn/", translation: "убить двух зайцев одним выстрелом", exampleEn: "By cycling to work, you {kill two birds with one stone}: you save money and stay fit.", exampleRu: "Ездя на работу на велосипеде, вы убиваете двух зайцев одним выстрелом: экономите деньги и поддерживаете форму.", contextTarget: "kill two birds with one stone" },
+      { id: 189, word: "fight like cat and dog", pos: "idiom", ipa: "/ˌfaɪt laɪk ˌkæt ənd ˈdɒɡ/", translation: "жить как кошка с собакой / постоянно ссориться", exampleEn: "Although the two neighbours {fight like cat and dog} over parking, they always help in emergencies.", exampleRu: "Хотя эти двое соседей живут как кошка с собакой из-за парковки, в экстренных ситуациях они всегда помогают друг другу.", contextTarget: "fight like cat and dog" },
+      { id: 190, word: "a memory like an elephant", pos: "idiom", ipa: "/ə ˌmeməri laɪk ən ˈelɪfənt/", translation: "память как у слона", exampleEn: "Our guide has {a memory like an elephant} and remembers every single bird call in the forest.", exampleRu: "У нашего гида память как у слона, и он помнит каждый птичий крик в лесу.", contextTarget: "a memory like an elephant" },
+      { id: 191, word: "straight from the horse's mouth", pos: "idiom", ipa: "/ˌstreɪt frəm ðə ˈhɔːsɪz maʊθ/", translation: "из первых рук / из надёжного источника", exampleEn: "I heard the news about the new nature reserve {straight from the horse's mouth}—the park director told me.", exampleRu: "Я узнал новость о новом заповеднике из первых рук — мне рассказал сам директор парка.", contextTarget: "straight from the horse's mouth" },
+      { id: 192, word: "put off", pos: "phr. v.", ipa: "/pʊt ˈɒf/", translation: "откладывать, переносить (на более позднее время)", exampleEn: "We cannot afford to {put off} tackling climate change any longer.", exampleRu: "Мы больше не можем позволить себе откладывать решение проблемы изменения климата.", contextTarget: "put off" },
+      { id: 193, word: "put up", pos: "phr. v.", ipa: "/pʊt ˈʌp/", translation: "поднимать (цены), повышать", exampleEn: "Energy suppliers warned they may {put up} prices again if gas shortages continue.", exampleRu: "Поставщики энергии предупредили, что могут снова повысить цены, если нехватка газа продолжится.", contextTarget: "put up" },
+      { id: 194, word: "put up with", pos: "phr. v.", ipa: "/pʊt ˈʌp wɪð/", translation: "мириться с чем-либо, терпеть, сносить (неприятное явление)", exampleEn: "Residents refused to {put up with} the constant noise from the illegal dump.", exampleRu: "Жители отказались мириться с постоянным шумом от незаконной свалки.", contextTarget: "put up with" },
+      { id: 195, word: "put out", pos: "phr. v.", ipa: "/pʊt ˈaʊt/", translation: "тушить (огонь, пожар), гасить", exampleEn: "Firefighters worked through the night to {put out} the forest blaze before it reached the village.", exampleRu: "Пожарные работали всю ночь, чтобы потушить лесной пожар до того, как он доберётся до деревни.", contextTarget: "put out" },
+      { id: 196, word: "put in", pos: "phr. v.", ipa: "/pʊt ˈɪn/", translation: "вкладывать (силы, время, средства), тратить (на что-либо)", exampleEn: "Local volunteers {put in} hundreds of hours cleaning up the riverbank.", exampleRu: "Местные волонтёры вложили сотни часов труда в очистку берега реки.", contextTarget: "put in" },
+      { id: 197, word: "water contamination", pos: "noun", ipa: "/ˈwɔːtə kənˌtæmɪˈneɪʃn/", translation: "загрязнение / заражение воды", exampleEn: "Testing wells regularly helps detect {water contamination} caused by agricultural nitrates.", exampleRu: "Регулярная проверка колодцев помогает выявлять загрязнение воды сельскохозяйственными нитратами.", contextTarget: "water contamination" },
+      { id: 198, word: "urban sprawl", pos: "noun", ipa: "/ˈɜːbən sprɔːl/", translation: "застройка города (разрастание)", exampleEn: "Unchecked {urban sprawl} has swallowed up miles of fertile farmland around the capital.", exampleRu: "Бесконтрольное разрастание города поглотило мили плодородных сельскохозяйственных земель вокруг столицы.", contextTarget: "urban sprawl" },
+      { id: 199, word: "retain", pos: "verb", ipa: "/rɪˈteɪn/", translation: "задерживаться в чём-то / удерживать", exampleEn: "Healthy forest soil acts like a sponge and can {retain} huge amounts of rainwater.", exampleRu: "Здоровая лесная почва действует как губка и способна удерживать огромное количество дождевой воды.", contextTarget: "retain" },
+      { id: 200, word: "as well as", pos: "prep. phr.", ipa: "/əz ˈwel əz/", translation: "а также / наряду с / так же как и", exampleEn: "Solar panels reduce electricity bills {as well as} cutting household carbon emissions.", exampleRu: "Солнечные панели снижают счета за электроэнергию, а также сокращают выбросы углерода домохозяйством.", contextTarget: "as well as" },
+      { id: 201, word: "because of", pos: "prep. phr.", ipa: "/bɪˈkɒz əv/", translation: "из-за / по причине", exampleEn: "Several flights were cancelled {because of} thick smog over the city.", exampleRu: "Несколько рейсов были отменены из-за густого смога над городом.", contextTarget: "because of" },
+      { id: 202, word: "except for", pos: "prep. phr.", ipa: "/ɪkˈsept fɔː/", translation: "за исключением / кроме", exampleEn: "The entire island is a protected nature reserve {except for} one small fishing harbour.", exampleRu: "Весь остров является охраняемым природным заповедником, за исключением одной небольшой рыбацкой гавани.", contextTarget: "except for" },
+      { id: 203, word: "in common with", pos: "prep. phr.", ipa: "/ɪn ˈkɒmən wɪð/", translation: "так же как и / общее с / разделяя с", exampleEn: "In {in common with} many coastal cities, Rotterdam is investing heavily in flood defences.", exampleRu: "Как и многие прибрежные города, Роттердам вкладывает значительные средства в защиту от наводнений.", contextTarget: "in common with" },
+      { id: 204, word: "in place of", pos: "prep. phr.", ipa: "/ɪn ˈpleɪs əv/", translation: "вместо / взамен", exampleEn: "Cafés now offer bamboo or paper stirrers {in place of} disposable plastic ones.", exampleRu: "Кафе теперь предлагают бамбуковые или бумажные размешиватели вместо одноразовых пластиковых.", contextTarget: "in place of" },
+      { id: 205, word: "owing to", pos: "prep. phr.", ipa: "/ˈəʊɪŋ tuː/", translation: "благодаря / из-за / вследствие", exampleEn: "The river is cleaner today {owing to} stricter laws on industrial wastewater.", exampleRu: "Сегодня река стала чище благодаря более строгим законам о промышленных сточных водах.", contextTarget: "owing to" },
+      { id: 206, word: "on behalf of", pos: "prep. phr.", ipa: "/ɒn bɪˈhɑːf əv/", translation: "от имени / по поручению", exampleEn: "A youth delegate spoke at the climate summit {on behalf of} students from fifty countries.", exampleRu: "Молодёжный делегат выступил на климатическом саммите от имени студентов из пятидесяти стран.", contextTarget: "on behalf of" },
+      { id: 207, word: "according to", pos: "prep. phr.", ipa: "/əˈkɔːdɪŋ tuː/", translation: "согласно / в соответствии с / по данным", exampleEn: "Global sea levels are rising faster than predicted, {according to} the latest satellite data.", exampleRu: "Глобальный уровень моря растёт быстрее, чем прогнозировалось, согласно последним спутниковым данным.", contextTarget: "according to" },
+      { id: 208, word: "penetrate", pos: "verb", ipa: "/ˈpenɪtreɪt/", translation: "проникать", exampleEn: "Sunlight cannot {penetrate} deep ocean waters below a thousand metres.", exampleRu: "Солнечный свет не может проникать в глубокие воды океана ниже тысячи метров.", contextTarget: "penetrate" },
+      { id: 209, word: "build up", pos: "phr. v.", ipa: "/bɪld ˈʌp/", translation: "накапливаться / наращивать", exampleEn: "When greenhouse gases {build up} in the atmosphere, less heat can escape into space.", exampleRu: "Когда парниковые газы накапливаются в атмосфере, меньше тепла может уходить в космос.", contextTarget: "build up" },
+      { id: 210, word: "radiate", pos: "verb", ipa: "/ˈreɪdieɪt/", translation: "излучать", exampleEn: "Dark asphalt roads absorb sunlight during the day and {radiate} heat back at night.", exampleRu: "Тёмные асфальтовые дороги поглощают солнечный свет днём и излучают тепло обратно ночью.", contextTarget: "radiate" },
+      { id: 211, word: "shrinking habitats", pos: "noun", ipa: "/ˈʃrɪŋkɪŋ ˈhæbɪtæts/", translation: "сокращающиеся среды обитания", exampleEn: "Wildlife corridors help animals move safely between {shrinking habitats}.", exampleRu: "Экологические коридоры помогают животным безопасно перемещаться между сокращающимися средами обитания.", contextTarget: "shrinking habitats" },
+      { id: 212, word: "population growth exerts severe pressure on finite resources", pos: "phrase", ipa: "/ˌpɒpjuˈleɪʃn ɡrəʊθ ɪɡˈzɜːts sɪˈvɪə ˈpreʃər ɒn ˈfaɪnaɪt rɪˈzɔːsɪz/", translation: "рост населения оказывает сильное давление на ограниченные ресурсы", exampleEn: "Economists warn that rapid {population growth exerts severe pressure on finite resources} like fresh water.", exampleRu: "Экономисты предупреждают, что быстрый рост населения оказывает сильное давление на ограниченные ресурсы, такие как пресная вода.", contextTarget: "population growth exerts severe pressure on finite resources" },
+      { id: 213, word: "the worst-case scenario", pos: "noun", ipa: "/ðə ˌwɜːst keɪs sɪˈnɑːriəʊ/", translation: "наихудший сценарий", exampleEn: "Coastal engineers design sea walls to withstand {the worst-case scenario} of a century storm.", exampleRu: "Береговые инженеры проектируют дамбы так, чтобы они выдержали наихудший сценарий столетнего шторма.", contextTarget: "the worst-case scenario" },
+      { id: 214, word: "push into evolutionary oblivion", pos: "phrase", ipa: "/pʊʃ ˈɪntuː ˌiːvəˈluːʃənəri əˈblɪviən/", translation: "толкнуть в эволюционное забвение", exampleEn: "Destroying unique island habitats can {push into evolutionary oblivion} species found nowhere else.", exampleRu: "Уничтожение уникальных островных сред обитания может толкнуть в эволюционное забвение виды, не встречающиеся больше нигде.", contextTarget: "push into evolutionary oblivion" },
+      { id: 215, word: "assault", pos: "noun", ipa: "/əˈsɔːlt/", translation: "нападение / атака", exampleEn: "The relentless {assault} on tropical forests threatens global biodiversity.", exampleRu: "Неустанная атака на тропические леса угрожает глобальному биоразнообразию.", contextTarget: "assault" },
+      { id: 216, word: "figures", pos: "noun", ipa: "/ˈfɪɡəz/", translation: "показатели / цифры", exampleEn: "Official {figures} show that recycling rates have doubled over the last five years.", exampleRu: "Официальные показатели свидетельствуют о том, что уровень переработки отходов удвоился за последние пять лет.", contextTarget: "figures" },
+      { id: 217, word: "cling to existence", pos: "phrase", ipa: "/klɪŋ tʊ ɪɡˈzɪstəns/", translation: "цепляться за существование", exampleEn: "Fewer than a hundred individuals of the rare rhino still {cling to existence} in the wild.", exampleRu: "Менее ста особей редкого носорога всё ещё цепляются за существование в дикой природе.", contextTarget: "cling to existence" },
+      { id: 218, word: "crowd out", pos: "phr. v.", ipa: "/kraʊd ˈaʊt/", translation: "вытеснить", exampleEn: "Fast-growing invasive weeds can quickly {crowd out} native wildflowers.", exampleRu: "Быстрорастущие инвазивные сорняки могут быстро вытеснить местные полевые цветы.", contextTarget: "crowd out" },
+      { id: 219, word: "reintroduce", pos: "verb", ipa: "/ˌriːɪntrəˈdjuːs/", translation: "заново ввести / вернуть (в дикую природу)", exampleEn: "Biologists plan to {reintroduce} beavers into the river valley to help restore wetlands.", exampleRu: "Биологи планируют вернуть бобров в речную долину, чтобы помочь восстановить водно-болотные угодья.", contextTarget: "reintroduce" },
+      { id: 220, word: "poaching", pos: "noun", ipa: "/ˈpəʊtʃɪŋ/", translation: "браконьерство", exampleEn: "Drones and thermal cameras are now used to detect illegal {poaching} at night.", exampleRu: "Дроны и тепловизоры теперь используются для выявления незаконного браконьерства в ночное время.", contextTarget: "poaching" },
+      { id: 221, word: "curb endangerment", pos: "phrase", ipa: "/kɜːb ɪnˈdeɪndʒəmənt/", translation: "сдерживать угрозу вымирания", exampleEn: "Strict international trade bans help {curb endangerment} of rare reptiles and birds.", exampleRu: "Строгие международные запреты на торговлю помогают сдерживать угрозу вымирания редких рептилий и птиц.", contextTarget: "curb endangerment" },
+      { id: 222, word: "logging", pos: "noun", ipa: "/ˈlɒɡɪŋ/", translation: "лесозаготовка / вырубка", exampleEn: "Satellite monitoring tracks illegal {logging} in remote parts of the rainforest.", exampleRu: "Спутниковый мониторинг отслеживает незаконную вырубку в отдалённых районах тропического леса.", contextTarget: "logging" },
+      { id: 223, word: "captivity", pos: "noun", ipa: "/kæpˈtɪvəti/", translation: "неволя", exampleEn: "Breeding programs in {captivity} have saved several species from disappearing completely.", exampleRu: "Программы разведения в неволе спасли несколько видов от полного исчезновения.", contextTarget: "captivity" },
+      { id: 224, word: "sought-after", pos: "adj", ipa: "/ˈsɔːt ˌɑːftə/", translation: "востребованный / желанный", exampleEn: "Rare tropical hardwoods remain highly {sought-after} on the illegal timber market.", exampleRu: "Редкие тропические породы древесины остаются крайне востребованными на нелегальном рынке лесоматериалов.", contextTarget: "sought-after" },
+      { id: 225, word: "loan", pos: "noun", ipa: "/ləʊn/", translation: "кредит / долг", exampleEn: "The green bank offered a low-interest {loan} to homeowners installing solar roofs.", exampleRu: "Зелёный банк предложил кредит под низкий процент домовладельцам, устанавливающим солнечные крыши.", contextTarget: "loan" },
+      { id: 226, word: "listless", pos: "adj", ipa: "/ˈlɪstləs/", translation: "вялый", exampleEn: "Animals kept in small, barren cages often become {listless} and stressed.", exampleRu: "Животные, содержащиеся в тесных пустых клетках, часто становятся вялыми и испытывают стресс.", contextTarget: "listless" },
+      { id: 227, word: "indisputably", pos: "adv", ipa: "/ˌɪndɪˈspjuːtəbli/", translation: "бесспорно", exampleEn: "Human greenhouse gas emissions are {indisputably} the main driver of recent global warming.", exampleRu: "Антропогенные выбросы парниковых газов бесспорно являются главной причиной недавнего глобального потепления.", contextTarget: "indisputably" },
+      { id: 228, word: "deplorable", pos: "adj", ipa: "/dɪˈplɔːrəbl/", translation: "плачевный", exampleEn: "Inspectors were shocked by the {deplorable} conditions in which the rescued animals were kept.", exampleRu: "Инспекторы были шокированы плачевными условиями, в которых содержались спасённые животные.", contextTarget: "deplorable" },
+      { id: 229, word: "rotor blades", pos: "noun", ipa: "/ˈrəʊtə bleɪdz/", translation: "лопасти ротора / ветрогенератора", exampleEn: "Modern wind turbines have enormous {rotor blades} that capture energy even in light breezes.", exampleRu: "Современные ветротурбины имеют огромные лопасти ротора, которые улавливают энергию даже при слабом ветре.", contextTarget: "rotor blades" },
+      { id: 230, word: "unoccupied sites", pos: "noun", ipa: "/ʌnˈɒkjupaɪd saɪts/", translation: "незанятые / незаселённые участки (земли)", exampleEn: "Developers look for {unoccupied sites} with strong, steady winds when planning new wind farms.", exampleRu: "Застройщики ищут незанятые участки земли с сильными, устойчивыми ветрами при планировании новых ветропарков.", contextTarget: "unoccupied sites" },
+      { id: 231, word: "monitor wind direction", pos: "phrase", ipa: "/ˈmɒnɪtə wɪnd daɪˈrekʃn/", translation: "отслеживать / мониторить направление ветра", exampleEn: "Sensors on top of each turbine constantly {monitor wind direction} and adjust the blades automatically.", exampleRu: "Датчики на вершине каждой турбины постоянно отслеживают направление ветра и автоматически поворачивают лопасти.", contextTarget: "monitor wind direction" },
+      { id: 232, word: "contribute to", pos: "phr. v.", ipa: "/kənˈtrɪbjuːt tuː/", translation: "вносить вклад в, способствовать (чему-либо)", exampleEn: "Deforestation and intensive farming both {contribute to} rising carbon levels.", exampleRu: "Вырубка лесов и интенсивное сельское хозяйство вносят вклад в рост уровня углерода.", contextTarget: "contribute to" },
+      { id: 233, word: "run out", pos: "phr. v.", ipa: "/rʌn ˈaʊt/", translation: "заканчиваться, истощаться (о ресурсах, времени)", exampleEn: "Unlike coal and oil, solar and wind energy will never {run out}.", exampleRu: "В отличие от угля и нефти, солнечная и ветровая энергия никогда не истощатся.", contextTarget: "run out" },
+      { id: 234, word: "take up space", pos: "phrase", ipa: "/ˌteɪk ʌp ˈspeɪs/", translation: "занимать место / пространство", exampleEn: "Wind turbines {take up space}, though sheep and cattle can still graze right beneath them.", exampleRu: "Ветряные турбины занимают место, хотя овцы и коровы всё равно могут пастись прямо под ними.", contextTarget: "take up space" },
+      { id: 235, word: "to be met by", pos: "phrase", ipa: "/tə bi ˈmet baɪ/", translation: "удовлетворяться (чем-либо), покрываться (о спросе)", exampleEn: "Up to forty percent of the country's electricity demand is expected {to be met by} wind power.", exampleRu: "Ожидается, что до сорока процентов спроса страны на электроэнергию будет покрываться ветроэнергетикой.", contextTarget: "to be met by" },
+      { id: 236, word: "drawback", pos: "noun", ipa: "/ˈdrɔːbæk/", translation: "недостаток, изъян, минус", exampleEn: "One major {drawback} of solar power is that panels do not generate electricity at night.", exampleRu: "Один из главных недостатков солнечной энергии заключается в том, что панели не вырабатывают электричество ночью.", contextTarget: "drawback" },
+      { id: 237, word: "take advantage of", pos: "phrase", ipa: "/ˌteɪk ədˈvɑːntɪdʒ əv/", translation: "воспользоваться (чем-либо), извлечь выгоду из", exampleEn: "Sunny coastal regions can {take advantage of} both offshore winds and abundant sunshine.", exampleRu: "Солнечные прибрежные регионы могут воспользоваться как морскими ветрами, так и обилием солнца.", contextTarget: "take advantage of" },
+      { id: 238, word: "set smth up", pos: "phr. v.", ipa: "/set ˈʌp/", translation: "устанавливать, настраивать, организовывать (что-либо)", exampleEn: "The town council plans to {set up} a community solar cooperative this autumn.", exampleRu: "Городской совет планирует организовать общественный солнечный кооператив этой осенью.", contextTarget: "set up" },
+      { id: 239, word: "array", pos: "noun", ipa: "/əˈreɪ/", translation: "массив, ряд, совокупность", exampleEn: "An impressive {array} of wind turbines stretches along the windy coastline.", exampleRu: "Внушительный ряд ветротурбин тянется вдоль ветреного побережья.", contextTarget: "array" },
+      { id: 240, word: "as few as one", pos: "phrase", ipa: "/əz ˌfjuː əz ˈwʌn/", translation: "всего лишь один", exampleEn: "A small wind farm may consist of {as few as one} or two turbines powering a local village.", exampleRu: "Небольшой ветропарк может состоять всего лишь из одной или двух турбин, питающих местную деревню.", contextTarget: "as few as one" },
+      { id: 241, word: "as many as thousands", pos: "phrase", ipa: "/əz ˌmeni əz ˈθaʊzndz/", translation: "целые тысячи / вплоть до нескольких тысяч", exampleEn: "Large offshore projects can include {as many as thousands} of turbines across vast sea areas.", exampleRu: "Крупные морские проекты могут включать вплоть до нескольких тысяч турбин на огромных морских акваториях.", contextTarget: "as many as thousands" },
+      { id: 242, word: "objection", pos: "noun", ipa: "/əbˈdʒekʃn/", translation: "возражение, протест", exampleEn: "The main {objection} to the new wind farm came from residents worried about the view.", exampleRu: "Главное возражение против нового ветропарка поступило от жителей, обеспокоенных видом из окна.", contextTarget: "objection" },
+      { id: 243, word: "rainforest", pos: "noun", ipa: "/ˈreɪnfɒrɪst/", translation: "тропический лес / дождевой лес", exampleEn: "The tropical {rainforest} produces vital oxygen and regulates rainfall across the continent.", exampleRu: "Тропический лес вырабатывает жизненно важный кислород и регулирует осадки на всём континенте.", contextTarget: "rainforest" },
+      { id: 244, word: "urban sprawl", pos: "noun", ipa: "/ˈɜːbən sprɔːl/", translation: "беспорядочная разрастающаяся застройка городов / разрастание городских территорий", exampleEn: "Green belts were created around British cities specifically to limit {urban sprawl}.", exampleRu: "Зелёные пояса вокруг британских городов были созданы специально для ограничения разрастания городских территорий.", contextTarget: "urban sprawl" },
+      { id: 245, word: "rubbish dump", pos: "noun", ipa: "/ˈrʌbɪʃ dʌmp/", translation: "свалка (мусора)", exampleEn: "The old {rubbish dump} on the edge of town was cleaned up and turned into a community park.", exampleRu: "Старую свалку мусора на окраине города расчистили и превратили в общественный парк.", contextTarget: "rubbish dump" },
+      { id: 246, word: "gas mask", pos: "noun", ipa: "/ˈɡæs mɑːsk/", translation: "противогаз", exampleEn: "Emergency workers wore a protective {gas mask} when inspecting the chemical spill.", exampleRu: "Сотрудники экстренных служб надели защитный противогаз при осмотре разлива химикатов.", contextTarget: "gas mask" },
+      { id: 247, word: "cycle path", pos: "noun", ipa: "/ˈsaɪkl pɑːθ/", translation: "велодорожка", exampleEn: "A scenic {cycle path} now runs all the way along the river from the suburbs to the centre.", exampleRu: "Живописная велодорожка теперь тянется вдоль всей реки от пригородов до центра.", contextTarget: "cycle path" },
+      { id: 248, word: "insulate the house", pos: "phrase", ipa: "/ˈɪnsjuleɪt ðə haʊs/", translation: "утеплить дом", exampleEn: "Adding double glazing and loft wool will {insulate the house} and cut heating costs.", exampleRu: "Установка стеклопакетов и минеральной ваты на чердаке поможет утеплить дом и сократить расходы на отопление.", contextTarget: "insulate the house" },
+      { id: 249, word: "fall back on", pos: "phr. v.", ipa: "/fɔːl ˈbæk ɒn/", translation: "положиться (на кого-либо / что-либо)", exampleEn: "When wind speeds drop, the power grid can {fall back on} stored battery reserves.", exampleRu: "Когда скорость ветра падает, энергосистема может положиться на накопленные резервы аккумуляторов.", contextTarget: "fall back on" },
+      { id: 250, word: "get away with", pos: "phr. v.", ipa: "/ɡet əˈweɪ wɪð/", translation: "избежать (наказания) / сойти с рук", exampleEn: "Strict satellite monitoring ensures factories can no longer {get away with} illegal dumping.", exampleRu: "Строгий спутниковый мониторинг гарантирует, что фабрикам больше не сойдёт с рук незаконный сброс отходов.", contextTarget: "get away with" },
+      { id: 251, word: "get on with", pos: "phr. v.", ipa: "/ɡet ˈɒn wɪð/", translation: "ладить (с кем-либо)", exampleEn: "We are lucky to {get on with} all our neighbours in the apartment block.", exampleRu: "Нам повезло, что мы ладим со всеми соседями в нашем многоквартирном доме.", contextTarget: "get on with" },
+      { id: 252, word: "get over", pos: "phr. v.", ipa: "/ɡet ˈəʊvə/", translation: "преодолеть / пережить", exampleEn: "It took the coastal ecosystem several years to {get over} the effects of the oil spill.", exampleRu: "Прибрежной экосистеме потребовалось несколько лет, чтобы преодолеть последствия разлива нефти.", contextTarget: "get over" },
+      { id: 253, word: "fell for", pos: "phr. v.", ipa: "/ˈfel fɔː/", translation: "клюнуть на уловку / повестись", exampleEn: "Consumers {fell for} the company's greenwashing advert even though its products weren't eco-friendly.", exampleRu: "Потребители повелись на «зелёную» рекламу компании, хотя её товары вовсе не были экологичными.", contextTarget: "fell for" },
+      { id: 254, word: "fell through", pos: "phr. v.", ipa: "/ˌfel ˈθruː/", translation: "сорваться (о планах, соревнованиях)", exampleEn: "Plans to build a new motorway through the forest {fell through} after public protests.", exampleRu: "Планы построить новую автомагистраль через лес сорвались после общественных протестов.", contextTarget: "fell through" },
+      { id: 255, word: "take my hat off to", pos: "idiom", ipa: "/ˌteɪk maɪ ˈhæt ɒf tuː/", translation: "восхищаться (снимать шляпу перед кем-либо)", exampleEn: "I really {take my hat off to} the volunteers who spend their weekends cleaning polluted beaches.", exampleRu: "Я искренне снимаю шляпу перед волонтёрами, которые проводят выходные, очищая загрязнённые пляжи.", contextTarget: "take my hat off to" },
+      { id: 256, word: "on the go", pos: "idiom", ipa: "/ˌɒn ðə ˈɡəʊ/", translation: "в постоянном движении, занятой и активный", exampleEn: "City life keeps people constantly {on the go} from early morning until late at night.", exampleRu: "Городская жизнь держит людей в постоянном движении с раннего утра до поздней ночи.", contextTarget: "on the go" },
+      { id: 257, word: "hold still", pos: "idiom", ipa: "/ˌhəʊld ˈstɪl/", translation: "не двигаться (стоять или сидеть смирно)", exampleEn: "The wildlife photographer had to {hold still} for an hour to capture the shy snow leopard.", exampleRu: "Фотографу дикой природы пришлось целый час не двигаться, чтобы запечатлеть пугливого снежного барса.", contextTarget: "hold still" },
+      { id: 258, word: "have a heart of gold", pos: "idiom", ipa: "/ˌhæv ə ˌhɑːt əv ˈɡəʊld/", translation: "быть добрым (иметь золотое сердце)", exampleEn: "Our elderly neighbour seems strict, but she {has a heart of gold} and rescues stray animals.", exampleRu: "Наша пожилая соседка кажется строгой, но у неё золотое сердце, и она спасает бездомных животных.", contextTarget: "has a heart of gold" },
+      { id: 259, word: "have a go at", pos: "idiom", ipa: "/ˌhæv ə ˈɡəʊ ət/", translation: "критиковать, нападать на кого-то", exampleEn: "Environmentalists regularly {have a go at} airlines for not cutting carbon emissions fast enough.", exampleRu: "Экологи регулярно критикуют авиакомпании за недостаточно быстрое сокращение выбросов углерода.", contextTarget: "have a go at" },
+      { id: 260, word: "lose heart", pos: "idiom", ipa: "/ˌluːz ˈhɑːt/", translation: "падать духом, разочаровываться", exampleEn: "Even when progress seems slow, conservationists refuse to {lose heart} and keep fighting.", exampleRu: "Даже когда прогресс кажется медленным, защитники природы не падают духом и продолжают бороться.", contextTarget: "lose heart" },
+      { id: 261, word: "taken for granted", pos: "idiom", ipa: "/ˌteɪkən fə ˈɡrɑːntɪd/", translation: "воспринимать как должное (не проявлять благодарности)", exampleEn: "Clean tap water is often {taken for granted} until a severe drought strikes.", exampleRu: "Чистую водопроводную воду часто воспринимают как должное, пока не наступит сильная засуха.", contextTarget: "taken for granted" },
+      { id: 262, word: "keep one's head", pos: "idiom", ipa: "/ˌkiːp wʌnz ˈhed/", translation: "сохранять хладнокровие, не паниковать", exampleEn: "During an earthquake, it is vital to {keep your head} and move away from windows.", exampleRu: "Во время землетрясения жизненно важно сохранять хладнокровие и отойти подальше от окон.", contextTarget: "keep your head" },
+      { id: 263, word: "have butterflies in one's stomach", pos: "idiom", ipa: "/ˌhæv ˈbʌtəflaɪz ɪn wʌnz ˈstʌmək/", translation: "бабочки в животе (испытывать сильное волнение, нервничать)", exampleEn: "She always {has butterflies in her stomach} right before speaking at an international conference.", exampleRu: "У неё всегда бабочки в животе прямо перед выступлением на международной конференции.", contextTarget: "has butterflies in her stomach" },
+      { id: 264, word: "kill two birds with one stone", pos: "idiom", ipa: "/ˌkɪl tuː ˌbɜːdz wɪð wʌn ˈstəʊn/", translation: "убить двух зайцев одним выстрелом (сделать два дела за один раз)", exampleEn: "Planting trees in cities helps {kill two birds with one stone}: it cools streets and absorbs carbon.", exampleRu: "Посадка деревьев в городах помогает убить двух зайцев одним выстрелом: охлаждает улицы и поглощает углерод.", contextTarget: "kill two birds with one stone" },
+      { id: 265, word: "take the bull by the horns", pos: "idiom", ipa: "/ˌteɪk ðə ˈbʊl baɪ ðə ˈhɔːnz/", translation: "взять быка за рога (решительно справиться с трудной ситуацией)", exampleEn: "The mayor decided to {take the bull by the horns} and ban polluting diesel cars from the centre.", exampleRu: "Мэр решил взять быка за рога и запретить въезд загрязняющих дизельных машин в центр.", contextTarget: "take the bull by the horns" },
+      { id: 266, word: "crocodile tears", pos: "idiom", ipa: "/ˈkrɒkədaɪl tɪəz/", translation: "крокодиловы слёзы (неискреннее, фальшивое сожаление)", exampleEn: "Critics accused the oil giant of shedding {crocodile tears} after the environmental disaster.", exampleRu: "Критики обвинили нефтяного гиганта в том, что он льёт крокодиловы слёзы после экологической катастрофы.", contextTarget: "crocodile tears" },
+      { id: 267, word: "the lion's share", pos: "idiom", ipa: "/ðə ˈlaɪənz ʃeə/", translation: "львиная доля (самая большая или лучшая часть чего-либо)", exampleEn: "Transport and heavy industry account for {the lion's share} of urban air pollution.", exampleRu: "На транспорт и тяжёлую промышленность приходится львиная доля загрязнения городского воздуха.", contextTarget: "the lion's share" },
+      { id: 268, word: "casualties", pos: "noun", ipa: "/ˈkæʒuəltiz/", translation: "пострадавшие / жертвы", exampleEn: "Early warning systems helped prevent human {casualties} when the volcano erupted.", exampleRu: "Системы раннего оповещения помогли избежать человеческих жертв при извержении вулкана.", contextTarget: "casualties" },
+      { id: 269, word: "tackle", pos: "verb", ipa: "/ˈtækl/", translation: "бороться с / решать (проблему)", exampleEn: "Governments and citizens must work together to {tackle} plastic pollution effectively.", exampleRu: "Правительства и граждане должны работать сообща, чтобы эффективно бороться с пластиковым загрязнением.", contextTarget: "tackle" }
+    ];
+
+    function safeStorageGet(key, fallback = null) {
+      try {
+        const val = window.localStorage.getItem(key);
+        return val !== null ? val : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function safeStorageSet(key, val) {
+      try {
+        window.localStorage.setItem(key, val);
+      } catch (e) {}
+    }
+
+    const STORAGE_KEY = 'lexicon_u2_review_ids';
+    let activeTab = 'dict';
+    let blurTranslations = false;
+    let peekUsedIds = new Set();
+    let peekOpenIds = new Set();
+    let dictFilter = 'all';
+    let searchQuery = '';
+    let reviewIds = new Set(JSON.parse(safeStorageGet(STORAGE_KEY, '[]')));
+
+    let selectedScope = 'all';
+    let answerMode = 'choice';
+    let sessionQueue = [];
+    let sessionIndex = 0;
+    let sessionCorrect = 0;
+    let sessionWrong = 0;
+    let sessionMistakes = [];
+    let currentAnswered = false;
+
+    function syncTotalWordCounts() {
+      const total = VOCABULARY.length;
+      const headerBadge = document.getElementById('header-total-badge');
+      const countAll = document.getElementById('count-all');
+      const scopeAllBtn = document.getElementById('scope-all-btn');
+      if (headerBadge) headerBadge.textContent = total + ' слов';
+      if (countAll) countAll.textContent = total;
+      if (scopeAllBtn) scopeAllBtn.textContent = 'Все слова (' + total + ')';
+    }
+
+    function updateFloatingVisibility() {
+      const floatBtn = document.getElementById('floating-blur-btn');
+      if (floatBtn) {
+        floatBtn.style.display = (activeTab === 'dict') ? 'inline-flex' : 'none';
+      }
+    }
+
+    function saveReviewIds() {
+      safeStorageSet(STORAGE_KEY, JSON.stringify([...reviewIds]));
+      updateReviewCounters();
+    }
+
+    function updateReviewCounters() {
+      const count = reviewIds.size;
+      document.getElementById('count-review').textContent = count;
+      document.getElementById('setup-review-count').textContent = count;
+      const tabBadge = document.getElementById('review-tab-badge');
+      if (count > 0) {
+        tabBadge.style.display = 'inline-block';
+        tabBadge.textContent = count;
+      } else {
+        tabBadge.style.display = 'none';
+      }
+    }
+
+    function initTheme() {
+      const saved = safeStorageGet('lexicon_theme');
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (saved === 'dark' || (!saved && prefersDark)) {
+        document.documentElement.classList.add('dark');
+        document.getElementById('theme-icon').textContent = '☀️';
+      }
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      safeStorageSet('lexicon_theme', isDark ? 'dark' : 'light');
+      document.getElementById('theme-icon').textContent = isDark ? '☀️' : '🌙';
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.getElementById('tab-dict').classList.toggle('active', tab === 'dict');
+      document.getElementById('tab-practice').classList.toggle('active', tab === 'practice');
+      document.getElementById('section-dict').classList.toggle('active', tab === 'dict');
+      document.getElementById('section-practice').classList.toggle('active', tab === 'practice');
+
+      updateFloatingVisibility();
+
+      if (tab === 'dict') {
+        renderDictionary();
+      }
+    }
+
+    function syncBlurButtonsUI() {
+      const icon = blurTranslations ? '🙈' : '👁️';
+      const label = blurTranslations ? 'Показать перевод' : 'Скрыть перевод';
+
+      document.getElementById('blur-icon').textContent = icon;
+      document.getElementById('blur-label').textContent = label;
+      document.getElementById('float-blur-icon').textContent = icon;
+      document.getElementById('float-blur-label').textContent = label;
+
+      const floatBtn = document.getElementById('floating-blur-btn');
+      if (floatBtn) {
+        floatBtn.classList.toggle('active-hidden', blurTranslations);
+      }
+    }
+
+    function toggleBlurMode() {
+      blurTranslations = !blurTranslations;
+      peekUsedIds.clear();
+      peekOpenIds.clear();
+      syncBlurButtonsUI();
+      renderDictionary();
+    }
+
+    function peekSingleWordOnce(id) {
+      if (!blurTranslations) return;
+      if (peekUsedIds.has(id)) return;
+
+      peekUsedIds.add(id);
+      peekOpenIds.add(id);
+
+      const transEl = document.getElementById('trans-text-' + id);
+      const exRuEl = document.getElementById('ex-ru-' + id);
+      const btnEl = document.getElementById('peek-btn-' + id);
+
+      if (transEl) {
+        transEl.classList.remove('blurred');
+        transEl.classList.add('peeked-active');
+      }
+      if (exRuEl) {
+        exRuEl.classList.remove('blurred');
+      }
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.classList.add('used');
+        btnEl.innerHTML = '<span>🔒</span>';
+        btnEl.title = 'Использовано (второй раз нельзя — нажмите «Показать перевод» для всех)';
+      }
+    }
+
+    function hidePeekedWordBack(id) {
+      if (!blurTranslations || !peekOpenIds.has(id)) return;
+      peekOpenIds.delete(id);
+
+      const transEl = document.getElementById('trans-text-' + id);
+      const exRuEl = document.getElementById('ex-ru-' + id);
+      if (transEl) {
+        transEl.classList.add('blurred');
+        transEl.classList.remove('peeked-active');
+      }
+      if (exRuEl) {
+        exRuEl.classList.add('blurred');
+      }
+    }
+
+    function toggleFlagWord(id) {
+      if (reviewIds.has(id)) {
+        reviewIds.delete(id);
+      } else {
+        reviewIds.add(id);
+      }
+      saveReviewIds();
+      renderDictionary();
+    }
+
+    function setDictFilter(filter) {
+      dictFilter = filter;
+      document.getElementById('filter-all').classList.toggle('active', filter === 'all');
+      document.getElementById('filter-review').classList.toggle('active', filter === 'review');
+      renderDictionary();
+    }
+
+    function onSearchInput(val) {
+      searchQuery = val.trim().toLowerCase();
+      document.getElementById('search-clear').classList.toggle('visible', searchQuery.length > 0);
+      renderDictionary();
+    }
+
+    function clearSearch() {
+      const inp = document.getElementById('search-input');
+      inp.value = '';
+      onSearchInput('');
+      inp.focus();
+    }
+
+    function formatHighlightedExample(exampleEn) {
+      return exampleEn.replace(/\{([^}]+)\}/g, '<span class="example-highlight">$1</span>');
+    }
+
+    function toggleExample(id) {
+      const drawer = document.getElementById('ex-drawer-' + id);
+      const btn = document.getElementById('ex-btn-' + id);
+      if (!drawer || !btn) return;
+      const isOpen = drawer.classList.toggle('open');
+      btn.classList.toggle('open', isOpen);
+      btn.innerHTML = isOpen ? '<span>Пример</span><span>▲</span>' : '<span>Пример</span><span>▼</span>';
+    }
+
+    function renderDictionary() {
+      const container = document.getElementById('cards-list');
+      const filtered = VOCABULARY.filter(item => {
+        if (dictFilter === 'review' && !reviewIds.has(item.id)) return false;
+        if (!searchQuery) return true;
+        return (
+          item.word.toLowerCase().includes(searchQuery) ||
+          item.translation.toLowerCase().includes(searchQuery) ||
+          item.ipa.toLowerCase().includes(searchQuery) ||
+          item.exampleEn.toLowerCase().includes(searchQuery)
+        );
+      });
+
+      document.getElementById('showing-label').textContent = 'Показано: ' + filtered.length;
+
+      if (filtered.length === 0) {
+        let emptyMsg = 'По вашему запросу ничего не найдено.';
+        if (VOCABULARY.length === 0) {
+          emptyMsg = 'Словарь этого юнита пока пуст. Добавьте слова в массив VOCABULARY.';
+        } else if (dictFilter === 'review' && reviewIds.size === 0) {
+          emptyMsg = 'Список слов на повторение пока пуст. Пройдите тренировку в контексте — слова с ошибками появятся здесь автоматически!';
+        }
+        container.innerHTML = `
+          <div style="text-align:center; padding:42px 20px; border-radius:16px; border:1px dashed var(--border-strong); color:var(--text-secondary); font-size:14px;">
+            ${emptyMsg}
+          </div>
+        `;
+        return;
+      }
+
+      const html = filtered.map(item => {
+        const num = String(item.id).padStart(3, '0');
+        const isFlagged = reviewIds.has(item.id);
+        const isPeekUsed = peekUsedIds.has(item.id);
+        const isPeekOpen = peekOpenIds.has(item.id);
+        const isCurrentlyBlurred = blurTranslations && !isPeekOpen;
+
+        const peekButtonHtml = blurTranslations ? `
+          <button
+            type="button"
+            id="peek-btn-${item.id}"
+            class="peek-once-btn ${isPeekUsed ? 'used' : ''}"
+            onclick="peekSingleWordOnce(${item.id})"
+            ${isPeekUsed ? 'disabled' : ''}
+            title="${isPeekUsed ? 'Использовано (второй раз нельзя — нажмите «Показать перевод» для всех)' : 'Открыть перевод этого слова (только 1 раз)'}"
+          >
+            <span>${isPeekUsed ? '🔒' : '👁️'}</span>
+          </button>
+        ` : '';
+
+        return `
+          <article class="word-card ${isFlagged ? 'needs-review' : ''}">
+            <div class="word-row">
+              <div class="col-left">
+                <span class="word-num">${num}</span>
+                <div class="word-title-wrap">
+                  <span class="word-text">${item.word}</span>
+                  <span class="pos-tag">${item.pos}</span>
+                  <button
+                    type="button"
+                    class="flag-btn ${isFlagged ? 'flagged' : ''}"
+                    onclick="toggleFlagWord(${item.id})"
+                    title="${isFlagged ? 'Убрать из повторения' : 'Отметить на повторение'}"
+                  >${isFlagged ? '★' : '☆'}</button>
+                </div>
+              </div>
+
+              <div class="col-center">
+                <span class="ipa-badge">${item.ipa}</span>
+              </div>
+
+              <div class="col-right">
+                <div
+                  id="trans-text-${item.id}"
+                  class="translation-text ${isCurrentlyBlurred ? 'blurred' : ''} ${blurTranslations && isPeekOpen ? 'peeked-active' : ''}"
+                  onclick="hidePeekedWordBack(${item.id})"
+                  title="${blurTranslations && isPeekOpen ? 'Нажмите, чтобы снова скрыть (повторно открыть можно будет только все слова)' : ''}"
+                >${item.translation}</div>
+                <div class="right-controls">
+                  ${peekButtonHtml}
+                  <button
+                    type="button"
+                    id="ex-btn-${item.id}"
+                    class="example-btn"
+                    onclick="toggleExample(${item.id})"
+                  >
+                    <span>Пример</span><span>▼</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div id="ex-drawer-${item.id}" class="example-drawer">
+              <div class="example-en">«${formatHighlightedExample(item.exampleEn)}»</div>
+              <div id="ex-ru-${item.id}" class="example-ru ${isCurrentlyBlurred ? 'blurred' : ''}">${item.exampleRu}</div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      container.innerHTML = html;
+    }
+
+    function selectScope(scope) {
+      selectedScope = scope;
+      document.querySelectorAll('[data-scope]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.scope === scope);
+      });
+    }
+
+    function selectAnswerMode(mode) {
+      answerMode = mode;
+      document.querySelectorAll('[data-mode]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mode === mode);
+      });
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startPracticeSession(customItems = null) {
+      if (VOCABULARY.length === 0) {
+        alert('Словарь этого юнита пока пуст! Добавьте слова в массив VOCABULARY.');
+        return;
+      }
+
+      let pool = [];
+      if (customItems && customItems.length > 0) {
+        pool = [...customItems];
+      } else if (selectedScope === 'review') {
+        pool = VOCABULARY.filter(item => reviewIds.has(item.id));
+        if (pool.length === 0) {
+          alert('Список слов на повторение пока пуст! Выберите «Все слова» или случайную порцию.');
+          return;
+        }
+      } else {
+        pool = [...VOCABULARY];
+      }
+
+      const shouldShuffle = document.getElementById('shuffle-checkbox').checked;
+      if (shouldShuffle || selectedScope === '20' || selectedScope === '50') {
+        pool = shuffleArray(pool);
+      }
+
+      if (!customItems) {
+        if (selectedScope === '20') pool = pool.slice(0, 20);
+        else if (selectedScope === '50') pool = pool.slice(0, 50);
+      }
+
+      sessionQueue = pool;
+      sessionIndex = 0;
+      sessionCorrect = 0;
+      sessionWrong = 0;
+      sessionMistakes = [];
+
+      document.getElementById('practice-setup').style.display = 'none';
+      document.getElementById('quiz-summary-area').style.display = 'none';
+      document.getElementById('quiz-active-area').style.display = 'block';
+
+      renderQuestion();
+    }
+
+    function buildBlankSentence(item, state = 'blank') {
+      if (state === 'blank') {
+        return item.exampleEn.replace(/\{([^}]+)\}/, '<span class="blank-slot">________</span>');
+      }
+      const cls = state === 'ok' ? 'blank-slot solved-ok' : 'blank-slot solved-err';
+      return item.exampleEn.replace(/\{([^}]+)\}/, `<span class="${cls}">$1</span>`);
+    }
+
+    function getDistractors(targetItem) {
+      const targetWordsCount = targetItem.contextTarget.split(/\s+/).length;
+      const candidates = VOCABULARY.filter(v => v.id !== targetItem.id && v.contextTarget.toLowerCase() !== targetItem.contextTarget.toLowerCase());
+      const similar = candidates.filter(v => Math.abs(v.contextTarget.split(/\s+/).length - targetWordsCount) <= 1);
+      const source = similar.length >= 10 ? similar : candidates;
+      const picked = [];
+      const seen = new Set([targetItem.contextTarget.toLowerCase()]);
+      for (const item of shuffleArray(source)) {
+        const key = item.contextTarget.toLowerCase();
+        if (!seen.has(key)) {
+          seen.add(key);
+          picked.push(item);
+          if (picked.length === 3) break;
+        }
+      }
+      return picked;
+    }
+
+    function renderQuestion() {
+      currentAnswered = false;
+      const item = sessionQueue[sessionIndex];
+      const total = sessionQueue.length;
+
+      document.getElementById('quiz-progress-text').textContent = `Карточка ${sessionIndex + 1} из ${total}`;
+      document.getElementById('live-correct').textContent = sessionCorrect;
+      document.getElementById('live-wrong').textContent = sessionWrong;
+      document.getElementById('quiz-progress-fill').style.width = `${Math.round((sessionIndex / total) * 100)}%`;
+
+      document.getElementById('quiz-ru-hint').textContent = 'Перевод контекста: «' + item.exampleRu + '»';
+      document.getElementById('quiz-en-sentence').innerHTML = buildBlankSentence(item, 'blank');
+
+      const fb = document.getElementById('quiz-feedback');
+      fb.classList.remove('visible', 'ok', 'err');
+
+      const mcContainer = document.getElementById('quiz-mc-container');
+      const typeContainer = document.getElementById('quiz-type-container');
+
+      if (answerMode === 'choice') {
+        mcContainer.style.display = 'grid';
+        typeContainer.style.display = 'none';
+
+        const distractors = getDistractors(item);
+        const options = shuffleArray([item, ...distractors]);
+
+        mcContainer.innerHTML = options.map((opt, idx) => `
+          <button
+            type="button"
+            class="mc-btn"
+            data-opt-id="${opt.id}"
+            onclick="submitChoice(${opt.id})"
+          >
+            <span class="mc-key">${idx + 1}</span>
+            <span>${opt.contextTarget}</span>
+          </button>
+        `).join('');
+      } else {
+        mcContainer.style.display = 'none';
+        typeContainer.style.display = 'flex';
+        const inp = document.getElementById('quiz-type-input');
+        const hintBanner = document.getElementById('quiz-hint-banner');
+        inp.value = '';
+        inp.disabled = false;
+        document.getElementById('quiz-check-btn').disabled = false;
+        document.getElementById('quiz-hint-btn').disabled = false;
+        hintBanner.classList.remove('visible');
+        hintBanner.textContent = '';
+        setTimeout(() => inp.focus(), 50);
+      }
+    }
+
+    function normalizeAnswer(str) {
+      return str
+        .toLowerCase()
+        .replace(/[’‘`]/g, "'")
+        .replace(/[.,!?;:"()]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function submitChoice(chosenId) {
+      if (currentAnswered) return;
+      currentAnswered = true;
+      const item = sessionQueue[sessionIndex];
+      const isRight = chosenId === item.id;
+
+      document.querySelectorAll('.mc-btn').forEach(btn => {
+        btn.disabled = true;
+        const optId = Number(btn.dataset.optId);
+        if (optId === item.id) btn.classList.add('correct');
+        else if (optId === chosenId && !isRight) btn.classList.add('wrong');
+      });
+
+      recordResult(item, isRight);
+    }
+
+    function showTypeHint() {
+      const item = sessionQueue[sessionIndex];
+      const target = item.contextTarget;
+      const masked = target
+        .split(' ')
+        .map(w => w[0] + '·'.repeat(Math.max(1, w.length - 1)))
+        .join(' ');
+      const banner = document.getElementById('quiz-hint-banner');
+      banner.textContent = `Подсказка: ${masked} (${item.translation})`;
+      banner.classList.add('visible');
+      document.getElementById('quiz-type-input').focus();
+    }
+
+    function checkTypedAnswer() {
+      if (currentAnswered) return;
+      const inp = document.getElementById('quiz-type-input');
+      const raw = inp.value;
+      if (!raw.trim()) {
+        inp.focus();
+        return;
+      }
+
+      currentAnswered = true;
+      inp.disabled = true;
+      document.getElementById('quiz-check-btn').disabled = true;
+      document.getElementById('quiz-hint-btn').disabled = true;
+
+      const item = sessionQueue[sessionIndex];
+      const userNorm = normalizeAnswer(raw);
+      const validTargets = [
+        normalizeAnswer(item.contextTarget),
+        normalizeAnswer(item.word)
+      ];
+      const isRight = validTargets.includes(userNorm);
+
+      recordResult(item, isRight, raw.trim());
+    }
+
+    function handleTypeKeydown(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (!currentAnswered) checkTypedAnswer();
+        else nextQuestion();
+      }
+    }
+
+    function recordResult(item, isRight, userTyped = null) {
+      document.getElementById('quiz-en-sentence').innerHTML = buildBlankSentence(item, isRight ? 'ok' : 'err');
+
+      if (isRight) {
+        sessionCorrect++;
+      } else {
+        sessionWrong++;
+        if (!sessionMistakes.some(m => m.id === item.id)) {
+          sessionMistakes.push(item);
+        }
+        reviewIds.add(item.id);
+        saveReviewIds();
+      }
+
+      document.getElementById('live-correct').textContent = sessionCorrect;
+      document.getElementById('live-wrong').textContent = sessionWrong;
+
+      const fb = document.getElementById('quiz-feedback');
+      const fbTitle = document.getElementById('feedback-title');
+      const fbBody = document.getElementById('feedback-body');
+
+      fb.classList.remove('ok', 'err');
+      fb.classList.add('visible', isRight ? 'ok' : 'err');
+
+      if (isRight) {
+        fbTitle.textContent = '✓ Верно!';
+        fbBody.innerHTML = `<strong>${item.word}</strong> <span style="font-family:var(--font-mono); font-size:12px;">${item.ipa}</span> — ${item.translation}`;
+      } else {
+        const userNote = userTyped ? `Ваш ответ: «${userTyped}». ` : '';
+        fbTitle.textContent = '✕ Стоит повторить это слово';
+        fbBody.innerHTML = `${userNote}Правильно: <strong>${item.contextTarget}</strong> (${item.word} ${item.ipa}) — ${item.translation}`;
+      }
+
+      const nextBtn = document.getElementById('quiz-next-btn');
+      nextBtn.textContent = sessionIndex + 1 >= sessionQueue.length ? 'Посмотреть итоги →' : 'Следующее слово →';
+    }
+
+    function nextQuestion() {
+      if (sessionIndex + 1 < sessionQueue.length) {
+        sessionIndex++;
+        renderQuestion();
+      } else {
+        showSessionSummary();
+      }
+    }
+
+    function finishPracticeEarly() {
+      showSessionSummary();
+    }
+
+    function showSessionSummary() {
+      document.getElementById('quiz-active-area').style.display = 'none';
+      const summaryEl = document.getElementById('quiz-summary-area');
+      summaryEl.style.display = 'block';
+
+      const answeredTotal = sessionCorrect + sessionWrong;
+      const accuracy = answeredTotal > 0 ? Math.round((sessionCorrect / answeredTotal) * 100) : 0;
+
+      let reviewHtml = '';
+      if (sessionMistakes.length > 0) {
+        reviewHtml = `
+          <h3 style="font-size:17px; font-weight:700; margin-bottom:6px;">
+            🔁 Слова, которые лучше повторить (${sessionMistakes.length})
+          </h3>
+          <p style="font-size:13px; color:var(--text-secondary);">
+            Они автоматически сохранены в раздел «На повторение» в словаре.
+          </p>
+          <div class="review-list">
+            ${sessionMistakes.map(m => `
+              <div class="review-item">
+                <div class="review-item-top">
+                  <span class="review-word">${m.word} <span style="font-family:var(--font-mono); font-size:12px; font-weight:400; color:var(--text-secondary);">${m.ipa}</span></span>
+                  <span class="review-trans">${m.translation}</span>
+                </div>
+                <div class="review-context">«${formatHighlightedExample(m.exampleEn)}»</div>
+              </div>
+            `).join('')}
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:10px;">
+            <button type="button" class="btn btn-primary" onclick="retryMistakes()">
+              🔁 Повторить эти слова сейчас (${sessionMistakes.length})
+            </button>
+            <button type="button" class="btn" onclick="openReviewInDict()">
+              📖 Открыть их в словаре
+            </button>
+            <button type="button" class="btn" onclick="resetPracticeToSetup()">
+              К настройкам тренировки
+            </button>
+          </div>
+        `;
+      } else {
+        reviewHtml = `
+          <div style="padding:18px; border-radius:14px; background:var(--success-soft); color:var(--success); font-weight:600; font-size:14px; margin-bottom:18px;">
+            🎉 Отличный результат! В этой сессии не было ни одной ошибки.
+          </div>
+          <button type="button" class="btn btn-primary" onclick="resetPracticeToSetup()">
+            Начать новую тренировку
+          </button>
+        `;
+      }
+
+      summaryEl.innerHTML = `
+        <div class="summary-card">
+          <h2 style="font-size:22px; font-weight:800;">Итоги тренировки</h2>
+          <div class="summary-stats">
+            <div class="stat-box">
+              <div class="stat-val" style="color:var(--accent-text);">${accuracy}%</div>
+              <div class="stat-lbl">Точность</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val" style="color:var(--success);">${sessionCorrect}</div>
+              <div class="stat-lbl">Верно с 1-го раза</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val" style="color:var(--danger);">${sessionMistakes.length}</div>
+              <div class="stat-lbl">Лучше повторить</div>
+            </div>
+          </div>
+          ${reviewHtml}
+        </div>
+      `;
+    }
+
+    function retryMistakes() {
+      const toRetry = [...sessionMistakes];
+      startPracticeSession(toRetry);
+    }
+
+    function openReviewInDict() {
+      setDictFilter('review');
+      switchTab('dict');
+    }
+
+    function resetPracticeToSetup() {
+      document.getElementById('quiz-summary-area').style.display = 'none';
+      document.getElementById('quiz-active-area').style.display = 'none';
+      document.getElementById('practice-setup').style.display = 'block';
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const practiceActive = document.getElementById('quiz-active-area').style.display === 'block';
+      if (!practiceActive) return;
+
+      if (answerMode === 'choice' && !currentAnswered && ['1', '2', '3', '4'].includes(e.key)) {
+        const idx = Number(e.key) - 1;
+        const btns = document.querySelectorAll('.mc-btn');
+        if (btns[idx]) btns[idx].click();
+      } else if (e.key === 'Enter' && currentAnswered && answerMode === 'choice') {
+        e.preventDefault();
+        nextQuestion();
+      }
+    });
+
+    window.addEventListener('scroll', () => {
+      const btn = document.getElementById('scroll-top-btn');
+      if (window.scrollY > 450) btn.classList.add('visible');
+      else btn.classList.remove('visible');
+    });
+
+
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      try {
+        tg.ready();
+        tg.expand();
+        if (tg.BackButton) {
+          tg.BackButton.show();
+          tg.BackButton.onClick(() => {
+            window.location.href = 'index.html#units';
+          });
+        }
+      } catch (e) {}
+    }
+
+    syncTotalWordCounts();
+    initTheme();
+    updateReviewCounters();
+    renderDictionary();
+    updateFloatingVisibility();
+  </script>
+</body>
+</html>
+
