@@ -1,0 +1,2279 @@
+<!DOCTYPE html>
+
+
+<!-- Полный словарь Unit 1: 283 записи (исходные 1–145 + восстановленные 146–283 из документа "слова из юнитов"). Счётчик слов обновляется автоматически через syncTotalWordCounts(). -->
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <title>Lexicon — Unit 1 • Словарь и контекст</title>
+
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --bg-card: rgba(255, 255, 255, 0.94);
+      --bg-subtle: #f1f5f9;
+      --bg-pill: #e2e8f0;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.28);
+      --border-strong: rgba(148, 163, 184, 0.48);
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: rgba(79, 70, 229, 0.1);
+      --accent-text: #4338ca;
+      --success: #059669;
+      --success-soft: rgba(16, 185, 129, 0.12);
+      --danger: #e11d48;
+      --danger-soft: rgba(244, 63, 94, 0.12);
+      --warn: #d97706;
+      --warn-soft: rgba(245, 158, 11, 0.14);
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.08);
+      --shadow-float: 0 12px 30px rgba(15, 23, 42, 0.18);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    html.dark {
+      --bg: #09090b;
+      --bg-card: rgba(24, 24, 27, 0.92);
+      --bg-subtle: #18181b;
+      --bg-pill: #27272a;
+      --text: #f4f4f5;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --border: rgba(63, 63, 70, 0.65);
+      --border-strong: rgba(82, 82, 91, 0.9);
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --accent-soft: rgba(99, 102, 241, 0.16);
+      --accent-text: #a5b4fc;
+      --success: #34d399;
+      --success-soft: rgba(52, 211, 153, 0.14);
+      --danger: #fb7185;
+      --danger-soft: rgba(251, 113, 133, 0.14);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.16);
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.45);
+      --shadow-float: 0 14px 34px rgba(0, 0, 0, 0.6);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
+    }
+
+    /* Ambient background glow */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .ambient-orb-1 {
+      position: absolute;
+      top: -120px;
+      left: -100px;
+      width: 380px;
+      height: 380px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.14), transparent 70%);
+    }
+    .ambient-orb-2 {
+      position: absolute;
+      bottom: -140px;
+      right: -100px;
+      width: 420px;
+      height: 420px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.1), transparent 70%);
+    }
+
+    /* =====================================================================
+       MAIN LAYOUT & HEADER
+       ===================================================================== */
+    .container {
+      max-width: 940px;
+      margin: 0 auto;
+
+      padding: 24px 18px calc(96px + env(safe-area-inset-bottom));
+    }
+
+    header.app-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 20px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .brand-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-title {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .badge-unit {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .badge-count {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+
+    .brand-subtitle {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.18s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+      color: #ffffff;
+    }
+
+    .btn-icon {
+      padding: 9px 11px;
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 6px;
+      border-radius: 16px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .nav-tab {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 16px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nav-tab.active {
+      background: var(--bg-card);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tab-pill {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    /* =====================================================================
+       DICTIONARY SECTION CONTROLS & CARDS
+       ===================================================================== */
+    .toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .search-box {
+      position: relative;
+      width: 100%;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+      font-size: 15px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 12px 40px 12px 40px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: var(--bg-pill);
+      color: var(--text-secondary);
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      font-size: 13px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .search-clear.visible {
+      display: flex;
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-pill {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .filter-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .word-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .word-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-md);
+    }
+
+    .word-card.needs-review {
+      border-left: 3px solid var(--warn);
+    }
+
+    .word-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.85fr) minmax(0, 1.45fr);
+      align-items: center;
+      gap: 14px;
+      padding: 15px 18px;
+    }
+
+    @media (max-width: 760px) {
+      .word-row {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        padding: 14px 16px;
+      }
+    }
+
+    .col-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .word-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      padding-top: 4px;
+      flex-shrink: 0;
+    }
+
+    .word-title-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .word-text {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .pos-tag {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 1px 7px;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .flag-btn {
+      background: none;
+      border: none;
+      font-size: 15px;
+      cursor: pointer;
+      color: var(--text-muted);
+      padding: 2px 4px;
+      border-radius: 6px;
+      transition: transform 0.15s ease, color 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .flag-btn:hover {
+      transform: scale(1.15);
+      color: var(--warn);
+    }
+
+    .flag-btn.flagged {
+      color: var(--warn);
+    }
+
+    .col-center {
+      display: flex;
+      justify-content: center;
+    }
+
+    @media (max-width: 760px) {
+      .col-center {
+        justify-content: flex-start;
+        padding-left: 28px;
+      }
+    }
+
+    .ipa-badge {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      max-width: 100%;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .col-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    @media (max-width: 760px) {
+      .col-right {
+        justify-content: space-between;
+        padding-left: 28px;
+        flex-wrap: wrap;
+      }
+    }
+
+    .right-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .translation-text {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+      text-align: right;
+      transition: filter 0.25s ease, opacity 0.25s ease;
+    }
+
+    @media (max-width: 760px) {
+      .translation-text {
+        text-align: left;
+      }
+    }
+
+    .translation-text.blurred {
+      filter: blur(6.5px);
+      opacity: 0.42;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .translation-text.peeked-active {
+      cursor: pointer;
+    }
+
+    /* Single-word one-time peek button */
+    .peek-once-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 6px 9px;
+      border-radius: 9px;
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.18s ease;
+    }
+
+    .peek-once-btn:hover:not(:disabled) {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .peek-once-btn:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .peek-once-btn:disabled,
+    .peek-once-btn.used {
+      border-color: var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      opacity: 0.62;
+      cursor: not-allowed;
+    }
+
+    .example-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.18s ease;
+    }
+
+    .example-btn:hover,
+    .example-btn.open {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .example-drawer {
+      display: none;
+      padding: 13px 18px 15px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-subtle);
+    }
+
+    .example-drawer.open {
+      display: block;
+    }
+
+    .example-en {
+      font-size: 14px;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .example-highlight {
+      font-weight: 700;
+      color: var(--accent-text);
+      text-decoration: underline;
+      text-decoration-color: rgba(99, 102, 241, 0.45);
+      text-underline-offset: 3px;
+    }
+
+    .example-ru {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      transition: filter 0.25s ease, opacity 0.25s ease;
+    }
+
+    .example-ru.blurred {
+      filter: blur(5.5px);
+      opacity: 0.42;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    /* =====================================================================
+       CONTEXT PRACTICE SECTION
+       ===================================================================== */
+    .practice-setup-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+    }
+
+    .setup-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 680px) {
+      .setup-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .setup-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .option-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .choice-chip {
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .choice-chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .quiz-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .quiz-top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .quiz-counter {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .quiz-stats-inline {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .stat-ok { color: var(--success); }
+    .stat-err { color: var(--danger); }
+
+    .quiz-progress-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+
+    .quiz-progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .context-ru-box {
+      padding: 12px 15px;
+      border-radius: 12px;
+      background: var(--bg-subtle);
+      border-left: 3px solid var(--accent);
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+    }
+
+    .context-sentence {
+      font-size: 19px;
+      font-weight: 600;
+      line-height: 1.6;
+      color: var(--text);
+      margin-bottom: 22px;
+    }
+
+    .blank-slot {
+      display: inline-block;
+      min-width: 130px;
+      padding: 1px 10px;
+      margin: 0 3px;
+      border-bottom: 2.5px dashed var(--accent);
+      color: var(--accent-text);
+      font-weight: 700;
+      text-align: center;
+      background: var(--accent-soft);
+      border-radius: 6px 6px 0 0;
+    }
+
+    .blank-slot.solved-ok {
+      border-bottom: 2.5px solid var(--success);
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .blank-slot.solved-err {
+      border-bottom: 2.5px solid var(--danger);
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .mc-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 620px) {
+      .mc-options {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .mc-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 13px 15px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .mc-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .mc-btn:disabled {
+      cursor: default;
+    }
+
+    .mc-btn.correct {
+      border-color: var(--success);
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .mc-btn.wrong {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .mc-key {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .type-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .type-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .type-input {
+      flex: 1;
+      min-width: 220px;
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .type-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .hint-banner {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--accent-text);
+      background: var(--accent-soft);
+      padding: 8px 12px;
+      border-radius: 9px;
+      display: none;
+    }
+
+    .hint-banner.visible {
+      display: block;
+    }
+
+    .feedback-panel {
+      margin-top: 20px;
+      padding: 16px 18px;
+      border-radius: 14px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .feedback-panel.visible {
+      display: flex;
+    }
+
+    .feedback-panel.ok {
+      background: var(--success-soft);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .feedback-panel.err {
+      background: var(--danger-soft);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+    }
+
+    .feedback-header {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .feedback-panel.ok .feedback-header { color: var(--success); }
+    .feedback-panel.err .feedback-header { color: var(--danger); }
+
+    .feedback-detail {
+      font-size: 13.5px;
+      color: var(--text);
+    }
+
+    .summary-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .summary-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 18px 0 24px;
+    }
+
+    @media (max-width: 540px) {
+      .summary-stats {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stat-box {
+      padding: 16px;
+      border-radius: 14px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 26px;
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+
+    .stat-lbl {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .review-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 14px 0 22px;
+    }
+
+    .review-item {
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-left: 3.5px solid var(--danger);
+    }
+
+    .review-item-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .review-word {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .review-trans {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--accent-text);
+    }
+
+    .review-context {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    /* =====================================================================
+       ALWAYS-VISIBLE FLOATING TRANSLATION TOGGLE & SCROLL-TO-TOP
+       ===================================================================== */
+    #floating-blur-btn {
+      position: fixed;
+      left: 20px;
+
+      bottom: calc(22px + env(safe-area-inset-bottom));
+      z-index: 60;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 16px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      box-shadow: var(--shadow-float);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    #floating-blur-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent-text);
+      transform: translateY(-2px);
+    }
+
+    #floating-blur-btn.active-hidden {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    #floating-blur-btn:active {
+      transform: scale(0.96);
+    }
+
+    #scroll-top-btn {
+      position: fixed;
+      right: 20px;
+
+      bottom: calc(22px + env(safe-area-inset-bottom));
+      z-index: 60;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 700;
+      box-shadow: var(--shadow-float);
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    #scroll-top-btn.visible {
+      display: flex;
+    }
+
+    #scroll-top-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+  </style>
+</head>
+<body>
+  <div id="main-app-screen">
+    <div class="ambient-bg">
+      <div class="ambient-orb-1"></div>
+      <div class="ambient-orb-2"></div>
+    </div>
+
+    <div class="container">
+      <!-- HEADER -->
+      <header class="app-header">
+        <div class="brand">
+          <div class="brand-top">
+            <h1 class="brand-title">Lexicon</h1>
+            <span class="badge-unit">Unit 1</span>
+
+
+            <span class="badge-count" id="header-total-badge">283 слова</span>
+          </div>
+          <div class="brand-subtitle">Полный словарь Unit 1 с примерами и тренировкой в контексте</div>
+        </div>
+
+        <div class="header-actions">
+
+          <a href="index.html#units" class="btn" title="Вернуться к выбору юнитов">
+            <span>← Units</span>
+          </a>
+          <button type="button" class="btn" id="quiz-blur-btn" onclick="toggleBlurMode()">
+            <span id="blur-icon">👁️</span>
+            <span id="blur-label">Скрыть перевод</span>
+          </button>
+          <button type="button" class="btn btn-icon" onclick="toggleTheme()" title="Сменить тему" aria-label="Сменить тему">
+            <span id="theme-icon">🌙</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- NAVIGATION TABS -->
+      <nav class="nav-tabs" role="tablist">
+        <button type="button" class="nav-tab active" id="tab-dict" onclick="switchTab('dict')">
+          <span>📖 Словарь</span>
+        </button>
+        <button type="button" class="nav-tab" id="tab-practice" onclick="switchTab('practice')">
+          <span>🎯 Тренировка в контексте</span>
+          <span class="tab-pill" id="review-tab-badge" style="display:none;">0</span>
+        </button>
+      </nav>
+
+      <!-- SECTION 1: DICTIONARY LIST -->
+      <section id="section-dict" class="view-section active">
+        <div class="toolbar">
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="search-input" class="search-input" placeholder="Поиск по слову, транскрипции, переводу или примеру..." oninput="onSearchInput(this.value)" />
+            <button type="button" id="search-clear" class="search-clear" onclick="clearSearch()">×</button>
+          </div>
+
+          <div class="filter-row">
+            <div class="filter-pills">
+              <button type="button" class="filter-pill active" id="filter-all" onclick="setDictFilter('all')">
+
+
+                Все слова (<span id="count-all">283</span>)
+              </button>
+              <button type="button" class="filter-pill" id="filter-review" onclick="setDictFilter('review')">
+                🔁 На повторение (<span id="count-review">0</span>)
+              </button>
+            </div>
+
+
+            <span style="font-size:12px; color:var(--text-muted);" id="showing-label">Показано: 283</span>
+          </div>
+        </div>
+
+        <div id="cards-list" class="cards-list"></div>
+      </section>
+
+      <!-- SECTION 2: CONTEXT PRACTICE -->
+      <section id="section-practice" class="view-section">
+        <div class="practice-setup-card" id="practice-setup">
+          <div class="setup-grid">
+            <div>
+              <span class="setup-label">Какие слова тренировать</span>
+              <div class="option-group">
+
+
+                <button type="button" class="choice-chip active" data-scope="all" onclick="selectScope('all')" id="scope-all-btn">Все слова (283)</button>
+                <button type="button" class="choice-chip" data-scope="20" onclick="selectScope('20')">20 случайных</button>
+                <button type="button" class="choice-chip" data-scope="50" onclick="selectScope('50')">50 случайных</button>
+                <button type="button" class="choice-chip" data-scope="review" onclick="selectScope('review')" id="scope-review-btn">
+                  На повторение (<span id="setup-review-count">0</span>)
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <span class="setup-label">Формат ответа в контексте</span>
+              <div class="option-group">
+                <button type="button" class="choice-chip active" data-mode="choice" onclick="selectAnswerMode('choice')">
+                  Выбрать вариант
+                </button>
+                <button type="button" class="choice-chip" data-mode="type" onclick="selectAnswerMode('type')">
+                  Вписать слово
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+            <label style="display:inline-flex; align-items:center; gap:8px; font-size:13px; color:var(--text-secondary); cursor:pointer;">
+              <input type="checkbox" id="shuffle-checkbox" checked style="accent-color:var(--accent); width:16px; height:16px;" />
+              <span>Перемешать порядок карточек</span>
+            </label>
+
+            <button type="button" class="btn btn-primary" onclick="startPracticeSession()">
+              🚀 Начать тренировку
+            </button>
+          </div>
+        </div>
+
+        <div id="quiz-active-area" style="display:none;">
+          <div class="quiz-card">
+            <div class="quiz-top-bar">
+
+
+              <span class="quiz-counter" id="quiz-progress-text">Карточка 1 из 283</span>
+              <div class="quiz-stats-inline">
+                <span class="stat-ok">✓ <span id="live-correct">0</span></span>
+                <span class="stat-err">✕ <span id="live-wrong">0</span></span>
+                <button type="button" class="btn" style="padding:5px 10px; font-size:12px;" onclick="finishPracticeEarly()">
+                  Завершить и итоги
+                </button>
+              </div>
+            </div>
+
+            <div class="quiz-progress-track">
+              <div class="quiz-progress-fill" id="quiz-progress-fill" style="width:0%;"></div>
+            </div>
+
+            <div class="context-ru-box" id="quiz-ru-hint"></div>
+            <div class="context-sentence" id="quiz-en-sentence"></div>
+
+            <div id="quiz-mc-container" class="mc-options"></div>
+
+            <div id="quiz-type-container" class="type-form" style="display:none;">
+              <div class="type-row">
+                <input type="text" id="quiz-type-input" class="type-input" placeholder="Впишите английское слово или фразу..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" onkeydown="handleTypeKeydown(event)" />
+                <button type="button" class="btn btn-primary" id="quiz-check-btn" onclick="checkTypedAnswer()">Проверить</button>
+                <button type="button" class="btn" id="quiz-hint-btn" onclick="showTypeHint()">💡 Подсказка</button>
+              </div>
+              <div id="quiz-hint-banner" class="hint-banner"></div>
+            </div>
+
+            <div id="quiz-feedback" class="feedback-panel">
+              <div class="feedback-header" id="feedback-title"></div>
+              <div class="feedback-detail" id="feedback-body"></div>
+              <div style="margin-top:6px;">
+                <button type="button" class="btn btn-primary" id="quiz-next-btn" onclick="nextQuestion()">Следующее слово →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="quiz-summary-area" style="display:none;"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ALWAYS-VISIBLE FLOATING SHOW/HIDE TRANSLATION BUTTON -->
+  <button type="button" id="floating-blur-btn" onclick="toggleBlurMode()">
+    <span id="float-blur-icon">👁️</span>
+    <span id="float-blur-label">Скрыть перевод</span>
+  </button>
+
+  <button type="button" id="scroll-top-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Наверх">↑</button>
+
+  <script>
+    const VOCABULARY = [
+      { id: 1, word: "Head and shoulders above", pos: "idiom", ipa: "/hed ənd ˈʃəʊl.dəz əˈbʌv/", translation: "На голову выше", exampleEn: "Her presentation was {head and shoulders above} everyone else's in the seminar.", exampleRu: "Её презентация была на голову выше всех остальных на семинаре.", contextTarget: "head and shoulders above" },
+      { id: 2, word: "Miles better", pos: "phrase", ipa: "/maɪlz ˈbet.ər/", translation: "Намного лучше", exampleEn: "Your second draft is {miles better} than the first version you showed me.", exampleRu: "Твой второй черновик намного лучше первой версии, которую ты мне показывал.", contextTarget: "miles better" },
+      { id: 3, word: "Streets ahead", pos: "idiom", ipa: "/striːts əˈhed/", translation: "Далеко впереди", exampleEn: "When it comes to public speaking, Maria is {streets ahead} of the rest of the class.", exampleRu: "Когда дело доходит до публичных выступлений, Мария далеко впереди остальной группы.", contextTarget: "streets ahead" },
+      { id: 4, word: "To knock spots off", pos: "idiom", ipa: "/tuː nɒk spɒts ɒf/", translation: "Дать сто очков вперед (оставить позади)", exampleEn: "The new drama club's performance will {knock spots off} last year's production.", exampleRu: "Выступление нового театрального кружка даст сто очков вперёд прошлогодней постановке.", contextTarget: "knock spots off" },
+      { id: 5, word: "Out of this world", pos: "idiom", ipa: "/aʊt ɒv ðɪs wɜːld/", translation: "Просто неземной, потрясающий", exampleEn: "The acoustics in the renovated concert hall are simply {out of this world}.", exampleRu: "Акустика в отреставрированном концертном зале просто потрясающая.", contextTarget: "out of this world" },
+      { id: 6, word: "Dab hand at", pos: "idiom", ipa: "/dæb hænd æt/", translation: "Мастер в чем-то (дока)", exampleEn: "Ask Leo to edit your speech—he's a {dab hand at} making arguments sound persuasive.", exampleRu: "Попроси Лео отредактировать твою речь — он настоящий мастер делать аргументы убедительными.", contextTarget: "dab hand at" },
+      { id: 7, word: "First rate / top-notch", pos: "adj.", ipa: "/ˌfɜːstˈreɪt/ /ˌtɒpˈnɒtʃ/", translation: "Первоклассный", exampleEn: "The moderator did a {top-notch} job keeping the panel discussion lively and balanced.", exampleRu: "Модератор проделал первоклассную работу, поддерживая дискуссию живой и сбалансированной.", contextTarget: "top-notch" },
+      { id: 8, word: "To be really on the ball", pos: "idiom", ipa: "/tuː biː ˈrɪə.li ɒn ðə bɔːl/", translation: "Быть на высоте, схватывать на лету", exampleEn: "You have {to be really on the ball} during live interviews to answer unexpected questions.", exampleRu: "Во время прямых эфиров нужно быть на высоте и схватывать на лету, чтобы отвечать на неожиданные вопросы.", contextTarget: "to be really on the ball" },
+      { id: 9, word: "Have a way with", pos: "phrase", ipa: "/hæv ə weɪ wɪð/", translation: "Иметь подход к", exampleEn: "She certainly {has a way with} words and can calm down even the angriest audience.", exampleRu: "Она определённо умеет обращаться со словами и может успокоить даже самую разгневанную публику.", contextTarget: "has a way with" },
+      { id: 10, word: "To have green fingers", pos: "idiom", ipa: "/tuː hæv ˌɡriːn ˈfɪŋ.ɡəz/", translation: "Иметь талант к садоводству", exampleEn: "My grandmother seems {to have green fingers}; every plant on her balcony thrives.", exampleRu: "Кажется, у моей бабушки талант к садоводству: каждое растение на её балконе цветёт и растёт.", contextTarget: "to have green fingers" },
+      { id: 11, word: "To get the gift of the gab", pos: "idiom", ipa: "/tuː ɡet ðə ˌɡɪft ɒv ðə ˈɡæb/", translation: "Иметь подвешенный язык", exampleEn: "He definitely {has the gift of the gab} and could talk anyone into joining the debate team.", exampleRu: "У него определённо подвешен язык, и он может уговорить кого угодно вступить в команду дебатов.", contextTarget: "has the gift of the gab" },
+      { id: 12, word: "The cat's whiskers", pos: "idiom", ipa: "/ðə kæts ˈwɪs.kəz/", translation: "Высший сорт", exampleEn: "Ever since winning the speech contest, he thinks he's {the cat's whiskers}.", exampleRu: "С тех пор как он выиграл конкурс ораторов, он считает себя лучше всех.", contextTarget: "the cat's whiskers" },
+      { id: 13, word: "The bee's knees", pos: "idiom", ipa: "/ðə biːz niːz/", translation: "Высший класс, то что надо", exampleEn: "Everyone in the office thought the new instant translation app was {the bee's knees}.", exampleRu: "Все в офисе считали, что новое приложение для мгновенного перевода — просто высший класс.", contextTarget: "the bee's knees" },
+      { id: 14, word: "The dog's dinner", pos: "idiom", ipa: "/ðə dɒɡz ˈdɪn.ər/", translation: "Полный бардак", exampleEn: "Without proper rehearsals, the whole group presentation turned into a complete {dog's dinner}.", exampleRu: "Без должных репетиций вся групповая презентация превратилась в полный бардак.", contextTarget: "dog's dinner" },
+      { id: 15, word: "The world's worst", pos: "phrase", ipa: "/ðə wɜːldz wɜːst/", translation: "Хуже некуда", exampleEn: "I'm {the world's worst} at remembering names five minutes after being introduced.", exampleRu: "Я хуже некуда запоминаю имена через пять минут после знакомства.", contextTarget: "the world's worst" },
+      { id: 16, word: "Dog's breakfast", pos: "idiom", ipa: "/dɒɡz ˈbrek.fəst/", translation: "Мешанина, собачья чушь", exampleEn: "He made a real {dog's breakfast} of his notes and couldn't find his main conclusion.", exampleRu: "Он устроил настоящую мешанину в своих записях и не смог найти главный вывод.", contextTarget: "dog's breakfast" },
+      { id: 17, word: "To take the biscuit", pos: "idiom", ipa: "/tuː teɪk ðə ˈbɪs.kɪt/", translation: "Переходить все границы", exampleEn: "Interrupting the speaker to answer a personal phone call really {takes the biscuit}.", exampleRu: "Перебить выступающего, чтобы ответить на личный звонок, — это уже переходит все границы.", contextTarget: "takes the biscuit" },
+      { id: 18, word: "To want to have a cake and eat it", pos: "idiom", ipa: "/tuː wɒnt tuː hæv ə keɪk ənd iːt ɪt/", translation: "Пытаться усидеть на двух стульях", exampleEn: "You can't avoid all feedback and still expect praise—you want {to have your cake and eat it}.", exampleRu: "Нельзя избегать любой критики и при этом ждать похвалы — ты пытаешься усидеть на двух стульях.", contextTarget: "to have your cake and eat it" },
+      { id: 19, word: "Butter someone up", pos: "phrasal verb", ipa: "/ˈbʌt.ər ˈsʌm.wʌn ʌp/", translation: "Подмазываться, льстить", exampleEn: "He tried to {butter the professor up} with compliments before asking for an extension.", exampleRu: "Он пытался подмазаться к профессору комплиментами, прежде чем попросить об отсрочке.", contextTarget: "butter the professor up" },
+      { id: 20, word: "To want jam on it", pos: "idiom", ipa: "/tuː wɒnt dʒæm ɒn ɪt/", translation: "Хотеть слишком многого (губа не дура)", exampleEn: "They already gave you extra time to prepare your talk, and now you want help with slides—you {want jam on it}!", exampleRu: "Тебе уже дали дополнительное время на подготовку доклада, а теперь ты хочешь помощь со слайдами — губа не дура!", contextTarget: "want jam on it" },
+      { id: 21, word: "Run down", pos: "phrasal verb", ipa: "/rʌn daʊn/", translation: "Принижать, критиковать", exampleEn: "It's unfair to {run down} a colleague's idea before they have even finished explaining it.", exampleRu: "Несправедливо принижать идею коллеги ещё до того, как он закончил её объяснять.", contextTarget: "run down" },
+      { id: 22, word: "Pick holes", pos: "idiom", ipa: "/pɪk həʊlz/", translation: "Придираться, искать изъяны", exampleEn: "Instead of offering constructive advice, he just loves to {pick holes} in everyone's essays.", exampleRu: "Вместо того чтобы дать конструктивный совет, он просто обожает придираться к чужим эссе.", contextTarget: "pick holes" },
+      { id: 23, word: "To talk down", pos: "phrasal verb", ipa: "/tuː tɔːk daʊn/", translation: "Говорить свысока", exampleEn: "Good lecturers explain complex theories clearly without seeming {to talk down} to their students.", exampleRu: "Хорошие лекторы объясняют сложные теории понятно, не создавая впечатления, что говорят со студентами свысока.", contextTarget: "to talk down" },
+      { id: 24, word: "Talk behind someone's back", pos: "phrase", ipa: "/tɔːk bɪˈhaɪnd ˈsʌm.wʌnz bæk/", translation: "Говорить за спиной (сплетничать)", exampleEn: "If you disagree with my decision, tell me directly rather than {talking behind my back}.", exampleRu: "Если ты не согласен с моим решением, скажи мне прямо, а не говори за моей спиной.", contextTarget: "talking behind my back" },
+      { id: 25, word: "Small talk", pos: "noun", ipa: "/ˈsmɔːl ˌtɔːk/", translation: "Светская беседа", exampleEn: "Before the formal negotiations began, the delegates spent ten minutes making polite {small talk}.", exampleRu: "Перед началом официальных переговоров делегаты десять минут вели вежливую светскую беседу.", contextTarget: "small talk" },
+      { id: 26, word: "Talk shop", pos: "idiom", ipa: "/tɔːk ʃɒp/", translation: "Говорить о работе (вне работы)", exampleEn: "We promised not to {talk shop} during dinner, yet within minutes we were discussing office projects.", exampleRu: "Мы обещали не говорить о работе за ужином, но уже через пару минут обсуждали офисные проекты.", contextTarget: "talk shop" },
+      { id: 27, word: "Talking point", pos: "noun", ipa: "/ˈtɔː.kɪŋ ˌpɔɪnt/", translation: "Тема для разговора", exampleEn: "The sudden change in university exam rules became the main {talking point} on campus.", exampleRu: "Внезапное изменение правил университетских экзаменов стало главной темой для разговоров в кампусе.", contextTarget: "talking point" },
+      { id: 28, word: "To give someone a talking to", pos: "phrase", ipa: "/tuː ɡɪv ˈsʌm.wʌn ə ˈtɔː.kɪŋ tuː/", translation: "Отчитать кого-то", exampleEn: "The coach had {to give the team a talking to} after they argued with the referee.", exampleRu: "Тренеру пришлось отчитать команду после того, как они поспорили с судьёй.", contextTarget: "to give the team a talking to" },
+      { id: 29, word: "Put it in a nutshell", pos: "idiom", ipa: "/pʊt ɪt ɪn ə ˈnʌt.ʃel/", translation: "Короче говоря, вкратце", exampleEn: "To {put it in a nutshell}, effective communication is about listening as much as speaking.", exampleRu: "Короче говоря, эффективное общение заключается в умении слушать не меньше, чем говорить.", contextTarget: "put it in a nutshell" },
+      { id: 30, word: "Get to the point", pos: "phrase", ipa: "/ɡet tuː ðə pɔɪnt/", translation: "Ближе к делу", exampleEn: "We only have five minutes left in the meeting, so please {get to the point}.", exampleRu: "У нас осталось всего пять минут до конца встречи, так что, пожалуйста, ближе к делу.", contextTarget: "get to the point" },
+      { id: 31, word: "Speak my mind", pos: "phrase", ipa: "/spiːk maɪ maɪnd/", translation: "Высказывать свое мнение", exampleEn: "I respect colleagues who aren't afraid to {speak their mind} honestly during brainstorming sessions.", exampleRu: "Я уважаю коллег, которые не боятся честно высказывать своё мнение во время мозговых штурмов.", contextTarget: "speak their mind" },
+      { id: 32, word: "Long-winded", pos: "adj.", ipa: "/ˌlɒŋˈwɪn.dɪd/", translation: "Многословный, занудный", exampleEn: "His explanation was so {long-winded} that half the audience lost interest before the end.", exampleRu: "Его объяснение было настолько многословным, что половина аудитории потеряла интерес ещё до конца.", contextTarget: "long-winded" },
+      { id: 33, word: "Start the ball rolling", pos: "idiom", ipa: "/stɑːt ðə bɔːl ˈrəʊ.lɪŋ/", translation: "Запустить процесс, начать", exampleEn: "To {start the ball rolling}, I'd like each person to share one expectation for this course.", exampleRu: "Чтобы начать, я бы хотел, чтобы каждый поделился одним ожиданием от этого курса.", contextTarget: "start the ball rolling" },
+      { id: 34, word: "Talk rubbish", pos: "phrase", ipa: "/tɔːk ˈrʌb.ɪʃ/", translation: "Нести чушь", exampleEn: "Don't listen to him when he starts to {talk rubbish} about topics he hasn't researched.", exampleRu: "Не слушай его, когда он начинает нести чушь о темах, в которых не разбирается.", contextTarget: "talk rubbish" },
+      { id: 35, word: "Talk sense", pos: "phrase", ipa: "/tɔːk sens/", translation: "Говорить дело, разумно", exampleEn: "After an hour of pointless arguing, Sarah finally stood up and began to {talk sense}.", exampleRu: "После часа бессмысленных споров Сара наконец встала и начала говорить дело.", contextTarget: "talk sense" },
+      { id: 36, word: "Talking at cross purposes", pos: "idiom", ipa: "/ˈtɔː.kɪŋ æt krɒs ˈpɜː.pə.sɪz/", translation: "Говорить о разном (не понимая друг друга)", exampleEn: "We realized we were {talking at cross purposes}—I meant Tuesday next week, while he meant tomorrow.", exampleRu: "Мы поняли, что говорим о разном: я имел в виду вторник следующей недели, а он — завтрашний день.", contextTarget: "talking at cross purposes" },
+      { id: 37, word: "Can't get a word in edgeways", pos: "idiom", ipa: "/kɑːnt ɡet ə wɜːd ɪn ˈedʒ.weɪz/", translation: "Не вставить ни слова", exampleEn: "Once Uncle George starts telling stories about his youth, nobody else {can get a word in edgeways}.", exampleRu: "Как только дядя Джордж начинает рассказывать истории о своей молодости, никто больше не может вставить ни слова.", contextTarget: "can get a word in edgeways" },
+      { id: 38, word: "Get the wrong end of the stick", pos: "idiom", ipa: "/ɡet ðə rɒŋ end ɒv ðə stɪk/", translation: "Неправильно понять", exampleEn: "I think you've {got the wrong end of the stick}; I wasn't criticizing your work, I was praising it.", exampleRu: "Думаю, ты неправильно понял: я не критиковал твою работу, а хвалил её.", contextTarget: "got the wrong end of the stick" },
+      { id: 39, word: "Can't make head or tail of what someone is saying", pos: "idiom", ipa: "/kɑːnt meɪk hed ɔː teɪl ɒv wɒt ˈsʌm.wʌn ɪz ˈseɪ.ɪŋ/", translation: "Ничего не понять из сказанного", exampleEn: "The phone connection was so bad that I {couldn't make head or tail of what she was saying}.", exampleRu: "Телефонная связь была настолько плохой, что я ничего не мог понять из того, что она говорила.", contextTarget: "couldn't make head or tail of what she was saying" },
+      { id: 40, word: "Beat about the bush", pos: "idiom", ipa: "/biːt əˈbaʊt ðə bʊʃ/", translation: "Ходить вокруг да около", exampleEn: "Stop {beating about the bush} and tell me whether my application was accepted or not.", exampleRu: "Перестань ходить вокруг да около и скажи мне, приняли мою заявку или нет.", contextTarget: "beating about the bush" },
+      { id: 41, word: "Have a quick word", pos: "phrase", ipa: "/hæv ə kwɪk wɜːd/", translation: "Перекинуться парой слов", exampleEn: "Could I {have a quick word} with you in the hallway before the seminar starts?", exampleRu: "Можно перекинуться с тобой парой слов в коридоре до начала семинара?", contextTarget: "have a quick word" },
+      { id: 42, word: "Put someone in the picture", pos: "idiom", ipa: "/pʊt ˈsʌm.wʌn ɪn ðə ˈpɪk.tʃər/", translation: "Ввести кого-то в курс дела", exampleEn: "Since you missed yesterday's briefing, let me {put you in the picture} before the client arrives.", exampleRu: "Поскольку ты пропустил вчерашний брифинг, позволь ввести тебя в курс дела до прихода клиента.", contextTarget: "put you in the picture" },
+      { id: 43, word: "On the tip of my tongue", pos: "idiom", ipa: "/ɒn ðə tɪp ɒv maɪ tʌŋ/", translation: "Вертится на языке", exampleEn: "I know the author's name—it's right {on the tip of my tongue}, give me a second!", exampleRu: "Я знаю имя автора — оно прямо вертится у меня на языке, дай мне секунду!", contextTarget: "on the tip of my tongue" },
+      { id: 44, word: "At a loss for words", pos: "idiom", ipa: "/æt ə lɒs fɔː wɜːdz/", translation: "Потерять дар речи", exampleEn: "When they announced she had won first prize, she was completely {at a loss for words}.", exampleRu: "Когда объявили, что она выиграла первый приз, она совершенно потеряла дар речи.", contextTarget: "at a loss for words" },
+      { id: 45, word: "To speak off the cuff", pos: "idiom", ipa: "/tuː spiːk ɒf ðə kʌf/", translation: "Говорить экспромтом / без подготовки", exampleEn: "Even without notes, the dean is able {to speak off the cuff} with remarkable clarity.", exampleRu: "Даже без записей декан способен говорить экспромтом с поразительной ясностью.", contextTarget: "to speak off the cuff" },
+      { id: 46, word: "To talk the same language", pos: "idiom", ipa: "/tuː tɔːk ðə seɪm ˈlæŋ.ɡwɪdʒ/", translation: "Говорить на одном языке (понимать друг друга)", exampleEn: "Working together was effortless because from day one we seemed {to talk the same language}.", exampleRu: "Работать вместе было легко, потому что с первого дня мы словно говорили на одном языке.", contextTarget: "to talk the same language" },
+      { id: 47, word: "Off the top of my head", pos: "idiom", ipa: "/ɒf ðə tɒp ɒv maɪ hed/", translation: "Первое, что приходит в голову", exampleEn: "I don't have the exact statistics with me, so {off the top of my head} I'd say around seventy percent.", exampleRu: "У меня нет с собой точной статистики, так что навскидку я бы сказал, около семидесяти процентов.", contextTarget: "off the top of my head" },
+      { id: 48, word: "Nothing but praise for", pos: "phrase", ipa: "/ˈnʌθ.ɪŋ bʌt preɪz fɔːr/", translation: "Ничего, кроме похвалы", exampleEn: "The examiners had {nothing but praise for} the clarity and structure of her research paper.", exampleRu: "У экзаменаторов не было ничего, кроме похвалы, в адрес ясности и структуры её научной работы.", contextTarget: "nothing but praise for" },
+      { id: 49, word: "Offer my congratulations", pos: "phrase", ipa: "/ˈɒf.ər maɪ kənˌɡrætʃ.əˈleɪ.ʃənz/", translation: "Принести свои поздравления", exampleEn: "I'd like to {offer my congratulations} to everyone who helped organize this conference.", exampleRu: "Я хотел бы принести свои поздравления всем, кто помог организовать эту конференцию.", contextTarget: "offer my congratulations" },
+      { id: 50, word: "Thunderous applause", pos: "noun phrase", ipa: "/ˈθʌn.dər.əs əˈplɔːz/", translation: "Бурные (оглушительные) аплодисменты", exampleEn: "The keynote speaker finished her address to {thunderous applause} from the packed auditorium.", exampleRu: "Главный докладчик завершила своё выступление под бурные аплодисменты переполненного зала.", contextTarget: "thunderous applause" },
+      { id: 51, word: "Richly deserved", pos: "phrase", ipa: "/ˈrɪtʃ.li dɪˈzɜːvd/", translation: "Вполне заслуженно", exampleEn: "After months of tireless preparation, their victory in the national debate was {richly deserved}.", exampleRu: "После месяцев неустанной подготовки их победа в национальных дебатах была вполне заслуженной.", contextTarget: "richly deserved" },
+      { id: 52, word: "Justly deserved", pos: "phrase", ipa: "/ˈdʒʌst.li dɪˈzɜːvd/", translation: "Справедливо заслуженно", exampleEn: "The lifetime achievement award was {justly deserved} by a scholar who inspired generations.", exampleRu: "Награда за вклад в науку была справедливо заслужена учёным, вдохновившим целые поколения.", contextTarget: "justly deserved" },
+      { id: 53, word: "Put on a dazzling production", pos: "phrase", ipa: "/pʊt ɒn ə ˈdæz.lɪŋ prəˈdʌk.ʃən/", translation: "Поставить блестящее шоу / спектакль", exampleEn: "The student theatre society managed to {put on a dazzling production} despite a tiny budget.", exampleRu: "Студенческому театральному обществу удалось поставить блестящий спектакль, несмотря на скромный бюджет.", contextTarget: "put on a dazzling production" },
+      { id: 54, word: "Give an outstanding performance", pos: "phrase", ipa: "/ɡɪv ən aʊtˈstæn.dɪŋ pəˈfɔː.məns/", translation: "Выступить на высшем уровне (блестяще)", exampleEn: "Despite suffering from stage fright, the young violinist {gave an outstanding performance}.", exampleRu: "Несмотря на волнение перед сценой, юный скрипач выступил на высшем уровне.", contextTarget: "gave an outstanding performance" },
+      { id: 55, word: "Take full credit for", pos: "phrase", ipa: "/teɪk fʊl ˈkred.ɪt fɔːr/", translation: "Присвоить все лавры / заслуги", exampleEn: "It was unfair of the manager to {take full credit for} a campaign the whole team designed.", exampleRu: "Со стороны менеджера было несправедливо присвоить все лавры за кампанию, которую разработала вся команда.", contextTarget: "take full credit for" },
+      { id: 56, word: "Receive critical acclaim", pos: "phrase", ipa: "/rɪˈsiːv ˈkrɪt.ɪ.kəl əˈkleɪm/", translation: "Получить признание критиков", exampleEn: "Her debut novel {received critical acclaim} for its sharp dialogue and psychological depth.", exampleRu: "Её дебютный роман получил признание критиков за острые диалоги и психологическую глубину.", contextTarget: "received critical acclaim" },
+      { id: 57, word: "Give credit", pos: "phrase", ipa: "/ɡɪv ˈkred.ɪt/", translation: "Отдавать должное", exampleEn: "We must {give credit} to the volunteers who translated all the materials overnight.", exampleRu: "Мы должны отдать должное волонтёрам, которые перевели все материалы за одну ночь.", contextTarget: "give credit" },
+      { id: 58, word: "Receive a standing ovation", pos: "phrase", ipa: "/rɪˈsiːv ə ˈstæn.dɪŋ əʊˈveɪ.ʃən/", translation: "Сорвать овации стоя", exampleEn: "The guest lecturer {received a standing ovation} after her moving talk on language preservation.", exampleRu: "Приглашённый лектор сорвала овации стоя после трогательной речи о сохранении языков.", contextTarget: "received a standing ovation" },
+      { id: 59, word: "Think the world of", pos: "idiom", ipa: "/θɪŋk ðə wɜːld ɒv/", translation: "Быть очень высокого мнения о", exampleEn: "All her former students {think the world of} her because she always listens with patience.", exampleRu: "Все её бывшие студенты очень высокого мнения о ней, потому что она всегда слушает с терпением.", contextTarget: "think the world of" },
+      { id: 60, word: "Sing someone's praises", pos: "idiom", ipa: "/sɪŋ ˈsʌm.wʌnz ˈpreɪ.zɪz/", translation: "Петь кому-то дифирамбы", exampleEn: "The director has been {singing your praises} ever since you handled that difficult client.", exampleRu: "Директор поёт тебе дифирамбы с тех пор, как ты справился с тем сложным клиентом.", contextTarget: "singing your praises" },
+      { id: 61, word: "Speak well or highly of", pos: "phrase", ipa: "/spiːk wel ɔː ˈhaɪ.li ɒv/", translation: "Хорошо отзываться о", exampleEn: "Everyone in the department {speaks highly of} the new coordinator's communication skills.", exampleRu: "Все на кафедре очень хорошо отзываются о коммуникативных навыках нового координатора.", contextTarget: "speaks highly of" },
+      { id: 62, word: "Give someone's blessing", pos: "phrase", ipa: "/ɡɪv ˈsʌm.wʌnz ˈbles.ɪŋ/", translation: "Дать благословение (одобрение)", exampleEn: "The committee finally {gave its blessing} to launch the student radio station.", exampleRu: "Комитет наконец дал своё одобрение на запуск студенческой радиостанции.", contextTarget: "gave its blessing" },
+      { id: 63, word: "A big clap / round of applause", pos: "noun phrase", ipa: "/ə bɪɡ klæp/ /raʊnd ɒv əˈplɔːz/", translation: "Шквал аплодисментов", exampleEn: "Let's give a big {round of applause} to our guest speakers for joining us today.", exampleRu: "Давайте наградим шквалом аплодисментов наших приглашённых спикеров за то, что присоединились к нам сегодня.", contextTarget: "round of applause" },
+      { id: 64, word: "A pat on the back", pos: "idiom", ipa: "/ə pæt ɒn ðə bæk/", translation: "Похлопывание по плечу (похвала)", exampleEn: "Everyone involved in organizing the charity debate deserves {a pat on the back}.", exampleRu: "Каждый, кто участвовал в организации благотворительных дебатов, заслуживает похвалы.", contextTarget: "a pat on the back" },
+      { id: 65, word: "Make a speech", pos: "phrase", ipa: "/meɪk ə spiːtʃ/", translation: "Произнести речь", exampleEn: "The best man was nervous about having to {make a speech} in front of two hundred guests.", exampleRu: "Шафер нервничал из-за того, что ему предстояло произнести речь перед двумястами гостями.", contextTarget: "make a speech" },
+      { id: 66, word: "Tell stories", pos: "phrase", ipa: "/tel ˈstɔː.riz/", translation: "Рассказывать истории", exampleEn: "Grandfather loved to sit by the fireplace and {tell stories} about his childhood.", exampleRu: "Дедушка любил сидеть у камина и рассказывать истории о своём детстве.", contextTarget: "tell stories" },
+      { id: 67, word: "Give to someone my word", pos: "phrase", ipa: "/ɡɪv tuː ˈsʌm.wʌn maɪ wɜːd/", translation: "Дать кому-то слово (пообещать)", exampleEn: "I {give you my word} that I will keep everything you just told me strictly confidential.", exampleRu: "Я даю тебе слово, что сохраню всё, что ты мне сейчас рассказал, в строгой тайне.", contextTarget: "give you my word" },
+      { id: 68, word: "Crack jokes", pos: "phrase", ipa: "/kræk dʒəʊks/", translation: "Травить шутки", exampleEn: "He tried to lighten the tense atmosphere in the waiting room by {cracking jokes}.", exampleRu: "Он пытался разрядить напряжённую атмосферу в комнате ожидания, травя шутки.", contextTarget: "cracking jokes" },
+      { id: 69, word: "Tell jokes", pos: "phrase", ipa: "/tel dʒəʊks/", translation: "Шутить / рассказывать анекдоты", exampleEn: "Not everyone knows how to {tell jokes} with good timing and delivery.", exampleRu: "Не каждый умеет рассказывать анекдоты с правильной интонацией и подачей.", contextTarget: "tell jokes" },
+      { id: 70, word: "To wish luck", pos: "phrase", ipa: "/tuː wɪʃ lʌk/", translation: "Пожелать удачи", exampleEn: "All her classmates gathered outside the exam room {to wish her luck}.", exampleRu: "Все одногруппники собрались у экзаменационной аудитории, чтобы пожелать ей удачи.", contextTarget: "to wish her luck" },
+      { id: 71, word: "Brief chat", pos: "noun phrase", ipa: "/briːf tʃæt/", translation: "Короткий разговор", exampleEn: "We bumped into each other near the library and had a {brief chat} about the upcoming exams.", exampleRu: "Мы случайно столкнулись возле библиотеки и коротко поболтали о предстоящих экзаменах.", contextTarget: "brief chat" },
+      { id: 72, word: "Delicate subject", pos: "noun phrase", ipa: "/ˈdel.ɪ.kət ˈsʌb.dʒekt/", translation: "Деликатная тема", exampleEn: "Salary negotiation is always a {delicate subject} that requires tact and preparation.", exampleRu: "Переговоры о зарплате — всегда деликатная тема, требующая такта и подготовки.", contextTarget: "delicate subject" },
+      { id: 73, word: "Lengthy discussion", pos: "noun phrase", ipa: "/ˈleŋ.θi dɪˈskʌʃ.ən/", translation: "Длительное обсуждение", exampleEn: "After a {lengthy discussion}, the board finally agreed on a new communication strategy.", exampleRu: "После длительного обсуждения правление наконец согласовало новую коммуникационную стратегию.", contextTarget: "lengthy discussion" },
+      { id: 74, word: "Raise the subject", pos: "phrase", ipa: "/reɪz ðə ˈsʌb.dʒekt/", translation: "Поднять тему", exampleEn: "Nobody wanted to be the first to {raise the subject} of budget cuts at the meeting.", exampleRu: "Никто не хотел первым поднимать тему сокращения бюджета на собрании.", contextTarget: "raise the subject" },
+      { id: 75, word: "Speaking off the record", pos: "phrase", ipa: "/ˈspiː.kɪŋ ɒf ðə ˈrek.ɔːd/", translation: "Говорить не для протокола", exampleEn: "{Speaking off the record}, the spokesperson admitted that the negotiations were stalling.", exampleRu: "Говоря не для протокола, пресс-секретарь признал, что переговоры зашли в тупик.", contextTarget: "Speaking off the record" },
+      { id: 76, word: "Challenge directly", pos: "phrase", ipa: "/ˈtʃæl.ɪndʒ daɪˈrekt.li/", translation: "Бросить прямой вызов", exampleEn: "Few delegates dared to {challenge directly} the chairman's interpretation of the rules.", exampleRu: "Немногие делегаты осмелились прямо оспорить трактовку правил председателем.", contextTarget: "challenge directly" },
+      { id: 77, word: "Plead ignorance", pos: "phrase", ipa: "/pliːd ˈɪɡ.nər.əns/", translation: "Ссылаться на незнание", exampleEn: "When asked who leaked the memo, everyone in the room tried to {plead ignorance}.", exampleRu: "Когда спросили, кто слил служебную записку, все в комнате попытались сослаться на незнание.", contextTarget: "plead ignorance" },
+      { id: 78, word: "To complain bitterly", pos: "phrase", ipa: "/tuː kəmˈpleɪn ˈbɪt.ə.li/", translation: "Горько жаловаться", exampleEn: "Residents began {to complain bitterly} about the lack of consultation before construction started.", exampleRu: "Жители начали горько жаловаться на отсутствие обсуждения с ними до начала строительства.", contextTarget: "to complain bitterly" },
+      { id: 79, word: "Drop a hint", pos: "phrase", ipa: "/drɒp ə hɪnt/", translation: "Намекнуть", exampleEn: "She didn't ask directly for help, but she did {drop a hint} that she was overwhelmed.", exampleRu: "Она не попросила о помощи напрямую, но намекнула, что завалена делами.", contextTarget: "drop a hint" },
+      { id: 80, word: "Make it clear", pos: "phrase", ipa: "/meɪk ɪt klɪər/", translation: "Ясно дать понять", exampleEn: "The instructor {made it clear} that late submissions would not be accepted without a valid reason.", exampleRu: "Преподаватель ясно дал понять, что работы, сданные с опозданием, без уважительной причины приниматься не будут.", contextTarget: "made it clear" },
+      { id: 81, word: "Change the subject", pos: "phrase", ipa: "/tʃeɪndʒ ðə ˈsʌb.dʒekt/", translation: "Сменить тему", exampleEn: "Whenever someone asks about his private life, he quickly tries to {change the subject}.", exampleRu: "Всякий раз, когда кто-то спрашивает о его личной жизни, он быстро старается сменить тему.", contextTarget: "change the subject" },
+      { id: 82, word: "Tell the truth", pos: "phrase", ipa: "/tel ðə truːθ/", translation: "Говорить правду", exampleEn: "To {tell the truth}, I hadn't expected the seminar to be quite so engaging.", exampleRu: "По правде говоря, я не ожидал, что семинар окажется настолько увлекательным.", contextTarget: "tell the truth" },
+      { id: 83, word: "Ask a favor", pos: "phrase", ipa: "/ɑːsk ə ˈfeɪ.vər/", translation: "Попросить об одолжении", exampleEn: "I hate to {ask a favor} at such short notice, but could you proofread my cover letter?", exampleRu: "Неловко просить об одолжении в последний момент, но не мог бы ты вычитать моё сопроводительное письмо?", contextTarget: "ask a favor" },
+      { id: 84, word: "Get into a conversation", pos: "phrase", ipa: "/ɡet ˈɪn.tuː ə ˌkɒn.vəˈseɪ.ʃən/", translation: "Вступить в разговор", exampleEn: "On the train to London, I {got into a conversation} with a retired diplomat.", exampleRu: "В поезде до Лондона я разговорился с дипломатом на пенсии.", contextTarget: "got into a conversation" },
+      { id: 85, word: "Make an observation", pos: "phrase", ipa: "/meɪk ən ˌɒb.zəˈveɪ.ʃən/", translation: "Сделать замечание (наблюдение)", exampleEn: "During the Q&A session, a student {made an observation} that sparked a lively debate.", exampleRu: "Во время сессии вопросов и ответов один студент сделал наблюдение, которое вызвало оживлённую дискуссию.", contextTarget: "made an observation" },
+      { id: 86, word: "Address people", pos: "phrase", ipa: "/əˈdres ˈpiː.pəl/", translation: "Обращаться к людям", exampleEn: "In formal settings, it is important to know how to {address people} using their proper titles.", exampleRu: "В официальной обстановке важно знать, как обращаться к людям, используя их правильные титулы.", contextTarget: "address people" },
+      { id: 87, word: "Strike up a conversation", pos: "phrase", ipa: "/straɪk ʌp ə ˌkɒn.vəˈseɪ.ʃən/", translation: "Завязать разговор", exampleEn: "She is so outgoing that she can {strike up a conversation} with anyone in a coffee queue.", exampleRu: "Она настолько общительна, что может завязать разговор с кем угодно в очереди за кофе.", contextTarget: "strike up a conversation" },
+      { id: 88, word: "Take sth in", pos: "phrasal verb", ipa: "/teɪk ˈsʌm.θɪŋ ɪn/", translation: "Усваивать, понимать", exampleEn: "The lecture covered so many new concepts that it was hard to {take it all in} at once.", exampleRu: "Лекция охватывала столько новых понятий, что было трудно усвоить всё сразу.", contextTarget: "take it all in" },
+      { id: 89, word: "Be at odds with sth", pos: "phrase", ipa: "/biː æt ɒdz wɪð ˈsʌm.θɪŋ/", translation: "Противоречить, не совпадать", exampleEn: "His public statements seem to {be at odds with} the report published by his own team.", exampleRu: "Его публичные заявления, похоже, противоречат отчёту, опубликованному его собственной командой.", contextTarget: "be at odds with" },
+      { id: 90, word: "Pick up on sth", pos: "phrasal verb", ipa: "/pɪk ʌp ɒn ˈsʌm.θɪŋ/", translation: "Заметить и отреагировать", exampleEn: "An attentive interviewer will quickly {pick up on} subtle changes in a candidate's tone.", exampleRu: "Внимательный интервьюер быстро заметит тонкие изменения в интонации кандидата.", contextTarget: "pick up on" },
+      { id: 91, word: "On a need-to-know basis", pos: "phrase", ipa: "/ɒn ə ˌniːd.təˈnəʊ ˈbeɪ.sɪs/", translation: "Сообщать только самое необходимое (и когда это нужно)", exampleEn: "Details about the merger are being shared strictly {on a need-to-know basis}.", exampleRu: "Подробности о слиянии сообщаются строго по мере необходимости.", contextTarget: "on a need-to-know basis" },
+      { id: 92, word: "Get sb's back up", pos: "idiom", ipa: "/ɡet ˈsʌm.bə.diz bæk ʌp/", translation: "Разозлить кого-то, раздражать", exampleEn: "His condescending tone really {gets people's backs up} during team meetings.", exampleRu: "Его снисходительный тон по-настоящему раздражает людей на командных встречах.", contextTarget: "gets people's backs up" },
+      { id: 93, word: "Win sb over/round (to sth)", pos: "phrasal verb", ipa: "/wɪn ˈsʌm.bə.di ˈəʊ.vər/", translation: "Склонить на свою сторону, переубедить", exampleEn: "At first the board opposed the proposal, but her clear data finally {won them over}.", exampleRu: "Сначала правление выступало против предложения, но её чёткие данные в конце концов склонили их на её сторону.", contextTarget: "won them over" },
+      { id: 94, word: "Open up (to sb)", pos: "phrasal verb", ipa: "/ˈəʊ.pən ʌp tuː ˈsʌm.bə.di/", translation: "Открыться кому-то (о чувствах)", exampleEn: "It took months before he felt comfortable enough to {open up} about his anxieties.", exampleRu: "Прошли месяцы, прежде чем он почувствовал себя достаточно комфортно, чтобы открыться и рассказать о своих тревогах.", contextTarget: "open up" },
+      { id: 95, word: "Keep sb in the picture / keep sb posted", pos: "idiom", ipa: "/kiːp ˈsʌm.bə.di ˈpəʊ.stɪd/", translation: "Держать в курсе", exampleEn: "Please {keep me posted} if the schedule for tomorrow's presentations changes.", exampleRu: "Пожалуйста, держи меня в курсе, если расписание завтрашних презентаций изменится.", contextTarget: "keep me posted" },
+      { id: 96, word: "Get the picture", pos: "idiom", ipa: "/ɡet ðə ˈpɪk.tʃər/", translation: "Уловить суть, понять ситуацию", exampleEn: "You don't need to explain every detail—I {get the picture}.", exampleRu: "Тебе не нужно объяснять каждую деталь — я уловил суть.", contextTarget: "get the picture" },
+      { id: 97, word: "Mull sth over", pos: "phrasal verb", ipa: "/mʌl ˈsʌm.θɪŋ ˈəʊ.vər/", translation: "Обдумывать, размышлять", exampleEn: "Give me the weekend to {mull it over} before I give you my final answer.", exampleRu: "Дай мне выходные, чтобы всё обдумать, прежде чем я дам окончательный ответ.", contextTarget: "mull it over" },
+      { id: 98, word: "Read between the lines", pos: "idiom", ipa: "/riːd bɪˈtwiːn ðə laɪnz/", translation: "Читать между строк", exampleEn: "Although her email sounded polite, if you {read between the lines}, she was clearly disappointed.", exampleRu: "Хотя её письмо звучало вежливо, если читать между строк, она была явно разочарована.", contextTarget: "read between the lines" },
+      { id: 99, word: "Give sth/sb away", pos: "phrasal verb", ipa: "/ɡɪv ˈsʌm.θɪŋ əˈweɪ/", translation: "Выдать (секрет / кого-то)", exampleEn: "He tried to look calm, but his trembling voice {gave his nervousness away}.", exampleRu: "Он старался выглядеть спокойным, но дрожащий голос выдал его волнение.", contextTarget: "gave his nervousness away" },
+      { id: 100, word: "Let sb in on sth", pos: "phrasal verb", ipa: "/let ˈsʌm.bə.di ɪn ɒn ˈsʌm.θɪŋ/", translation: "Посвятить в тайну", exampleEn: "Promise not to tell anyone else if I {let you in on} our surprise plan.", exampleRu: "Пообещай никому больше не рассказывать, если я посвящу тебя в наш план-сюрприз.", contextTarget: "let you in on" },
+      { id: 101, word: "Occur to sb", pos: "verb phrase", ipa: "/əˈkɜː tuː ˈsʌm.bə.di/", translation: "Прийти в голову (о мысли)", exampleEn: "It never {occurred to me} that my joke might be misunderstood by international guests.", exampleRu: "Мне никогда не приходило в голову, что мою шутку могут неправильно понять иностранные гости.", contextTarget: "occurred to me" },
+      { id: 102, word: "It makes no odds", pos: "idiom", ipa: "/ɪt meɪks nəʊ ɒdz/", translation: "Не имеет значения / Без разницы", exampleEn: "Whether we meet at ten or eleven {makes no odds} to me—I'm free all morning.", exampleRu: "Встретимся мы в десять или в одиннадцать, для меня не имеет значения — я свободен всё утро.", contextTarget: "makes no odds" },
+      { id: 103, word: "Let on (to sb about sth)", pos: "phrasal verb", ipa: "/let ɒn tuː ˈsʌm.bə.di/", translation: "Проболтаться", exampleEn: "Don't {let on} that you already know about the promotion—it's supposed to be a surprise.", exampleRu: "Не проболтайся, что ты уже знаешь о повышении — это должен быть сюрприз.", contextTarget: "let on" },
+      { id: 104, word: "Keep sth to yourself", pos: "idiom", ipa: "/kiːp ˈsʌm.θɪŋ tuː jɔːˈself/", translation: "Держать в секрете", exampleEn: "If you hear any unconfirmed rumours, it's wiser to {keep them to yourself}.", exampleRu: "Если услышишь какие-нибудь неподтверждённые слухи, разумнее держать их при себе.", contextTarget: "keep them to yourself" },
+      { id: 105, word: "Play/hold/keep your cards close to your chest", pos: "idiom", ipa: "/kiːp jɔː kɑːdz kləʊs tuː jɔː tʃest/", translation: "Держать планы в тайне", exampleEn: "During the early stages of negotiation, she prefers to {keep her cards close to her chest}.", exampleRu: "На ранних этапах переговоров она предпочитает держать свои планы в тайне.", contextTarget: "keep her cards close to her chest" },
+      { id: 106, word: "By far / far and away", pos: "phrase", ipa: "/baɪ fɑːr/ /fɑːr ənd əˈweɪ/", translation: "Безусловно / Намного", exampleEn: "This is {by far} the clearest textbook on intercultural communication I have ever read.", exampleRu: "Это безусловно самый понятный учебник по межкультурной коммуникации из всех, что я читал.", contextTarget: "by far" },
+      { id: 107, word: "For hours/days/weeks on end", pos: "phrase", ipa: "/fɔːr ˈaʊəz ɒn end/", translation: "Часами/днями/неделями напролет", exampleEn: "When preparing for finals, she can sit in the library studying {for hours on end}.", exampleRu: "Готовясь к выпускным экзаменам, она может сидеть в библиотеке и заниматься часами напролёт.", contextTarget: "for hours on end" },
+      { id: 108, word: "Well and truly", pos: "idiom", ipa: "/wel ənd ˈtruː.li/", translation: "Окончательно и бесповоротно", exampleEn: "By the time we reached the station, the last train had {well and truly} departed.", exampleRu: "К тому времени, как мы добрались до станции, последний поезд уже окончательно ушёл.", contextTarget: "well and truly" },
+      { id: 109, word: "Without (a) doubt", pos: "phrase", ipa: "/wɪˈðaʊt ə daʊt/", translation: "Вне всяких сомнений", exampleEn: "Active listening is, {without a doubt}, one of the most underrated leadership skills.", exampleRu: "Активное слушание — вне всяких сомнений, один из самых недооценённых лидерских навыков.", contextTarget: "without a doubt" },
+      { id: 110, word: "Just like that", pos: "phrase", ipa: "/dʒʌst laɪk ðæt/", translation: "Вот так просто / Внезапно", exampleEn: "After ten years at the company, he handed in his resignation and left—{just like that}.", exampleRu: "После десяти лет в компании он подал заявление об уходе и ушёл — вот так просто.", contextTarget: "just like that" },
+      { id: 111, word: "Into the bargain", pos: "idiom", ipa: "/ˈɪn.tuː ðə ˈbɑː.ɡɪn/", translation: "В придачу / К тому же", exampleEn: "Not only is she fluent in four languages, she is also a gifted public speaker {into the bargain}.", exampleRu: "Она не только свободно говорит на четырёх языках, но в придачу ещё и одарённый оратор.", contextTarget: "into the bargain" },
+      { id: 112, word: "Ever such (a) / ever so", pos: "phrase", ipa: "/ˈev.ər səʊ/", translation: "Очень / Настолько", exampleEn: "Thank you {ever so} much for taking the time to review my presentation slides.", exampleRu: "Огромное вам спасибо за то, что нашли время просмотреть слайды моей презентации.", contextTarget: "ever so" },
+      { id: 113, word: "Not just any", pos: "phrase", ipa: "/nɒt dʒʌst ˈen.i/", translation: "Не просто какой-то (особенный)", exampleEn: "This is {not just any} dictionary—it includes authentic usage notes and idioms.", exampleRu: "Это не просто какой-то словарь — он включает аутентичные примечания по употреблению и идиомы.", contextTarget: "not just any" },
+      { id: 114, word: "No wonder", pos: "phrase", ipa: "/nəʊ ˈwʌn.dər/", translation: "Неудивительно", exampleEn: "You stayed up rehearsing until three in the morning—{no wonder} you look exhausted!", exampleRu: "Ты репетировал до трёх часов ночи — неудивительно, что ты выглядишь измотанным!", contextTarget: "no wonder" },
+      { id: 115, word: "As it is", pos: "phrase", ipa: "/æz ɪt ɪz/", translation: "И без того / Как есть", exampleEn: "Don't add any more slides; the presentation is already twenty minutes long {as it is}.", exampleRu: "Не добавляй больше слайдов; презентация и без того длится двадцать минут.", contextTarget: "as it is" },
+      { id: 116, word: "Doesn't do a stroke of work", pos: "idiom", ipa: "/ˈdʌz.ənt duː ə strəʊk ɒv wɜːk/", translation: "Палец о палец не ударит", exampleEn: "Everyone else in the group is researching, while Mark {doesn't do a stroke of work}.", exampleRu: "Все остальные в группе занимаются исследованием, а Марк и палец о палец не ударит.", contextTarget: "doesn't do a stroke of work" },
+      { id: 117, word: "Get on like a house on fire", pos: "idiom", ipa: "/ɡet ɒn laɪk ə haʊs ɒn faɪər/", translation: "Жить душа в душу", exampleEn: "Even though they had never met before, the two new flatmates {got on like a house on fire}.", exampleRu: "Хотя раньше они никогда не встречались, две новые соседки по квартире сразу поладили и зажили душа в душу.", contextTarget: "got on like a house on fire" },
+      { id: 118, word: "All hell broke loose", pos: "idiom", ipa: "/ɔːl hel brəʊk luːs/", translation: "Начался сущий ад (хаос)", exampleEn: "When the microphone failed right before the live broadcast, {all hell broke loose} backstage.", exampleRu: "Когда микрофон отказал прямо перед прямым эфиром, за кулисами начался сущий хаос.", contextTarget: "all hell broke loose" },
+      { id: 119, word: "Avoid like the plague", pos: "idiom", ipa: "/əˈvɔɪd laɪk ðə pleɪɡ/", translation: "Избегать как чумы", exampleEn: "During family gatherings, we {avoid politics like the plague} to keep the peace.", exampleRu: "На семейных встречах мы избегаем разговоров о политике как чумы, чтобы сохранить мир.", contextTarget: "avoid politics like the plague" },
+      { id: 120, word: "Couldn't believe my ears", pos: "idiom", ipa: "/ˈkʊd.ənt bɪˈliːv maɪ ɪəz/", translation: "Не поверить своим ушам", exampleEn: "When my shyest student volunteered to open the debate, I {couldn't believe my ears}.", exampleRu: "Когда мой самый застенчивый студент вызвался открыть дебаты, я не поверил своим ушам.", contextTarget: "couldn't believe my ears" },
+      { id: 121, word: "Up in arms about/over", pos: "idiom", ipa: "/ʌp ɪn ɑːmz əˈbaʊt/", translation: "В штыки / Сильно возмущены", exampleEn: "Students were {up in arms about} the sudden cancellation of the exchange programme.", exampleRu: "Студенты были сильно возмущены внезапной отменой программы обмена.", contextTarget: "up in arms about" },
+      { id: 122, word: "Pull out all the stops", pos: "idiom", ipa: "/pʊl aʊt ɔːl ðə stɒps/", translation: "Приложить все усилия", exampleEn: "The organizing committee {pulled out all the stops} to make the international forum a success.", exampleRu: "Оргкомитет приложил все усилия, чтобы международный форум прошёл успешно.", contextTarget: "pulled out all the stops" },
+      { id: 123, word: "Give my right arm", pos: "idiom", ipa: "/ɡɪv maɪ raɪt ɑːm/", translation: "Отдать многое (правую руку)", exampleEn: "I'd {give my right arm} to speak Spanish as effortlessly as you do.", exampleRu: "Я бы многое отдал, чтобы говорить по-испански так же свободно, как ты.", contextTarget: "give my right arm" },
+      { id: 124, word: "Came down on me like a ton of bricks", pos: "idiom", ipa: "/keɪm daʊn ɒn miː laɪk ə tʌn ɒv brɪks/", translation: "Обрушиться с гневом", exampleEn: "When I missed the deadline by ten minutes, the editor {came down on me like a ton of bricks}.", exampleRu: "Когда я пропустил дедлайн на десять минут, редактор обрушился на меня с гневом.", contextTarget: "came down on me like a ton of bricks" },
+      { id: 125, word: "Doesn't half talk a lot", pos: "idiom", ipa: "/ˈdʌz.ənt hɑːf tɔːk ə lɒt/", translation: "Еще как много говорит", exampleEn: "I like our new neighbour, though I have to admit he {doesn't half talk a lot}!", exampleRu: "Мне нравится наш новый сосед, хотя должен признать, что говорит он ещё как много!", contextTarget: "doesn't half talk a lot" },
+      { id: 126, word: "Life after death", pos: "noun phrase", ipa: "/laɪf ˈɑːf.tər deθ/", translation: "Жизнь после смерти", exampleEn: "Different cultures and religions hold fascinating philosophical views on {life after death}.", exampleRu: "Разные культуры и религии придерживаются увлекательных философских взглядов на жизнь после смерти.", contextTarget: "life after death" },
+      { id: 127, word: "A necessary evil", pos: "noun phrase", ipa: "/ə ˈnes.ə.ser.i ˈiː.vəl/", translation: "Необходимое зло", exampleEn: "Most students view standardized language tests as {a necessary evil} for university admission.", exampleRu: "Большинство студентов считают стандартизированные языковые тесты необходимым злом для поступления в вуз.", contextTarget: "a necessary evil" },
+      { id: 128, word: "You get what you deserve", pos: "phrase", ipa: "/juː ɡet wɒt juː dɪˈzɜːv/", translation: "Получаешь то, что заслуживаешь", exampleEn: "If you refuse to prepare for the interview, {you get what you deserve}.", exampleRu: "Если ты отказываешься готовиться к собеседованию, получаешь то, что заслуживаешь.", contextTarget: "you get what you deserve" },
+      { id: 129, word: "The end justifies the means", pos: "idiom", ipa: "/ði end ˈdʒʌs.tɪ.faɪz ðə miːnz/", translation: "Цель оправдывает средства", exampleEn: "Ethical journalists reject the idea that {the end justifies the means} when gathering information.", exampleRu: "Добросовестные журналисты отвергают идею о том, что при сборе информации цель оправдывает средства.", contextTarget: "the end justifies the means" },
+      { id: 130, word: "Play a part in sth", pos: "phrase", ipa: "/pleɪ ə pɑːt ɪn ˈsʌm.θɪŋ/", translation: "Играть роль в / Участвовать", exampleEn: "Body language and tone of voice {play a part in} how persuasive a speaker appears.", exampleRu: "Язык тела и тон голоса играют важную роль в том, насколько убедительным кажется оратор.", contextTarget: "play a part in" },
+      { id: 131, word: "Politically correct", pos: "adj.", ipa: "/pəˌlɪt.ɪ.kli kəˈrekt/", translation: "Политкорректный", exampleEn: "Official press releases are carefully edited to ensure the phrasing is {politically correct}.", exampleRu: "Официальные пресс-релизы тщательно редактируются, чтобы формулировки были политкорректными.", contextTarget: "politically correct" },
+      { id: 132, word: "Go too far", pos: "phrase", ipa: "/ɡəʊ tuː fɑːr/", translation: "Зайти слишком далеко", exampleEn: "Teasing is fine among friends, but personal insults during a debate {go too far}.", exampleRu: "Подшучивание нормально среди друзей, но личные оскорбления во время дебатов заходят слишком далеко.", contextTarget: "go too far" },
+      { id: 133, word: "Go off the rails", pos: "idiom", ipa: "/ɡəʊ ɒf ðə reɪlz/", translation: "Слететь с катушек", exampleEn: "Without a strong chair, the discussion quickly {went off the rails} and turned into shouting.", exampleRu: "Без сильного ведущего дискуссия быстро слетела с катушек и переросла в крики.", contextTarget: "went off the rails" },
+      { id: 134, word: "Get to grips with sth", pos: "idiom", ipa: "/ɡet tuː ɡrɪps wɪð ˈsʌm.θɪŋ/", translation: "Разобраться с / Справиться", exampleEn: "It takes practice to {get to grips with} subtle English idioms and use them naturally.", exampleRu: "Нужна практика, чтобы разобраться с тонкими английскими идиомами и использовать их естественно.", contextTarget: "get to grips with" },
+      { id: 135, word: "You can't teach an old dog new tricks", pos: "idiom", ipa: "/juː kɑːnt tiːtʃ ən əʊld dɒɡ njuː trɪks/", translation: "Старую собаку новым трюкам не научишь", exampleEn: "My grandad still refuses to use video calls—I suppose {you can't teach an old dog new tricks}.", exampleRu: "Мой дедушка до сих пор отказывается пользоваться видеозвонками — видимо, старую собаку новым трюкам не научишь.", contextTarget: "you can't teach an old dog new tricks" },
+      { id: 136, word: "A meeting of minds", pos: "idiom", ipa: "/ə ˈmiː.tɪŋ ɒv maɪndz/", translation: "Единомыслие / Взаимопонимание", exampleEn: "The summit was a true {meeting of minds}, resulting in three joint research agreements.", exampleRu: "Саммит стал настоящим единомыслием, результатом которого стали три совместных научных соглашения.", contextTarget: "meeting of minds" },
+      { id: 137, word: "Make sth of sb/sth", pos: "phrasal verb", ipa: "/meɪk ˈsʌm.θɪŋ ɒv ˈsʌm.bə.di/", translation: "Составить мнение о / Понимать", exampleEn: "She spoke so cryptically that I honestly didn't know what to {make of} her remarks.", exampleRu: "Она говорила настолько загадочно, что я, честно говоря, не знал, что и думать о её замечаниях.", contextTarget: "make of" },
+      { id: 138, word: "Play it by ear", pos: "idiom", ipa: "/pleɪ ɪt baɪ ɪər/", translation: "Действовать по ситуации", exampleEn: "We haven't scripted the Q&A session—we'll just see what questions come up and {play it by ear}.", exampleRu: "Мы не писали сценарий для сессии вопросов и ответов — просто посмотрим, какие вопросы возникнут, и будем действовать по ситуации.", contextTarget: "play it by ear" },
+      { id: 139, word: "(Right) from the word go", pos: "idiom", ipa: "/raɪt frɒm ðə wɜːd ɡəʊ/", translation: "С самого начала", exampleEn: "The audience was captivated by the speaker's energy {right from the word go}.", exampleRu: "Аудитория была захвачена энергией оратора с самого начала.", contextTarget: "right from the word go" },
+      { id: 140, word: "With open arms", pos: "idiom", ipa: "/wɪð ˈəʊ.pən ɑːmz/", translation: "С распростертыми объятиями", exampleEn: "Whenever exchange students visit the campus, the local club welcomes them {with open arms}.", exampleRu: "Когда студенты по обмену приезжают в кампус, местный клуб встречает их с распростёртыми объятиями.", contextTarget: "with open arms" },
+      { id: 141, word: "(Feel) at home", pos: "idiom", ipa: "/fiːl æt həʊm/", translation: "Чувствовать себя как дома", exampleEn: "Our host's warm humour immediately made every guest {feel at home}.", exampleRu: "Тёплый юмор хозяина сразу заставил каждого гостя почувствовать себя как дома.", contextTarget: "feel at home" },
+      { id: 142, word: "Be on the same wavelength", pos: "idiom", ipa: "/biː ɒn ðə seɪm ˈweɪv.leŋθ/", translation: "Быть на одной волне", exampleEn: "It's a joy to co-present with someone when you are completely {on the same wavelength}.", exampleRu: "Одно удовольствие вести презентацию вдвоём с человеком, когда вы полностью на одной волне.", contextTarget: "on the same wavelength" },
+      { id: 143, word: "My heart was in my mouth", pos: "idiom", ipa: "/maɪ hɑːt wɒz ɪn maɪ maʊθ/", translation: "Душа ушла в пятки", exampleEn: "As I stepped up to the podium in front of five hundred people, {my heart was in my mouth}.", exampleRu: "Когда я поднимался на трибуну перед пятью сотнями человек, у меня душа ушла в пятки.", contextTarget: "my heart was in my mouth" },
+      { id: 144, word: "Be struck by sb/sth", pos: "phrase", ipa: "/biː strʌk baɪ ˈsʌm.bə.di/", translation: "Быть пораженным чем-то", exampleEn: "I was immediately {struck by} how effortlessly she switched between three languages.", exampleRu: "Я сразу был поражён тем, насколько легко она переключалась между тремя языками.", contextTarget: "struck by" },
+      { id: 145, word: "To start with / for a start", pos: "phrase", ipa: "/tuː stɑːt wɪð/ /fɔːr ə stɑːt/", translation: "Для начала", exampleEn: "There are several flaws in this argument—{for a start}, the data is ten years out of date.", exampleRu: "В этом аргументе есть несколько изъянов — для начала, данные устарели на десять лет.", contextTarget: "for a start" },
+
+      { id: 146, word: "You'll/they'll, etc. be lucky", pos: "idiom", ipa: "/juːl biː ˈlʌk.i/", translation: "Разбежался / Щас (сарказм)", exampleEn: "Expecting a pay rise after missing three deadlines? {You'll be lucky}!", exampleRu: "Ждёшь повышения зарплаты после трёх сорванных дедлайнов? Разбежался!", contextTarget: "You'll be lucky" },
+      { id: 147, word: "I'll give you that", pos: "phrase", ipa: "/aɪl ɡɪv juː ðæt/", translation: "Это я признаю / Тут не поспоришь", exampleEn: "His speech was a bit long, though he kept everyone laughing—{I'll give you that}.", exampleRu: "Его речь была немного длинноватой, хотя он рассмешил всех — тут не поспоришь.", contextTarget: "I'll give you that" },
+      { id: 148, word: "It's the (very) least I can do", pos: "phrase", ipa: "/ɪts ðə ˈver.i liːst aɪ kæn duː/", translation: "Это меньшее, что я могу сделать", exampleEn: "Don't thank me for proofreading your essay—after all your help, {it's the very least I can do}.", exampleRu: "Не благодари меня за вычитку эссе — после всей твоей помощи это меньшее, что я могу сделать.", contextTarget: "it's the very least I can do" },
+      { id: 149, word: "Worse luck!", pos: "phrase", ipa: "/wɜːs lʌk/", translation: "К несчастью!", exampleEn: "We missed the final train by two minutes, {worse luck!}, so we had to take a taxi.", exampleRu: "Мы опоздали на последний поезд на две минуты, к несчастью!, поэтому пришлось брать такси.", contextTarget: "worse luck!" },
+      { id: 150, word: "Thank goodness", pos: "phrase", ipa: "/θæŋk ˈɡʊd.nəs/", translation: "Слава богу", exampleEn: "{Thank goodness} we backed up all the presentation slides before the laptop crashed.", exampleRu: "Слава богу, мы сохранили резервную копию всех слайдов презентации до сбоя ноутбука.", contextTarget: "Thank goodness" },
+      { id: 151, word: "Last but not least", pos: "phrase", ipa: "/lɑːst bʌt nɒt liːst/", translation: "Последнее, но не менее важное", exampleEn: "And {last but not least}, I would like to thank our interpreters for their tireless work.", exampleRu: "И последнее, но не менее важное: я хотел бы поблагодарить наших переводчиков за неустанную работу.", contextTarget: "last but not least" },
+      { id: 152, word: "(A bit) late in the day", pos: "idiom", ipa: "/ə bɪt leɪt ɪn ðə deɪ/", translation: "Слишком поздно", exampleEn: "It seems {a bit late in the day} to rewrite the whole chapter an hour before the deadline.", exampleRu: "Кажется, уже слишком поздно переписывать всю главу за час до дедлайна.", contextTarget: "a bit late in the day" },
+      { id: 153, word: "For all sb cares", pos: "idiom", ipa: "/fɔːr ɔːl ˈsʌm.bə.di keəz/", translation: "Кому какое дело / Всё равно", exampleEn: "He can stay up arguing until sunrise {for all I care}—I am going to bed.", exampleRu: "Он может спорить до рассвета, мне всё равно — я иду спать.", contextTarget: "for all I care" },
+      { id: 154, word: "It's/that's all very well", pos: "phrase", ipa: "/ðæts ɔːl ˈver.i wel/", translation: "Это всё хорошо, но...", exampleEn: "{That's all very well} in theory, but how will the plan work under tight deadlines?", exampleRu: "Это всё хорошо в теории, но как план сработает в условиях жёстких сроков?", contextTarget: "That's all very well" },
+      { id: 155, word: "Sit through sth", pos: "phrasal verb", ipa: "/sɪt θruː ˈsʌm.θɪŋ/", translation: "Высидеть до конца", exampleEn: "It was hard to {sit through} a three-hour lecture delivered in such a monotonous voice.", exampleRu: "Было трудно высидеть до конца трёхчасовую лекцию, прочитанную таким монотонным голосом.", contextTarget: "sit through" },
+      { id: 156, word: "Lose sight of sth", pos: "idiom", ipa: "/luːz saɪt ɒv ˈsʌm.θɪŋ/", translation: "Упустить из виду / Забыть", exampleEn: "While debating minor details, we must not {lose sight of} our main communication goal.", exampleRu: "Обсуждая мелкие детали, мы не должны упускать из виду нашу главную цель общения.", contextTarget: "lose sight of" },
+      { id: 157, word: "Pare sth down", pos: "phrasal verb", ipa: "/peər ˈsʌm.θɪŋ daʊn/", translation: "Урезать / Сокращать", exampleEn: "The speaker had to {pare down} her talk from thirty minutes to just ten.", exampleRu: "Докладчице пришлось урезать своё выступление с тридцати минут до десяти.", contextTarget: "pare down" },
+      { id: 158, word: "Nothing could be further from the truth", pos: "idiom", ipa: "/ˈnʌθ.ɪŋ kʊd biː ˈfɜː.ðər frɒm ðə truːθ/", translation: "Ничего общего с правдой", exampleEn: "Some assume quiet people are unfriendly, yet {nothing could be further from the truth}.", exampleRu: "Некоторые считают тихих людей недружелюбными, но это не имеет ничего общего с правдой.", contextTarget: "nothing could be further from the truth" },
+      { id: 159, word: "Nod off", pos: "phrasal verb", ipa: "/nɒd ɒf/", translation: "Клевать носом / Задремать", exampleEn: "The room was so warm after lunch that two delegates started to {nod off} during the report.", exampleRu: "После обеда в зале было так тепло, что два делегата начали клевать носом во время доклада.", contextTarget: "nod off" },
+      { id: 160, word: "Set in", pos: "phrasal verb", ipa: "/set ɪn/", translation: "Установиться / Наступить (о плохом)", exampleEn: "Panic began to {set in} when the presenter realized she had forgotten her notes.", exampleRu: "Паника начала подступать, когда ведущая поняла, что забыла свои записи.", contextTarget: "set in" },
+      { id: 161, word: "Jump in / butt in", pos: "phrasal verb", ipa: "/dʒʌmp ɪn/ /bʌt ɪn/", translation: "Встрять / Перебить", exampleEn: "It is rude to {butt in} before the other person has finished making their point.", exampleRu: "Невежливо перебивать, пока собеседник не закончил излагать свою мысль.", contextTarget: "butt in" },
+      { id: 162, word: "A nervous wreck", pos: "idiom", ipa: "/ə ˈnɜː.vəs rek/", translation: "Комок нервов", exampleEn: "By the morning of her oral exam, Julia had become {a nervous wreck}.", exampleRu: "К утру устного экзамена Джулия превратилась в настоящий комок нервов.", contextTarget: "a nervous wreck" },
+      { id: 163, word: "Of your life", pos: "phrase", ipa: "/ɒv jɔː laɪf/", translation: "В твоей жизни (лучший/худший)", exampleEn: "Winning the international debate was the proudest moment {of my life}.", exampleRu: "Победа на международных дебатах стала самым гордым моментом в моей жизни.", contextTarget: "of my life" },
+      { id: 164, word: "In dribs and drabs", pos: "idiom", ipa: "/ɪn drɪbz ənd dræbz/", translation: "По крупицам / Малыми порциями", exampleEn: "Information about the new exam format is coming out slowly {in dribs and drabs}.", exampleRu: "Информация о новом формате экзамена поступает медленно, по крупицам.", contextTarget: "in dribs and drabs" },
+      { id: 165, word: "Throw sth together", pos: "phrasal verb", ipa: "/θrəʊ ˈsʌm.θɪŋ təˈɡeð.ər/", translation: "Состряпать на скорую руку", exampleEn: "He had only twenty minutes before the meeting, so he had to {throw together} a few slides.", exampleRu: "У него было всего двадцать минут до встречи, поэтому пришлось на скорую руку сделать несколько слайдов.", contextTarget: "throw together" },
+      { id: 166, word: "Lay sth down", pos: "phrasal verb", ipa: "/leɪ ˈsʌm.θɪŋ daʊn/", translation: "Устанавливать (правила)", exampleEn: "The moderator opened the session by {laying down} strict rules for turn-taking.", exampleRu: "Модератор открыл встречу, установив строгие правила очерёдности выступлений.", contextTarget: "laying down" },
+      { id: 167, word: "Hold the floor", pos: "idiom", ipa: "/həʊld ðə flɔːr/", translation: "Завладеть вниманием (выступать)", exampleEn: "Once the director started speaking, he managed to {hold the floor} for forty minutes straight.", exampleRu: "Как только директор начал говорить, он удерживал внимание зала сорок минут подряд.", contextTarget: "hold the floor" },
+      { id: 168, word: "Ramble on", pos: "phrasal verb", ipa: "/ˈræm.bəl ɒn/", translation: "Говорить долго и нудно", exampleEn: "Instead of summarizing his findings, the speaker continued to {ramble on} about unrelated stories.", exampleRu: "Вместо того чтобы подвести итоги, докладчик продолжал долго и бессвязно рассказывать посторонние истории.", contextTarget: "ramble on" },
+      { id: 169, word: "Run over", pos: "phrasal verb", ipa: "/rʌn ˈəʊ.vər/", translation: "Затянуться (по времени)", exampleEn: "Because there were so many audience questions, the seminar {ran over} by twenty minutes.", exampleRu: "Из-за большого количества вопросов из зала семинар затянулся на двадцать минут.", contextTarget: "ran over" },
+      { id: 170, word: "Rush into sth", pos: "phrasal verb", ipa: "/rʌʃ ˈɪn.tuː ˈsʌm.θɪŋ/", translation: "Поспешить с / Делать не подумав", exampleEn: "Do not {rush into} signing the agreement until you have checked every clause.", exampleRu: "Не торопись подписывать соглашение, пока не проверишь каждый пункт.", contextTarget: "rush into" },
+      { id: 171, word: "Leave sth hanging", pos: "idiom", ipa: "/liːv ˈsʌm.θɪŋ ˈhæŋ.ɪŋ/", translation: "Оставить в подвешенном состоянии", exampleEn: "We shouldn't {leave this question hanging}—let's agree on a solution before we leave.", exampleRu: "Нам не стоит оставлять этот вопрос в подвешенном состоянии — давайте решим его до ухода.", contextTarget: "leave this question hanging" },
+      { id: 172, word: "Forge ahead (with sth)", pos: "phrasal verb", ipa: "/fɔːdʒ əˈhed wɪð ˈsʌm.θɪŋ/", translation: "Быстро продвигаться вперёд", exampleEn: "Despite minor disagreements, the team decided to {forge ahead} with the podcast launch.", exampleRu: "Несмотря на небольшие разногласия, команда решила уверенно продвигаться вперёд с запуском подкаста.", contextTarget: "forge ahead" },
+      { id: 173, word: "To the detriment of sth/sb", pos: "phrase", ipa: "/tuː ðə ˈdet.rɪ.mənt ɒv ˈsʌm.θɪŋ/", translation: "В ущерб чему-то/кому-то", exampleEn: "Focusing only on grammar drills can work {to the detriment of} real conversational fluency.", exampleRu: "Фокус только на грамматических упражнениях может идти в ущерб реальной беглости речи.", contextTarget: "to the detriment of" },
+      { id: 174, word: "In no uncertain terms", pos: "idiom", ipa: "/ɪn nəʊ ʌnˈsɜː.tən tɜːmz/", translation: "Недвусмысленно / Прямо", exampleEn: "The editor told him {in no uncertain terms} that plagiarism would not be tolerated.", exampleRu: "Редактор прямо и недвусмысленно сказал ему, что плагиат недопустим.", contextTarget: "in no uncertain terms" },
+      { id: 175, word: "Be common knowledge", pos: "phrase", ipa: "/biː ˈkɒm.ən ˈnɒl.ɪdʒ/", translation: "Быть общеизвестным", exampleEn: "It is {common knowledge} that non-verbal cues strongly affect how messages are perceived.", exampleRu: "Общеизвестно, что невербальные сигналы сильно влияют на восприятие сообщений.", contextTarget: "common knowledge" },
+      { id: 176, word: "Contrary to popular belief", pos: "phrase", ipa: "/ˈkɒn.trə.ri tuː ˈpɒp.jʊ.lər bɪˈliːf/", translation: "Вопреки расхожему мнению", exampleEn: "{Contrary to popular belief}, speaking louder does not make an argument more persuasive.", exampleRu: "Вопреки расхожему мнению, более громкая речь не делает аргумент убедительнее.", contextTarget: "Contrary to popular belief" },
+      { id: 177, word: "In name only", pos: "phrase", ipa: "/ɪn neɪm ˈəʊn.li/", translation: "Только на словах / Номинально", exampleEn: "He remained president of the debating club {in name only}, rarely attending any meetings.", exampleRu: "Он оставался президентом дискуссионного клуба лишь номинально, редко появляясь на встречах.", contextTarget: "in name only" },
+      { id: 178, word: "To all intents and purposes", pos: "idiom", ipa: "/tuː ɔːl ɪnˈtents ənd ˈpɜː.pə.sɪz/", translation: "Фактически / По сути", exampleEn: "With the final chapter proofread, the manuscript is {to all intents and purposes} finished.", exampleRu: "После вычитки последней главы рукопись фактически готова.", contextTarget: "to all intents and purposes" },
+      { id: 179, word: "As a last resort / if all else fails", pos: "phrase", ipa: "/æz ə lɑːst rɪˈzɔːt/", translation: "В крайнем случае", exampleEn: "We try to resolve misunderstandings in person and use formal complaints only {as a last resort}.", exampleRu: "Мы стараемся улаживать недопонимания лично и прибегаем к официальным жалобам лишь в крайнем случае.", contextTarget: "as a last resort" },
+      { id: 180, word: "At a push / pinch", pos: "idiom", ipa: "/æt ə pʊʃ/", translation: "В крайнем случае / С натяжкой", exampleEn: "The seminar room seats twenty comfortably, or twenty-five {at a push}.", exampleRu: "Аудитория свободно вмещает двадцать человек, а с натяжкой — двадцать пять.", contextTarget: "at a push" },
+      { id: 181, word: "Strictly speaking", pos: "phrase", ipa: "/ˈstrɪkt.li ˈspiː.kɪŋ/", translation: "Строго говоря", exampleEn: "{Strictly speaking}, a semicolon should join two independent clauses without a conjunction.", exampleRu: "Строго говоря, точка с запятой должна соединять два независимых предложения без союза.", contextTarget: "Strictly speaking" },
+      { id: 182, word: "All (other) things being equal", pos: "phrase", ipa: "/ɔːl θɪŋz ˈbiː.ɪŋ ˈiː.kwəl/", translation: "При прочих равных условиях", exampleEn: "{All other things being equal}, concise writing always beats long-winded prose.", exampleRu: "При прочих равных условиях лаконичный стиль всегда лучше многословной прозы.", contextTarget: "All other things being equal" },
+      { id: 183, word: "To get in touch with", pos: "phrase", ipa: "/tuː ɡet ɪn tʌtʃ wɪð/", translation: "связаться с кем-то", exampleEn: "Please try {to get in touch with} the guest speaker to confirm the start time.", exampleRu: "Пожалуйста, постарайся связаться с приглашённым спикером, чтобы подтвердить время начала.", contextTarget: "to get in touch with" },
+      { id: 184, word: "To track down", pos: "phrasal verb", ipa: "/tuː træk daʊn/", translation: "выслеживать / разыскивать", exampleEn: "It took the librarian two hours {to track down} the original transcript of the interview.", exampleRu: "Библиотекарю понадобилось два часа, чтобы разыскать оригинальную расшифровку интервью.", contextTarget: "to track down" },
+      { id: 185, word: "To bump into", pos: "phrasal verb", ipa: "/tuː bʌmp ˈɪn.tuː/", translation: "случайно встретить / натолкнуться на", exampleEn: "I was surprised {to bump into} my former English teacher outside the bookshop.", exampleRu: "Я удивился, случайно встретив своего бывшего учителя английского у книжного магазина.", contextTarget: "to bump into" },
+      { id: 186, word: "To lose touch with", pos: "phrase", ipa: "/tuː luːz tʌtʃ wɪð/", translation: "потерять связь с кем-то", exampleEn: "After graduation, it is easy {to lose touch with} friends who move abroad.", exampleRu: "После выпуска легко потерять связь с друзьями, которые переезжают за границу.", contextTarget: "to lose touch with" },
+      { id: 187, word: "To stay in touch with", pos: "phrase", ipa: "/tuː steɪ ɪn tʌtʃ wɪð/", translation: "оставаться на связи с кем-то", exampleEn: "Group chats make it simple {to stay in touch with} classmates across different time zones.", exampleRu: "Групповые чаты позволяют легко оставаться на связи с одногруппниками в разных часовых поясах.", contextTarget: "to stay in touch with" },
+      { id: 188, word: "To keep track of", pos: "phrase", ipa: "/tuː kiːp træk ɒv/", translation: "отслеживать / быть в курсе чего-то", exampleEn: "I use a shared notebook {to keep track of} all the new idioms introduced in class.", exampleRu: "Я веду общую тетрадь, чтобы отслеживать все новые идиомы, изученные на занятиях.", contextTarget: "to keep track of" },
+      { id: 189, word: "To catch up with", pos: "phrasal verb", ipa: "/tuː kætʃ ʌp wɪð/", translation: "пересечься / узнать последние новости / наверстать упущенное", exampleEn: "Let's grab coffee this weekend {to catch up with} each other's news.", exampleRu: "Давай встретимся за кофе на выходных, чтобы узнать последние новости друг друга.", contextTarget: "to catch up with" },
+      { id: 190, word: "To bow", pos: "verb", ipa: "/tuː baʊ/", translation: "кланяться", exampleEn: "In Japan, it is customary {to bow} politely when greeting someone formally.", exampleRu: "В Японии принято вежливо кланяться при официальном приветствии.", contextTarget: "to bow" },
+      { id: 191, word: "To wave", pos: "verb", ipa: "/tuː weɪv/", translation: "махать рукой", exampleEn: "She began {to wave} enthusiastically as soon as she spotted us across the platform.", exampleRu: "Она начала радостно махать рукой, как только заметила нас на другом краю платформы.", contextTarget: "to wave" },
+      { id: 192, word: "To greet", pos: "verb", ipa: "/tuː ɡriːt/", translation: "приветствовать", exampleEn: "The host stood by the entrance {to greet} every guest with a warm handshake.", exampleRu: "Хозяин стоял у входа, чтобы приветствовать каждого гостя тёплым рукопожатием.", contextTarget: "to greet" },
+      { id: 193, word: "Greeting", pos: "noun", ipa: "/ˈɡriː.tɪŋ/", translation: "приветствие", exampleEn: "A friendly {greeting} immediately puts strangers at ease in a new conversation.", exampleRu: "Дружелюбное приветствие сразу располагает незнакомцев в новом разговоре.", contextTarget: "greeting" },
+      { id: 194, word: "Gesture", pos: "noun", ipa: "/ˈdʒes.tʃər/", translation: "жест", exampleEn: "Sometimes a simple {gesture} expresses warmth better than a dozen words.", exampleRu: "Иногда простой жест выражает тепло лучше дюжины слов.", contextTarget: "gesture" },
+      { id: 195, word: "Finger-wagging", pos: "noun / adj.", ipa: "/ˈfɪŋ.ɡərˌwæɡ.ɪŋ/", translation: "покачивание / пригрожение пальцем", exampleEn: "Learners respond much better to helpful advice than to constant {finger-wagging}.", exampleRu: "Ученики гораздо лучше реагируют на полезные советы, чем на постоянное поучение и грожение пальцем.", contextTarget: "finger-wagging" },
+      { id: 196, word: "Posture", pos: "noun", ipa: "/ˈpɒs.tʃər/", translation: "осанка / поза", exampleEn: "Standing with an open, relaxed {posture} projects confidence during public speaking.", exampleRu: "Открытая и расслабленная поза придаёт уверенности во время публичного выступления.", contextTarget: "posture" },
+      { id: 197, word: "Whistle", pos: "noun", ipa: "/ˈwɪs.əl/", translation: "свист", exampleEn: "The referee's sharp {whistle} silenced the cheering crowd instantly.", exampleRu: "Резкий свист судьи мгновенно заставил шумную толпу замолчать.", contextTarget: "whistle" },
+      { id: 198, word: "To whistle", pos: "verb", ipa: "/tuː ˈwɪs.əl/", translation: "свистеть", exampleEn: "He tried {to whistle} a cheerful tune while waiting nervously for the interview.", exampleRu: "Он пытался насвистывать весёлую мелодию, нервно ожидая собеседования.", contextTarget: "to whistle" },
+      { id: 199, word: "Coherent", pos: "adj.", ipa: "/kəʊˈhɪə.rənt/", translation: "связный / логичный", exampleEn: "Good essays follow a {coherent} structure where each paragraph leads naturally to the next.", exampleRu: "Хорошие эссе следуют связной структуре, где каждый абзац естественно переходит в следующий.", contextTarget: "coherent" },
+      { id: 200, word: "Coherence", pos: "noun", ipa: "/kəʊˈhɪə.rəns/", translation: "связность / логичность", exampleEn: "Clear linking words greatly improve the overall {coherence} of your argument.", exampleRu: "Чёткие слова-связки значительно улучшают общую связность вашего аргумента.", contextTarget: "coherence" },
+      { id: 201, word: "Eloquent", pos: "adj.", ipa: "/ˈel.ə.kwənt/", translation: "красноречивый", exampleEn: "Her {eloquent} plea for language preservation moved the entire conference hall.", exampleRu: "Её красноречивый призыв к сохранению языков растрогал весь конференц-зал.", contextTarget: "eloquent" },
+      { id: 202, word: "Eloquence", pos: "noun", ipa: "/ˈel.ə.kwəns/", translation: "красноречие", exampleEn: "Listeners admired the speaker's natural {eloquence} and effortless command of metaphor.", exampleRu: "Слушатели восхищались природным красноречием оратора и его лёгким владением метафорами.", contextTarget: "eloquence" },
+      { id: 203, word: "Lucid", pos: "adj.", ipa: "/ˈluː.sɪd/", translation: "ясный / понятный", exampleEn: "Even beginners grasped the theory thanks to her {lucid} explanation.", exampleRu: "Даже новички поняли теорию благодаря её ясному объяснению.", contextTarget: "lucid" },
+      { id: 204, word: "Succinct", pos: "adj.", ipa: "/səkˈsɪŋkt/", translation: "ёмкий / лаконичный", exampleEn: "Please write a {succinct} summary of the article in no more than five sentences.", exampleRu: "Пожалуйста, напишите ёмкое резюме статьи не более чем в пяти предложениях.", contextTarget: "succinct" },
+      { id: 205, word: "Concise", pos: "adj.", ipa: "/kənˈsaɪs/", translation: "краткий / точный", exampleEn: "The report was praised for being clear, accurate, and remarkably {concise}.", exampleRu: "Доклад похвалили за ясность, точность и поразительную краткость.", contextTarget: "concise" },
+      { id: 206, word: "Impediment", pos: "noun", ipa: "/ɪmˈped.ɪ.mənt/", translation: "дефект речи / преграда", exampleEn: "With patient coaching, he overcame his childhood speech {impediment} and joined the debate team.", exampleRu: "Благодаря терпеливым занятиям он преодолел детский дефект речи и вступил в команду дебатов.", contextTarget: "impediment" },
+      { id: 207, word: "Stammer", pos: "noun", ipa: "/ˈstæm.ər/", translation: "заикание", exampleEn: "Whenever he spoke in front of strangers, a slight {stammer} betrayed his nervousness.", exampleRu: "Всякий раз, когда он говорил перед незнакомцами, лёгкое заикание выдавало его волнение.", contextTarget: "stammer" },
+      { id: 208, word: "To stammer", pos: "verb", ipa: "/tuː ˈstæm.ər/", translation: "заикаться", exampleEn: "Startled by the unexpected question, the candidate began {to stammer} before composing herself.", exampleRu: "Застигнутая врасплох неожиданным вопросом, кандидатка начала заикаться, прежде чем собралась с мыслями.", contextTarget: "to stammer" },
+      { id: 209, word: "Hesitant", pos: "adj.", ipa: "/ˈhez.ɪ.tənt/", translation: "нерешительный / колеблющийся / говорящий с запинками", exampleEn: "At first her answers were {hesitant}, but she grew much more confident during the second round.", exampleRu: "Сначала её ответы были нерешительными, но во втором раунде она стала гораздо увереннее.", contextTarget: "hesitant" },
+      { id: 210, word: "To hesitate", pos: "verb", ipa: "/tuː ˈhez.ɪ.teɪt/", translation: "колебаться / сомневаться", exampleEn: "Do not {hesitate} to interrupt politely if any term needs clarification.", exampleRu: "Не стесняйтесь вежливо перебить, если какой-либо термин требует пояснения.", contextTarget: "hesitate" },
+      { id: 211, word: "Hesitation", pos: "noun", ipa: "/ˌhez.ɪˈteɪ.ʃən/", translation: "колебание / запинка", exampleEn: "Without a moment's {hesitation}, she volunteered to present the team's conclusions.", exampleRu: "Без малейшего колебания она вызвалась представить выводы команды.", contextTarget: "hesitation" },
+      { id: 212, word: "Inhibited", pos: "adj.", ipa: "/ɪnˈhɪb.ɪ.tɪd/", translation: "зажатый / скованный", exampleEn: "Some learners feel {inhibited} speaking a foreign language for fear of making mistakes.", exampleRu: "Некоторые ученики чувствуют себя скованно, говоря на иностранном языке из страха ошибиться.", contextTarget: "inhibited" },
+      { id: 213, word: "To inhibit", pos: "verb", ipa: "/tuː ɪnˈhɪb.ɪt/", translation: "подавлять / сдерживать", exampleEn: "Excessive criticism tends {to inhibit} open discussion in the classroom.", exampleRu: "Чрезмерная критика, как правило, сдерживает открытую дискуссию в аудитории.", contextTarget: "to inhibit" },
+      { id: 214, word: "Tongue-tied", pos: "adj.", ipa: "/ˈtʌŋ.taɪd/", translation: "косноязычный, лишившийся дара речи (от волнения)", exampleEn: "Standing face to face with his favourite author, Tom suddenly became completely {tongue-tied}.", exampleRu: "Оказавшись лицом к лицу со своим любимым автором, Том внезапно полностью лишился дара речи.", contextTarget: "tongue-tied" },
+      { id: 215, word: "To mumble", pos: "verb", ipa: "/tuː ˈmʌm.bəl/", translation: "бормотать", exampleEn: "Please lift your head and try not {to mumble} so the back row can hear you clearly.", exampleRu: "Пожалуйста, подними голову и старайся не бормотать, чтобы задний ряд тебя хорошо слышал.", contextTarget: "to mumble" },
+      { id: 216, word: "To speak up", pos: "phrasal verb", ipa: "/tuː spiːk ʌp/", translation: "говорить громче / высказывать своё мнение", exampleEn: "Could you {speak up} a little? The air conditioning is making it hard to hear.", exampleRu: "Не могли бы вы говорить немного громче? Из-за кондиционера вас плохо слышно.", contextTarget: "speak up" },
+      { id: 217, word: "Turn-taking", pos: "noun", ipa: "/ˈtɜːnˌteɪ.kɪŋ/", translation: "очерёдность в разговоре (переход реплик от одного к другому)", exampleEn: "Polite {turn-taking} allows everyone around the table to share their views fairly.", exampleRu: "Вежливая очерёдность в разговоре позволяет каждому за столом справедливо высказать своё мнение.", contextTarget: "turn-taking" },
+      { id: 218, word: "Talkative", pos: "adj.", ipa: "/ˈtɔː.kə.tɪv/", translation: "разговорчивый", exampleEn: "Our taxi driver was unusually {talkative} and shared stories about the whole city.", exampleRu: "Наш таксист оказался необычно разговорчивым и рассказал истории о всём городе.", contextTarget: "talkative" },
+      { id: 219, word: "Conversationalist", pos: "noun", ipa: "/ˌkɒn.vəˈseɪ.ʃən.əl.ɪst/", translation: "интересный собеседник", exampleEn: "She is a brilliant {conversationalist} who can keep any dinner table engaged.", exampleRu: "Она блестящая собеседница, способная увлечь разговором любую компанию за ужином.", contextTarget: "conversationalist" },
+      { id: 220, word: "Conversation", pos: "noun", ipa: "/ˌkɒn.vəˈseɪ.ʃən/", translation: "разговор", exampleEn: "A meaningful {conversation} requires genuine curiosity as well as patience.", exampleRu: "Содержательный разговор требует искреннего любопытства и терпения.", contextTarget: "conversation" },
+      { id: 221, word: "Conversational", pos: "adj.", ipa: "/ˌkɒn.vəˈseɪ.ʃən.əl/", translation: "разговорный", exampleEn: "Unlike academic essays, podcasts rely on a warm, {conversational} tone.", exampleRu: "В отличие от академических эссе, подкасты опираются на тёплый разговорный тон.", contextTarget: "conversational" },
+      { id: 222, word: "Rambling", pos: "adj.", ipa: "/ˈræm.blɪŋ/", translation: "хаотичный / бессвязный / путаный", exampleEn: "His {rambling} email skipped between five topics without making a single clear request.", exampleRu: "Его путаное письмо перескакивало между пятью темами без единой чёткой просьбы.", contextTarget: "rambling" },
+      { id: 223, word: "Facilitator", pos: "noun", ipa: "/fəˈsɪl.ɪ.teɪ.tər/", translation: "посредник / ведущий / координатор", exampleEn: "A skilled {facilitator} keeps group brainstorming focused and ensures quiet voices are heard.", exampleRu: "Опытный ведущий удерживает групповой мозговой штурм в фокусе и даёт слово даже тихим участникам.", contextTarget: "facilitator" },
+      { id: 224, word: "To carry out", pos: "phrasal verb", ipa: "/tuː ˈkær.i aʊt/", translation: "выполнять / осуществлять (исследование, презентацию и т.д.)", exampleEn: "The sociology department plans {to carry out} a survey on students' listening habits.", exampleRu: "Кафедра социологии планирует провести опрос о привычках студентов в восприятии речи.", contextTarget: "to carry out" },
+      { id: 225, word: "To rehearse", pos: "verb", ipa: "/tuː rɪˈhɜːs/", translation: "репетировать", exampleEn: "It always helps {to rehearse} your opening remarks aloud several times before going on stage.", exampleRu: "Всегда полезно вслух отрепетировать вступительные слова несколько раз перед выходом на сцену.", contextTarget: "to rehearse" },
+      { id: 226, word: "Rehearsal", pos: "noun", ipa: "/rɪˈhɜː.səl/", translation: "репетиция", exampleEn: "During the final {rehearsal}, we trimmed three minutes from the slideshow.", exampleRu: "Во время финальной репетиции мы сократили слайд-шоу на три минуты.", contextTarget: "rehearsal" },
+      { id: 227, word: "Emphasizing", pos: "noun / verb", ipa: "/ˈem.fə.saɪ.zɪŋ/", translation: "подчёркивание / акцентирование", exampleEn: "Clear pauses help in {emphasizing} the most important conclusion of your talk.", exampleRu: "Чёткие паузы помогают в подчёркивании самого важного вывода вашего выступления.", contextTarget: "emphasizing" },
+      { id: 228, word: "To emphasize", pos: "verb", ipa: "/tuː ˈem.fə.saɪz/", translation: "подчёркивать / выделять", exampleEn: "The lecturer repeated the rule twice {to emphasize} how often students confuse it.", exampleRu: "Лектор повторил правило дважды, чтобы подчеркнуть, как часто студенты его путают.", contextTarget: "to emphasize" },
+      { id: 229, word: "Emphasis", pos: "noun", ipa: "/ˈem.fə.sɪs/", translation: "акцент / упор", exampleEn: "This course puts strong {emphasis} on clear pronunciation and natural phrasing.", exampleRu: "Этот курс делает сильный упор на чёткое произношение и естественные формулировки.", contextTarget: "emphasis" },
+      { id: 230, word: "To hold up", pos: "phrasal verb", ipa: "/tuː həʊld ʌp/", translation: "задерживать", exampleEn: "Technical glitches with the projector threatened {to hold up} the entire conference.", exampleRu: "Технические сбои с проектором грозили задержать всю конференцию.", contextTarget: "to hold up" },
+      { id: 231, word: "Hold-up", pos: "noun", ipa: "/ˈhəʊld.ʌp/", translation: "задержка", exampleEn: "We apologize for the brief {hold-up} while the audio team replaces the microphone.", exampleRu: "Приносим извинения за небольшую задержку, пока звукорежиссёры заменяют микрофон.", contextTarget: "hold-up" },
+      { id: 232, word: "Well-read", pos: "adj.", ipa: "/ˌwelˈred/", translation: "начитанный", exampleEn: "She is remarkably {well-read} and can reference classic novels effortlessly in conversation.", exampleRu: "Она поразительно начитанна и легко ссылается на классические романы в разговоре.", contextTarget: "well-read" },
+      { id: 233, word: "Broad-minded", pos: "adj.", ipa: "/ˌbrɔːdˈmaɪn.dɪd/", translation: "с широким кругозором", exampleEn: "Living abroad helps people become more {broad-minded} and open to unfamiliar traditions.", exampleRu: "Жизнь за границей помогает людям расширять кругозор и становиться открытыми к незнакомым традициям.", contextTarget: "broad-minded" },
+      { id: 234, word: "Assertive", pos: "adj.", ipa: "/əˈsɜː.tɪv/", translation: "уверенный в себе / напористый", exampleEn: "Being {assertive} means stating your needs calmly and respectfully without aggression.", exampleRu: "Быть уверенным в себе значит спокойно и уважительно озвучивать свои потребности без агрессии.", contextTarget: "assertive" },
+      { id: 235, word: "Persuasive", pos: "adj.", ipa: "/pəˈsweɪ.sɪv/", translation: "убедительный", exampleEn: "Her case study was so {persuasive} that the committee approved the project immediately.", exampleRu: "Её разбор кейса был настолько убедительным, что комитет сразу одобрил проект.", contextTarget: "persuasive" },
+      { id: 236, word: "To persuade", pos: "verb", ipa: "/tuː pəˈsweɪd/", translation: "убеждать", exampleEn: "It took facts as well as empathy {to persuade} the sceptics to try the new method.", exampleRu: "Понадобились и факты, и эмпатия, чтобы убедить скептиков попробовать новый метод.", contextTarget: "to persuade" },
+      { id: 237, word: "Capable", pos: "adj.", ipa: "/ˈkeɪ.pə.bəl/", translation: "способный / квалифицированный", exampleEn: "She is more than {capable} of leading the international panel discussion on her own.", exampleRu: "Она более чем способна самостоятельно вести международную панельную дискуссию.", contextTarget: "capable" },
+      { id: 238, word: "Capability", pos: "noun", ipa: "/ˌkeɪ.pəˈbɪl.ə.ti/", translation: "способность / возможность", exampleEn: "Clear communication multiplies the {capability} of every team member.", exampleRu: "Чёткая коммуникация приумножает возможности каждого члена команды.", contextTarget: "capability" },
+      { id: 239, word: "Dull-witted", pos: "adj.", ipa: "/ˌdʌlˈwɪt.ɪd/", translation: "тугодум / непонятливый", exampleEn: "He plays a clumsy, {dull-witted} inspector in the comedy, yet solves the crime by luck.", exampleRu: "В комедии он играет неуклюжего тугодума-инспектора, но всё равно раскрывает преступление благодаря удаче.", contextTarget: "dull-witted" },
+      { id: 240, word: "To consider", pos: "verb", ipa: "/tuː kənˈsɪd.ər/", translation: "рассматривать / обдумывать", exampleEn: "Take a moment {to consider} how your words might sound to someone from another culture.", exampleRu: "Потратьте минуту, чтобы обдумать, как ваши слова могут прозвучать для человека из другой культуры.", contextTarget: "to consider" },
+      { id: 241, word: "Consideration", pos: "noun", ipa: "/kənˌsɪd.əˈreɪ.ʃən/", translation: "рассмотрение / уважение", exampleEn: "Showing {consideration} for listeners' time is the hallmark of a great presenter.", exampleRu: "Уважение ко времени слушателей — отличительная черта отличного докладчика.", contextTarget: "consideration" },
+      { id: 242, word: "To observe", pos: "verb", ipa: "/tuː əbˈzɜːv/", translation: "наблюдать", exampleEn: "Psychologists often ask students {to observe} body language during silent conversations.", exampleRu: "Психологи часто просят студентов наблюдать за языком тела во время безмолвных диалогов.", contextTarget: "to observe" },
+      { id: 243, word: "Observation", pos: "noun", ipa: "/ˌɒb.zəˈveɪ.ʃən/", translation: "наблюдение", exampleEn: "Her sharp {observation} about the speaker's tone clarified the whole misunderstanding.", exampleRu: "Её точное наблюдение об интонации оратора прояснило всё недопонимание.", contextTarget: "observation" },
+      { id: 244, word: "Observant", pos: "adj.", ipa: "/əbˈzɜː.vənt/", translation: "наблюдательный", exampleEn: "An {observant} interviewer immediately notices when a candidate feels uncomfortable.", exampleRu: "Наблюдательный интервьюер сразу замечает, когда кандидат чувствует себя неловко.", contextTarget: "observant" },
+      { id: 245, word: "To be aware", pos: "phrase", ipa: "/tuː biː əˈweər/", translation: "быть в курсе / осознавать", exampleEn: "Speakers need {to be aware} of cultural taboos when addressing international audiences.", exampleRu: "Выступающим нужно осознавать культурные табу при обращении к международной аудитории.", contextTarget: "to be aware" },
+      { id: 246, word: "Awareness", pos: "noun", ipa: "/əˈweə.nəs/", translation: "осведомлённость / осознание", exampleEn: "The workshop aimed to raise {awareness} of active listening techniques.", exampleRu: "Семинар был направлен на повышение осведомлённости о техниках активного слушания.", contextTarget: "awareness" },
+      { id: 247, word: "To puzzle out", pos: "phrasal verb", ipa: "/tuː ˈpʌz.əl aʊt/", translation: "разобраться / разгадать", exampleEn: "We spent an hour trying {to puzzle out} the hidden meaning behind his cryptic message.", exampleRu: "Мы потратили час, пытаясь разгадать скрытый смысл его загадочного сообщения.", contextTarget: "to puzzle out" },
+      { id: 248, word: "To evaluate", pos: "verb", ipa: "/tuː ɪˈvæl.ju.eɪt/", translation: "оценивать", exampleEn: "Before quoting a statistic online, it is vital {to evaluate} the reliability of its source.", exampleRu: "Прежде чем цитировать статистику в сети, важно оценить надёжность её источника.", contextTarget: "to evaluate" },
+      { id: 249, word: "Evaluation", pos: "noun", ipa: "/ɪˌvæl.juˈeɪ.ʃən/", translation: "оценка", exampleEn: "After every seminar, students fill out an anonymous {evaluation} of the discussion.", exampleRu: "После каждого семинара студенты заполняют анонимную оценку дискуссии.", contextTarget: "evaluation" },
+      { id: 250, word: "Sociologist", pos: "noun", ipa: "/ˌsəʊ.siˈɒl.ə.dʒɪst/", translation: "социолог", exampleEn: "The {sociologist} interviewed hundreds of commuters to study small talk in public places.", exampleRu: "Социолог опросил сотни пассажиров, чтобы изучить светские беседы в общественных местах.", contextTarget: "sociologist" },
+      { id: 251, word: "Sociology", pos: "noun", ipa: "/ˌsəʊ.siˈɒl.ə.dʒi/", translation: "социология", exampleEn: "Courses in {sociology} examine how group norms shape the way people communicate.", exampleRu: "Курсы по социологии изучают, как групповые нормы формируют стиль общения людей.", contextTarget: "sociology" },
+      { id: 252, word: "To criticize", pos: "verb", ipa: "/tuː ˈkrɪt.ɪ.saɪz/", translation: "критиковать", exampleEn: "It is easy {to criticize} someone's presentation, but much harder to offer practical alternatives.", exampleRu: "Легко критиковать чужую презентацию, но намного сложнее предложить практичные альтернативы.", contextTarget: "to criticize" },
+      { id: 253, word: "Criticism", pos: "noun", ipa: "/ˈkrɪt.ɪ.sɪ.zəm/", translation: "критика", exampleEn: "Constructive {criticism} focuses on the work itself rather than attacking the person.", exampleRu: "Конструктивная критика сосредоточена на самой работе, а не на нападках на личность.", contextTarget: "criticism" },
+      { id: 254, word: "Critic", pos: "noun", ipa: "/ˈkrɪt.ɪk/", translation: "критик", exampleEn: "Even the toughest {critic} admitted that the young actor's monologue was unforgettable.", exampleRu: "Даже самый строгий критик признал, что монолог молодого актёра был незабываемым.", contextTarget: "critic" },
+      { id: 255, word: "To oppose", pos: "verb", ipa: "/tuː əˈpəʊz/", translation: "противостоять / возражать", exampleEn: "Several members decided {to oppose} the motion because the data seemed incomplete.", exampleRu: "Несколько участников решили возразить против предложения, так как данные казались неполными.", contextTarget: "to oppose" },
+      { id: 256, word: "Opposition", pos: "noun", ipa: "/ˌɒp.əˈzɪʃ.ən/", translation: "оппозиция / сопротивление", exampleEn: "The proposal to cancel oral exams met strong {opposition} from the language faculty.", exampleRu: "Предложение отменить устные экзамены встретило сильное сопротивление со стороны языкового факультета.", contextTarget: "opposition" },
+      { id: 257, word: "Actions speak louder than words", pos: "idiom", ipa: "/ˈæk.ʃənz spiːk ˈlaʊ.dər ðæn wɜːdz/", translation: "поступки говорят громче слов", exampleEn: "He always promises to help, yet rarely shows up—{actions speak louder than words}.", exampleRu: "Он всегда обещает помочь, но редко приходит — поступки говорят громче слов.", contextTarget: "actions speak louder than words" },
+      { id: 258, word: "To think before you speak", pos: "phrase", ipa: "/tuː θɪŋk bɪˈfɔːr juː spiːk/", translation: "думать, прежде чем говорить", exampleEn: "In heated debates, it is wise {to think before you speak} so you don't regret harsh remarks.", exampleRu: "В жарких спорах разумно думать, прежде чем говорить, чтобы не пожалеть о резких словах.", contextTarget: "to think before you speak" },
+      { id: 259, word: "To hear it on the grapevine", pos: "idiom", ipa: "/tuː hɪər ɪt ɒn ðə ˈɡreɪp.vaɪn/", translation: "услышать по сарафанному радио", exampleEn: "It isn't official yet, but I happened {to hear it on the grapevine} that our tutor is retiring.", exampleRu: "Это ещё не официально, но я услышал по сарафанному радио, что наш преподаватель уходит на пенсию.", contextTarget: "to hear it on the grapevine" },
+      { id: 260, word: "Accident", pos: "noun", ipa: "/ˈæk.sɪ.dənt/", translation: "случайность / авария", exampleEn: "Deleting the shared draft was a complete {accident}, not a deliberate mistake.", exampleRu: "Удаление общего черновика было чистой случайностью, а не намеренной ошибкой.", contextTarget: "accident" },
+      { id: 261, word: "Accidental", pos: "adj.", ipa: "/ˌæk.sɪˈden.təl/", translation: "случайный", exampleEn: "The {accidental} omission of one line changed the meaning of the entire paragraph.", exampleRu: "Случайный пропуск одной строки изменил смысл всего абзаца.", contextTarget: "accidental" },
+      { id: 262, word: "Accidentally", pos: "adv.", ipa: "/ˌæk.sɪˈden.təl.i/", translation: "случайно", exampleEn: "She {accidentally} replied to the whole mailing list instead of just her manager.", exampleRu: "Она случайно ответила всей рассылке вместо своего руководителя.", contextTarget: "accidentally" },
+      { id: 263, word: "To maintain", pos: "verb", ipa: "/tuː meɪnˈteɪn/", translation: "поддерживать / сохранять", exampleEn: "It takes genuine effort {to maintain} close friendships after leaving university.", exampleRu: "Нужны настоящие усилия, чтобы поддерживать близкую дружбу после окончания университета.", contextTarget: "to maintain" },
+      { id: 264, word: "To exchange", pos: "verb", ipa: "/tuː ɪksˈtʃeɪndʒ/", translation: "обмениваться", exampleEn: "At the end of the forum, attendees hurried {to exchange} phone numbers and email addresses.", exampleRu: "В конце форума участники поспешили обменяться номерами телефонов и адресами почты.", contextTarget: "to exchange" },
+      { id: 265, word: "To inspire", pos: "verb", ipa: "/tuː ɪnˈspaɪər/", translation: "вдохновлять", exampleEn: "Great storytellers know how {to inspire} audiences to see familiar problems differently.", exampleRu: "Великие рассказчики знают, как вдохновить аудиторию взглянуть на привычные проблемы по-новому.", contextTarget: "to inspire" },
+      { id: 266, word: "Inspiration", pos: "noun", ipa: "/ˌɪn.spəˈreɪ.ʃən/", translation: "вдохновение", exampleEn: "He often draws {inspiration} for his lectures from everyday conversations on the train.", exampleRu: "Он часто черпает вдохновение для лекций из повседневных разговоров в поезде.", contextTarget: "inspiration" },
+      { id: 267, word: "To influence", pos: "verb", ipa: "/tuː ˈɪn.flu.əns/", translation: "влиять", exampleEn: "Our tone of voice can subtly {influence} whether listeners trust our advice.", exampleRu: "Наша интонация может незаметно влиять на то, доверяют ли слушатели нашим советам.", contextTarget: "influence" },
+      { id: 268, word: "Influence", pos: "noun", ipa: "/ˈɪn.flu.əns/", translation: "влияние", exampleEn: "Her mentor had a lasting positive {influence} on her confidence as a public speaker.", exampleRu: "Наставница оказала длительное положительное влияние на её уверенность как оратора.", contextTarget: "influence" },
+      { id: 269, word: "Influential", pos: "adj.", ipa: "/ˌɪn.fluˈen.ʃəl/", translation: "влиятельный", exampleEn: "She writes a weekly column read by several {influential} educators across the country.", exampleRu: "Она ведёт еженедельную колонку, которую читают несколько влиятельных педагогов по всей стране.", contextTarget: "influential" },
+      { id: 270, word: "To smarten", pos: "verb", ipa: "/tuː ˈsmɑː.tən/", translation: "прихорашиваться / приводить в порядок", exampleEn: "Before the keynote speech, he paused in the lobby {to smarten} up his collar and tie.", exampleRu: "Перед главным выступлением он остановился в холле, чтобы поправить воротник и галстук.", contextTarget: "to smarten" },
+      { id: 271, word: "To crack", pos: "verb", ipa: "/tuː kræk/", translation: "трескаться / раскалывать", exampleEn: "His voice started {to crack} slightly from nervousness as he reached the conclusion.", exampleRu: "Его голос начал слегка срываться от волнения, когда он подошёл к заключению.", contextTarget: "to crack" },
+      { id: 272, word: "To come up", pos: "phrasal verb", ipa: "/tuː kʌm ʌp/", translation: "возникать / всплывать (о вопросе, теме)", exampleEn: "We'll answer any difficult questions if they happen {to come up} during the Q&A.", exampleRu: "Мы ответим на любые сложные вопросы, если они возникнут во время сессии вопросов и ответов.", contextTarget: "to come up" },
+      { id: 273, word: "To judge", pos: "verb", ipa: "/tuː dʒʌdʒ/", translation: "судить", exampleEn: "It is unfair {to judge} someone's intelligence purely by how fast they speak.", exampleRu: "Несправедливо судить об уме человека исключительно по тому, как быстро он говорит.", contextTarget: "to judge" },
+      { id: 274, word: "Coincidental", pos: "adj.", ipa: "/kəʊˌɪn.sɪˈden.təl/", translation: "совпавший / случайный", exampleEn: "Any similarity between the two opening jokes was purely {coincidental}.", exampleRu: "Любое сходство между двумя вступительными шутками было чистым совпадением.", contextTarget: "coincidental" },
+      { id: 275, word: "Coincidence", pos: "noun", ipa: "/kəʊˈɪn.sɪ.dəns/", translation: "совпадение", exampleEn: "By pure {coincidence}, both presenters picked the exact same photograph for their cover slide.", exampleRu: "По чистому совпадению оба докладчика выбрали одну и ту же фотографию для титульного слайда.", contextTarget: "coincidence" },
+      { id: 276, word: "Frustrating", pos: "adj.", ipa: "/frʌˈstreɪ.tɪŋ/", translation: "расстраивающий / раздражающий", exampleEn: "Poor audio quality makes online group discussions deeply {frustrating}.", exampleRu: "Плохое качество звука делает онлайн-обсуждения крайне раздражающими.", contextTarget: "frustrating" },
+      { id: 277, word: "Frustration", pos: "noun", ipa: "/frʌˈstreɪ.ʃən/", translation: "разочарование / досада", exampleEn: "She sighed in {frustration} when the microphone cut out for the third time.", exampleRu: "Она с досадой вздохнула, когда микрофон отключился в третий раз.", contextTarget: "frustration" },
+      { id: 278, word: "Relation", pos: "noun", ipa: "/rɪˈleɪ.ʃən/", translation: "отношение / связь", exampleEn: "I am writing in {relation} to the conference schedule posted earlier this week.", exampleRu: "Я пишу в связи с расписанием конференции, опубликованным ранее на этой неделе.", contextTarget: "relation" },
+      { id: 279, word: "Ease", pos: "noun", ipa: "/iːz/", translation: "лёгкость / непринуждённость", exampleEn: "What amazed listeners most was the {ease} with which she switched from formal to casual speech.", exampleRu: "Больше всего слушателей поразила лёгкость, с которой она переходила с официального на разговорный стиль.", contextTarget: "ease" },
+      { id: 280, word: "Effort", pos: "noun", ipa: "/ˈef.ət/", translation: "усилие", exampleEn: "Clear pronunciation takes daily {effort}, yet the reward is effortless understanding.", exampleRu: "Чёткое произношение требует ежедневных усилий, зато наградой становится лёгкое взаимопонимание.", contextTarget: "effort" },
+      { id: 281, word: "Properly", pos: "adv.", ipa: "/ˈprɒp.əl.i/", translation: "должным образом / правильно", exampleEn: "Check that every link works {properly} before sharing your presentation online.", exampleRu: "Проверьте, что каждая ссылка работает должным образом, прежде чем делиться презентацией онлайн.", contextTarget: "properly" },
+      { id: 282, word: "Conversely", pos: "adv.", ipa: "/ˈkɒn.vɜːs.li/", translation: "наоборот / напротив", exampleEn: "Rushing through slides confuses listeners; {conversely}, well-timed pauses aid memory.", exampleRu: "Спешка по слайдам путает слушателей; наоборот, своевременные паузы помогают запоминанию.", contextTarget: "conversely" },
+      { id: 283, word: "Midst", pos: "noun", ipa: "/mɪdst/", translation: "середина (в контексте «посреди чего-то»)", exampleEn: "In the {midst} of a heated argument, it helps to pause and take a slow breath.", exampleRu: "Посреди жаркого спора полезно сделать паузу и медленно выдохнуть.", contextTarget: "midst" },
+
+    ];
+
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      try {
+        tg.ready();
+        tg.expand();
+        if (tg.BackButton) {
+          tg.BackButton.show();
+          tg.BackButton.onClick(() => {
+            window.location.href = 'index.html#units';
+          });
+        }
+      } catch (e) {}
+    }
+
+    function safeStorageGet(key, fallback = null) {
+      try {
+        const val = window.localStorage.getItem(key);
+        return val !== null ? val : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function safeStorageSet(key, val) {
+      try {
+        window.localStorage.setItem(key, val);
+      } catch (e) {}
+    }
+
+    const STORAGE_KEY = 'lexicon_u1_review_ids';
+    let activeTab = 'dict';
+    let blurTranslations = false;
+    let peekUsedIds = new Set();
+    let peekOpenIds = new Set();
+    let dictFilter = 'all';
+    let searchQuery = '';
+    let reviewIds = new Set(JSON.parse(safeStorageGet(STORAGE_KEY, '[]')));
+
+    let selectedScope = 'all';
+    let answerMode = 'choice';
+    let sessionQueue = [];
+    let sessionIndex = 0;
+    let sessionCorrect = 0;
+    let sessionWrong = 0;
+    let sessionMistakes = [];
+    let currentAnswered = false;
+
+    function syncTotalWordCounts() {
+      const total = VOCABULARY.length;
+      const headerBadge = document.getElementById('header-total-badge');
+      const countAll = document.getElementById('count-all');
+      const scopeAllBtn = document.getElementById('scope-all-btn');
+      if (headerBadge) headerBadge.textContent = total + ' слов';
+      if (countAll) countAll.textContent = total;
+      if (scopeAllBtn) scopeAllBtn.textContent = 'Все слова (' + total + ')';
+    }
+
+    function updateFloatingVisibility() {
+      const floatBtn = document.getElementById('floating-blur-btn');
+      if (floatBtn) {
+        floatBtn.style.display = (activeTab === 'dict') ? 'inline-flex' : 'none';
+      }
+    }
+
+    function saveReviewIds() {
+      safeStorageSet(STORAGE_KEY, JSON.stringify([...reviewIds]));
+      updateReviewCounters();
+    }
+
+    function updateReviewCounters() {
+      const count = reviewIds.size;
+      document.getElementById('count-review').textContent = count;
+      document.getElementById('setup-review-count').textContent = count;
+      const tabBadge = document.getElementById('review-tab-badge');
+      if (count > 0) {
+        tabBadge.style.display = 'inline-block';
+        tabBadge.textContent = count;
+      } else {
+        tabBadge.style.display = 'none';
+      }
+    }
+
+    function initTheme() {
+      const saved = safeStorageGet('lexicon_theme');
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (saved === 'dark' || (!saved && prefersDark)) {
+        document.documentElement.classList.add('dark');
+        document.getElementById('theme-icon').textContent = '☀️';
+      }
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      safeStorageSet('lexicon_theme', isDark ? 'dark' : 'light');
+      document.getElementById('theme-icon').textContent = isDark ? '☀️' : '🌙';
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.getElementById('tab-dict').classList.toggle('active', tab === 'dict');
+      document.getElementById('tab-practice').classList.toggle('active', tab === 'practice');
+      document.getElementById('section-dict').classList.toggle('active', tab === 'dict');
+      document.getElementById('section-practice').classList.toggle('active', tab === 'practice');
+
+      updateFloatingVisibility();
+
+      if (tab === 'dict') {
+        renderDictionary();
+      }
+    }
+
+    function syncBlurButtonsUI() {
+      const icon = blurTranslations ? '🙈' : '👁️';
+      const label = blurTranslations ? 'Показать перевод' : 'Скрыть перевод';
+
+      document.getElementById('blur-icon').textContent = icon;
+      document.getElementById('blur-label').textContent = label;
+      document.getElementById('float-blur-icon').textContent = icon;
+      document.getElementById('float-blur-label').textContent = label;
+
+      const floatBtn = document.getElementById('floating-blur-btn');
+      if (floatBtn) {
+        floatBtn.classList.toggle('active-hidden', blurTranslations);
+      }
+    }
+
+    function toggleBlurMode() {
+      blurTranslations = !blurTranslations;
+      peekUsedIds.clear();
+      peekOpenIds.clear();
+      syncBlurButtonsUI();
+      renderDictionary();
+    }
+
+    function peekSingleWordOnce(id) {
+      if (!blurTranslations) return;
+      if (peekUsedIds.has(id)) return;
+
+      peekUsedIds.add(id);
+      peekOpenIds.add(id);
+
+      const transEl = document.getElementById('trans-text-' + id);
+      const exRuEl = document.getElementById('ex-ru-' + id);
+      const btnEl = document.getElementById('peek-btn-' + id);
+
+      if (transEl) {
+        transEl.classList.remove('blurred');
+        transEl.classList.add('peeked-active');
+      }
+      if (exRuEl) {
+        exRuEl.classList.remove('blurred');
+      }
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.classList.add('used');
+        btnEl.innerHTML = '<span>🔒</span>';
+        btnEl.title = 'Использовано (второй раз нельзя — нажмите «Показать перевод» для всех)';
+      }
+    }
+
+    function hidePeekedWordBack(id) {
+      if (!blurTranslations || !peekOpenIds.has(id)) return;
+      peekOpenIds.delete(id);
+
+      const transEl = document.getElementById('trans-text-' + id);
+      const exRuEl = document.getElementById('ex-ru-' + id);
+      if (transEl) {
+        transEl.classList.add('blurred');
+        transEl.classList.remove('peeked-active');
+      }
+      if (exRuEl) {
+        exRuEl.classList.add('blurred');
+      }
+    }
+
+    function toggleFlagWord(id) {
+      if (reviewIds.has(id)) {
+        reviewIds.delete(id);
+      } else {
+        reviewIds.add(id);
+      }
+      saveReviewIds();
+      renderDictionary();
+    }
+
+    function setDictFilter(filter) {
+      dictFilter = filter;
+      document.getElementById('filter-all').classList.toggle('active', filter === 'all');
+      document.getElementById('filter-review').classList.toggle('active', filter === 'review');
+      renderDictionary();
+    }
+
+    function onSearchInput(val) {
+      searchQuery = val.trim().toLowerCase();
+      document.getElementById('search-clear').classList.toggle('visible', searchQuery.length > 0);
+      renderDictionary();
+    }
+
+    function clearSearch() {
+      const inp = document.getElementById('search-input');
+      inp.value = '';
+      onSearchInput('');
+      inp.focus();
+    }
+
+    function formatHighlightedExample(exampleEn) {
+      return exampleEn.replace(/\{([^}]+)\}/g, '<span class="example-highlight">$1</span>');
+    }
+
+    function toggleExample(id) {
+      const drawer = document.getElementById('ex-drawer-' + id);
+      const btn = document.getElementById('ex-btn-' + id);
+      if (!drawer || !btn) return;
+      const isOpen = drawer.classList.toggle('open');
+      btn.classList.toggle('open', isOpen);
+      btn.innerHTML = isOpen ? '<span>Пример</span><span>▲</span>' : '<span>Пример</span><span>▼</span>';
+    }
+
+    function renderDictionary() {
+      const container = document.getElementById('cards-list');
+      const filtered = VOCABULARY.filter(item => {
+        if (dictFilter === 'review' && !reviewIds.has(item.id)) return false;
+        if (!searchQuery) return true;
+        return (
+          item.word.toLowerCase().includes(searchQuery) ||
+          item.translation.toLowerCase().includes(searchQuery) ||
+          item.ipa.toLowerCase().includes(searchQuery) ||
+          item.exampleEn.toLowerCase().includes(searchQuery)
+        );
+      });
+
+      document.getElementById('showing-label').textContent = 'Показано: ' + filtered.length;
+
+      if (filtered.length === 0) {
+        let emptyMsg = 'По вашему запросу ничего не найдено.';
+        if (VOCABULARY.length === 0) {
+          emptyMsg = 'Словарь этого юнита пока пуст. Добавьте слова в массив VOCABULARY.';
+        } else if (dictFilter === 'review' && reviewIds.size === 0) {
+          emptyMsg = 'Список слов на повторение пока пуст. Пройдите тренировку в контексте — слова с ошибками появятся здесь автоматически!';
+        }
+        container.innerHTML = `
+          <div style="text-align:center; padding:42px 20px; border-radius:16px; border:1px dashed var(--border-strong); color:var(--text-secondary); font-size:14px;">
+            ${emptyMsg}
+          </div>
+        `;
+        return;
+      }
+
+      const html = filtered.map(item => {
+        const num = String(item.id).padStart(3, '0');
+        const isFlagged = reviewIds.has(item.id);
+        const isPeekUsed = peekUsedIds.has(item.id);
+        const isPeekOpen = peekOpenIds.has(item.id);
+        const isCurrentlyBlurred = blurTranslations && !isPeekOpen;
+
+        const peekButtonHtml = blurTranslations ? `
+          <button
+            type="button"
+            id="peek-btn-${item.id}"
+            class="peek-once-btn ${isPeekUsed ? 'used' : ''}"
+            onclick="peekSingleWordOnce(${item.id})"
+            ${isPeekUsed ? 'disabled' : ''}
+            title="${isPeekUsed ? 'Использовано (второй раз нельзя — нажмите «Показать перевод» для всех)' : 'Открыть перевод этого слова (только 1 раз)'}"
+          >
+            <span>${isPeekUsed ? '🔒' : '👁️'}</span>
+          </button>
+        ` : '';
+
+        return `
+          <article class="word-card ${isFlagged ? 'needs-review' : ''}">
+            <div class="word-row">
+              <div class="col-left">
+                <span class="word-num">${num}</span>
+                <div class="word-title-wrap">
+                  <span class="word-text">${item.word}</span>
+                  <span class="pos-tag">${item.pos}</span>
+                  <button
+                    type="button"
+                    class="flag-btn ${isFlagged ? 'flagged' : ''}"
+                    onclick="toggleFlagWord(${item.id})"
+                    title="${isFlagged ? 'Убрать из повторения' : 'Отметить на повторение'}"
+                  >${isFlagged ? '★' : '☆'}</button>
+                </div>
+              </div>
+
+              <div class="col-center">
+                <span class="ipa-badge">${item.ipa}</span>
+              </div>
+
+              <div class="col-right">
+                <div
+                  id="trans-text-${item.id}"
+                  class="translation-text ${isCurrentlyBlurred ? 'blurred' : ''} ${blurTranslations && isPeekOpen ? 'peeked-active' : ''}"
+                  onclick="hidePeekedWordBack(${item.id})"
+                  title="${blurTranslations && isPeekOpen ? 'Нажмите, чтобы снова скрыть (повторно открыть можно будет только все слова)' : ''}"
+                >${item.translation}</div>
+                <div class="right-controls">
+                  ${peekButtonHtml}
+                  <button
+                    type="button"
+                    id="ex-btn-${item.id}"
+                    class="example-btn"
+                    onclick="toggleExample(${item.id})"
+                  >
+                    <span>Пример</span><span>▼</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div id="ex-drawer-${item.id}" class="example-drawer">
+              <div class="example-en">«${formatHighlightedExample(item.exampleEn)}»</div>
+              <div id="ex-ru-${item.id}" class="example-ru ${isCurrentlyBlurred ? 'blurred' : ''}">${item.exampleRu}</div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      container.innerHTML = html;
+    }
+
+    function selectScope(scope) {
+      selectedScope = scope;
+      document.querySelectorAll('[data-scope]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.scope === scope);
+      });
+    }
+
+    function selectAnswerMode(mode) {
+      answerMode = mode;
+      document.querySelectorAll('[data-mode]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mode === mode);
+      });
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startPracticeSession(customItems = null) {
+      if (VOCABULARY.length === 0) {
+        alert('Словарь этого юнита пока пуст! Добавьте слова в массив VOCABULARY.');
+        return;
+      }
+
+      let pool = [];
+      if (customItems && customItems.length > 0) {
+        pool = [...customItems];
+      } else if (selectedScope === 'review') {
+        pool = VOCABULARY.filter(item => reviewIds.has(item.id));
+        if (pool.length === 0) {
+          alert('Список слов на повторение пока пуст! Выберите «Все слова» или случайную порцию.');
+          return;
+        }
+      } else {
+        pool = [...VOCABULARY];
+      }
+
+      const shouldShuffle = document.getElementById('shuffle-checkbox').checked;
+      if (shouldShuffle || selectedScope === '20' || selectedScope === '50') {
+        pool = shuffleArray(pool);
+      }
+
+      if (!customItems) {
+        if (selectedScope === '20') pool = pool.slice(0, 20);
+        else if (selectedScope === '50') pool = pool.slice(0, 50);
+      }
+
+      sessionQueue = pool;
+      sessionIndex = 0;
+      sessionCorrect = 0;
+      sessionWrong = 0;
+      sessionMistakes = [];
+
+      document.getElementById('practice-setup').style.display = 'none';
+      document.getElementById('quiz-summary-area').style.display = 'none';
+      document.getElementById('quiz-active-area').style.display = 'block';
+
+      renderQuestion();
+    }
+
+    function buildBlankSentence(item, state = 'blank') {
+      if (state === 'blank') {
+        return item.exampleEn.replace(/\{([^}]+)\}/, '<span class="blank-slot">________</span>');
+      }
+      const cls = state === 'ok' ? 'blank-slot solved-ok' : 'blank-slot solved-err';
+      return item.exampleEn.replace(/\{([^}]+)\}/, `<span class="${cls}">$1</span>`);
+    }
+
+    function getDistractors(targetItem) {
+      const targetWordsCount = targetItem.contextTarget.split(/\s+/).length;
+      const candidates = VOCABULARY.filter(v => v.id !== targetItem.id && v.contextTarget.toLowerCase() !== targetItem.contextTarget.toLowerCase());
+      const similar = candidates.filter(v => Math.abs(v.contextTarget.split(/\s+/).length - targetWordsCount) <= 1);
+      const source = similar.length >= 10 ? similar : candidates;
+      const picked = [];
+      const seen = new Set([targetItem.contextTarget.toLowerCase()]);
+      for (const item of shuffleArray(source)) {
+        const key = item.contextTarget.toLowerCase();
+        if (!seen.has(key)) {
+          seen.add(key);
+          picked.push(item);
+          if (picked.length === 3) break;
+        }
+      }
+      return picked;
+    }
+
+    function renderQuestion() {
+      currentAnswered = false;
+      const item = sessionQueue[sessionIndex];
+      const total = sessionQueue.length;
+
+      document.getElementById('quiz-progress-text').textContent = `Карточка ${sessionIndex + 1} из ${total}`;
+      document.getElementById('live-correct').textContent = sessionCorrect;
+      document.getElementById('live-wrong').textContent = sessionWrong;
+      document.getElementById('quiz-progress-fill').style.width = `${Math.round((sessionIndex / total) * 100)}%`;
+
+      document.getElementById('quiz-ru-hint').textContent = 'Перевод контекста: «' + item.exampleRu + '»';
+      document.getElementById('quiz-en-sentence').innerHTML = buildBlankSentence(item, 'blank');
+
+      const fb = document.getElementById('quiz-feedback');
+      fb.classList.remove('visible', 'ok', 'err');
+
+      const mcContainer = document.getElementById('quiz-mc-container');
+      const typeContainer = document.getElementById('quiz-type-container');
+
+      if (answerMode === 'choice') {
+        mcContainer.style.display = 'grid';
+        typeContainer.style.display = 'none';
+
+        const distractors = getDistractors(item);
+        const options = shuffleArray([item, ...distractors]);
+
+        mcContainer.innerHTML = options.map((opt, idx) => `
+          <button
+            type="button"
+            class="mc-btn"
+            data-opt-id="${opt.id}"
+            onclick="submitChoice(${opt.id})"
+          >
+            <span class="mc-key">${idx + 1}</span>
+            <span>${opt.contextTarget}</span>
+          </button>
+        `).join('');
+      } else {
+        mcContainer.style.display = 'none';
+        typeContainer.style.display = 'flex';
+        const inp = document.getElementById('quiz-type-input');
+        const hintBanner = document.getElementById('quiz-hint-banner');
+        inp.value = '';
+        inp.disabled = false;
+        document.getElementById('quiz-check-btn').disabled = false;
+        document.getElementById('quiz-hint-btn').disabled = false;
+        hintBanner.classList.remove('visible');
+        hintBanner.textContent = '';
+        setTimeout(() => inp.focus(), 50);
+      }
+    }
+
+    function normalizeAnswer(str) {
+      return str
+        .toLowerCase()
+        .replace(/[’‘`]/g, "'")
+        .replace(/[.,!?;:"()]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function submitChoice(chosenId) {
+      if (currentAnswered) return;
+      currentAnswered = true;
+      const item = sessionQueue[sessionIndex];
+      const isRight = chosenId === item.id;
+
+      document.querySelectorAll('.mc-btn').forEach(btn => {
+        btn.disabled = true;
+        const optId = Number(btn.dataset.optId);
+        if (optId === item.id) btn.classList.add('correct');
+        else if (optId === chosenId && !isRight) btn.classList.add('wrong');
+      });
+
+      recordResult(item, isRight);
+    }
+
+    function showTypeHint() {
+      const item = sessionQueue[sessionIndex];
+      const target = item.contextTarget;
+      const masked = target
+        .split(' ')
+        .map(w => w[0] + '·'.repeat(Math.max(1, w.length - 1)))
+        .join(' ');
+      const banner = document.getElementById('quiz-hint-banner');
+      banner.textContent = `Подсказка: ${masked} (${item.translation})`;
+      banner.classList.add('visible');
+      document.getElementById('quiz-type-input').focus();
+    }
+
+    function checkTypedAnswer() {
+      if (currentAnswered) return;
+      const inp = document.getElementById('quiz-type-input');
+      const raw = inp.value;
+      if (!raw.trim()) {
+        inp.focus();
+        return;
+      }
+
+      currentAnswered = true;
+      inp.disabled = true;
+      document.getElementById('quiz-check-btn').disabled = true;
+      document.getElementById('quiz-hint-btn').disabled = true;
+
+      const item = sessionQueue[sessionIndex];
+      const userNorm = normalizeAnswer(raw);
+      const validTargets = [
+        normalizeAnswer(item.contextTarget),
+        normalizeAnswer(item.word)
+      ];
+      const isRight = validTargets.includes(userNorm);
+
+      recordResult(item, isRight, raw.trim());
+    }
+
+    function handleTypeKeydown(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (!currentAnswered) checkTypedAnswer();
+        else nextQuestion();
+      }
+    }
+
+    function recordResult(item, isRight, userTyped = null) {
+      document.getElementById('quiz-en-sentence').innerHTML = buildBlankSentence(item, isRight ? 'ok' : 'err');
+
+      if (isRight) {
+        sessionCorrect++;
+      } else {
+        sessionWrong++;
+        if (!sessionMistakes.some(m => m.id === item.id)) {
+          sessionMistakes.push(item);
+        }
+        reviewIds.add(item.id);
+        saveReviewIds();
+      }
+
+      document.getElementById('live-correct').textContent = sessionCorrect;
+      document.getElementById('live-wrong').textContent = sessionWrong;
+
+      const fb = document.getElementById('quiz-feedback');
+      const fbTitle = document.getElementById('feedback-title');
+      const fbBody = document.getElementById('feedback-body');
+
+      fb.classList.remove('ok', 'err');
+      fb.classList.add('visible', isRight ? 'ok' : 'err');
+
+      if (isRight) {
+        fbTitle.textContent = '✓ Верно!';
+        fbBody.innerHTML = `<strong>${item.word}</strong> <span style="font-family:var(--font-mono); font-size:12px;">${item.ipa}</span> — ${item.translation}`;
+      } else {
+        const userNote = userTyped ? `Ваш ответ: «${userTyped}». ` : '';
+        fbTitle.textContent = '✕ Стоит повторить это слово';
+        fbBody.innerHTML = `${userNote}Правильно: <strong>${item.contextTarget}</strong> (${item.word} ${item.ipa}) — ${item.translation}`;
+      }
+
+      const nextBtn = document.getElementById('quiz-next-btn');
+      nextBtn.textContent = sessionIndex + 1 >= sessionQueue.length ? 'Посмотреть итоги →' : 'Следующее слово →';
+    }
+
+    function nextQuestion() {
+      if (sessionIndex + 1 < sessionQueue.length) {
+        sessionIndex++;
+        renderQuestion();
+      } else {
+        showSessionSummary();
+      }
+    }
+
+    function finishPracticeEarly() {
+      showSessionSummary();
+    }
+
+    function showSessionSummary() {
+      document.getElementById('quiz-active-area').style.display = 'none';
+      const summaryEl = document.getElementById('quiz-summary-area');
+      summaryEl.style.display = 'block';
+
+      const answeredTotal = sessionCorrect + sessionWrong;
+      const accuracy = answeredTotal > 0 ? Math.round((sessionCorrect / answeredTotal) * 100) : 0;
+
+      let reviewHtml = '';
+      if (sessionMistakes.length > 0) {
+        reviewHtml = `
+          <h3 style="font-size:17px; font-weight:700; margin-bottom:6px;">
+            🔁 Слова, которые лучше повторить (${sessionMistakes.length})
+          </h3>
+          <p style="font-size:13px; color:var(--text-secondary);">
+            Они автоматически сохранены в раздел «На повторение» в словаре.
+          </p>
+          <div class="review-list">
+            ${sessionMistakes.map(m => `
+              <div class="review-item">
+                <div class="review-item-top">
+                  <span class="review-word">${m.word} <span style="font-family:var(--font-mono); font-size:12px; font-weight:400; color:var(--text-secondary);">${m.ipa}</span></span>
+                  <span class="review-trans">${m.translation}</span>
+                </div>
+                <div class="review-context">«${formatHighlightedExample(m.exampleEn)}»</div>
+              </div>
+            `).join('')}
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:10px;">
+            <button type="button" class="btn btn-primary" onclick="retryMistakes()">
+              🔁 Повторить эти слова сейчас (${sessionMistakes.length})
+            </button>
+            <button type="button" class="btn" onclick="openReviewInDict()">
+              📖 Открыть их в словаре
+            </button>
+            <button type="button" class="btn" onclick="resetPracticeToSetup()">
+              К настройкам тренировки
+            </button>
+          </div>
+        `;
+      } else {
+        reviewHtml = `
+          <div style="padding:18px; border-radius:14px; background:var(--success-soft); color:var(--success); font-weight:600; font-size:14px; margin-bottom:18px;">
+            🎉 Отличный результат! В этой сессии не было ни одной ошибки.
+          </div>
+          <button type="button" class="btn btn-primary" onclick="resetPracticeToSetup()">
+            Начать новую тренировку
+          </button>
+        `;
+      }
+
+      summaryEl.innerHTML = `
+        <div class="summary-card">
+          <h2 style="font-size:22px; font-weight:800;">Итоги тренировки</h2>
+          <div class="summary-stats">
+            <div class="stat-box">
+              <div class="stat-val" style="color:var(--accent-text);">${accuracy}%</div>
+              <div class="stat-lbl">Точность</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val" style="color:var(--success);">${sessionCorrect}</div>
+              <div class="stat-lbl">Верно с 1-го раза</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val" style="color:var(--danger);">${sessionMistakes.length}</div>
+              <div class="stat-lbl">Лучше повторить</div>
+            </div>
+          </div>
+          ${reviewHtml}
+        </div>
+      `;
+    }
+
+    function retryMistakes() {
+      const toRetry = [...sessionMistakes];
+      startPracticeSession(toRetry);
+    }
+
+    function openReviewInDict() {
+      setDictFilter('review');
+      switchTab('dict');
+    }
+
+    function resetPracticeToSetup() {
+      document.getElementById('quiz-summary-area').style.display = 'none';
+      document.getElementById('quiz-active-area').style.display = 'none';
+      document.getElementById('practice-setup').style.display = 'block';
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const practiceActive = document.getElementById('quiz-active-area').style.display === 'block';
+      if (!practiceActive) return;
+
+      if (answerMode === 'choice' && !currentAnswered && ['1', '2', '3', '4'].includes(e.key)) {
+        const idx = Number(e.key) - 1;
+        const btns = document.querySelectorAll('.mc-btn');
+        if (btns[idx]) btns[idx].click();
+      } else if (e.key === 'Enter' && currentAnswered && answerMode === 'choice') {
+        e.preventDefault();
+        nextQuestion();
+      }
+    });
+
+    window.addEventListener('scroll', () => {
+      const btn = document.getElementById('scroll-top-btn');
+      if (window.scrollY > 450) btn.classList.add('visible');
+      else btn.classList.remove('visible');
+    });
+
+    syncTotalWordCounts();
+    initTheme();
+    updateReviewCounters();
+    renderDictionary();
+    updateFloatingVisibility();
+  </script>
+</body>
+</html>
